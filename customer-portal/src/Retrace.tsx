@@ -1,3 +1,4 @@
+import Evidence from './Evidence';
 import Checks from '../../portal-shared/Checks';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AlertTriangle, CheckCircle2, Download, MessageCircle, Printer, ShieldCheck, XCircle} from 'lucide-react';
@@ -245,7 +246,7 @@ function DisputeForm({alert, alerts, decisionId, records, onDone, onCancelAlert}
         {[-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8].map(s => <option key={s} value={s}>{statusName(s)}</option>)}</select>
         : <input type="number" step="any" min={field === 'paid' ? 0 : undefined} required value={value} onChange={e => setValue(e.target.value)} placeholder="Amount in NT$"/>}</label></div>
     <div className="challenge-evidence"><label>4. Add your evidence reference<input value={evidence} minLength={3} maxLength={80} onChange={e => setEvidence(e.target.value)} placeholder="For example, a receipt number"/>
-      <small>You can add it later, but the bank cannot accept your request without one. Do not enter personal details.</small></label></div>
+      <small>Optional. After submitting, open your request to upload a statement or receipt. Do not enter personal details here.</small></label></div>
     <div className="challenge-footer"><span>Your request goes to a bank reviewer.</span><button className="primary" disabled={busy || !record || value === '' || Number(value) === record[field]}>{busy ? 'Sending…' : 'Request review'}</button></div></form></section>;
 }
 
@@ -264,7 +265,7 @@ function Dispute({summary, records, open, toggle, reload}: {summary: Data; recor
       {detail.claim && <p>You said {month ? monthName(month) : 'this record'}, {FIELDS[detail.claim.field]?.toLowerCase()}, should be <strong>{valueName(detail.claim.field, detail.claim.value)}</strong>.</p>}
       {detail.rationale && <p>The reviewer wrote: “{detail.rationale}”</p>}
       <p className="muted">Your evidence references: {detail.evidence_refs.join(', ') || 'none yet. The bank needs one before it can accept.'}</p>
-      {pending && <>{detail.type === 'record_dispute' && <div className="actions"><button className="outline" disabled={busy} onClick={async () => setPreview(await run(() => post(path + '/preview', {})))}>What would change?</button></div>}
+      {pending && <><Evidence disputeId={summary.contest_id}/>{detail.type === 'record_dispute' && <div className="actions"><button className="outline" disabled={busy} onClick={async () => setPreview(await run(() => post(path + '/preview', {})))}>What would change?</button></div>}
         {preview && <div className="callout"><strong>If the bank agrees:</strong> {text(preview.sentence)}<br/>This is only a calculation. No record has been changed.</div>}
         <form className="inline-form" onSubmit={async e => { e.preventDefault(); if (await run(() => post(path + '/evidence', {reference: reference.trim()}))) { setReference(''); await reload(); } }}>
           <label className="grow">Add an evidence reference<input required minLength={3} maxLength={80} value={reference} onChange={e => setReference(e.target.value)}/></label>
@@ -300,4 +301,11 @@ function Verify({code}: {code?: string}) {
     <button className="outline" disabled={busy}>{busy ? 'Checking…' : 'Verify'}</button></form><Problem>{error}</Problem>
     {result && <ul className="checks">{lines.map(([key, name]) => <li key={key} className={result[key].ok ? 'ok' : result[key].ok === false ? 'bad' : ''}>
       {result[key].ok ? <CheckCircle2 size={16}/> : <XCircle size={16}/>}<span><strong>{name}:</strong> {result[key].detail}</span></li>)}</ul>}</>;
+}
+
+export function ApplicationExplanation({loan}:{loan:Data}){
+ const [statement,setStatement]=useState<Data|null>(null),[error,setError]=useState('');
+ const load=async()=>{try{setStatement(await call('/decisions/'+id(loan.assessment.decision_id)));setError('')}catch(e:any){setError(e.message)}};
+ useEffect(()=>{setStatement(null);void load()},[loan.assessment?.decision_id]);
+ return <div><Problem>{error}</Problem>{statement?<Explanation statement={statement} loan={loan} reload={load}/>:!error&&<p>Loading explanation…</p>}</div>;
 }

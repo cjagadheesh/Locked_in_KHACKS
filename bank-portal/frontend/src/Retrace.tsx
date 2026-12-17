@@ -1,3 +1,4 @@
+import EvidencePreparation from './EvidencePreparation';
 import LoanReviews from './LoanReviews';
 import Checks from '../../../portal-shared/Checks';
 import React, {useCallback, useEffect, useState} from 'react';
@@ -51,10 +52,11 @@ const Done = ({children}: {children: React.ReactNode}) => children ? <div classN
 // ---------------------------------------------------------------- page
 export default function Retrace({user}: {user: Data}) {
   const tabs = user.role === 'reviewer' ? [['loans', 'Loan reviews'], ['blind', 'Record disputes']]
-    : [['officer', 'Officer queue'], ['cases', 'Linked customers'], ['verify', 'Verify decision']];
+    : [['officer', 'Officer queue'], ['evidence', 'Evidence preparation'], ['cases', 'Linked customers'], ['verify', 'Verify decision']];
   const [tab, setTab] = useState(tabs[0][0]);
   return <div className="retrace"><div className="heading"><div><div className="eyebrow">ACCOUNTABILITY WORKSPACE</div><h1>ReTrace</h1><p>Review assessments and record disputes.</p></div></div>
     <div className="tabs">{tabs.map(([key, label]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{label}</button>)}</div>
+    {tab === 'evidence' && <EvidencePreparation canPrepare={['admin','officer'].includes(user.role)}/>}
     {tab === 'officer' && <OfficerQueue canAct={user.role === 'officer'}/>}{tab === 'cases' && <Cases/>}
     {tab === 'loans' && <LoanReviews/>}{tab === 'verify' && <VerifyTab/>}{tab === 'blind' && <BlindReview/>}</div>;
 }

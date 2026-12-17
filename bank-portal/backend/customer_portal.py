@@ -162,7 +162,11 @@ def submit_challenge(body:ChallengeRequest,db:Session=Depends(getdb),customer=De
  a=db.get(CreditApplication,body.application_id)
  if not a or a.customer_id!=customer.id: raise HTTPException(404,'Application not found')
  if a.status!='Rejected': raise HTTPException(422,'Only rejected applications can be challenged')
- challenge=ApplicationChallenge(customer_id=customer.id,application_id=a.id,explanation=body.explanation,status='Submitted',created_at=now()); db.add(challenge); db.flush(); db.add(Audit(employee_id=None,action='Customer rejection challenged',entity='customer',entity_id=customer.id,details=f'challenge {challenge.id}; application {a.id}',created_at=now())); db.commit(); return serialize(challenge)
+ if len(body.explanation.strip())<10: raise HTTPException(422,'Please explain what should be reconsidered')
+ if db.query(ApplicationChallenge).filter(ApplicationChallenge.application_id==a.id,ApplicationChallenge.status.in_(['Submitted','Under review'])).first(): raise HTTPException(409,'An application challenge is already open')
+ challenge=ApplicationChallenge(customer_id=customer.id,application_id=a.id,explanation=body.explanation,status='Submitted',created_at=now()); db.add(challenge); db.flush(); db.add(Audit(employee_id=None,action='Customer rejection challenged',entity='customer',entity_id=customer.id,details=f'challenge {challenge.id}; application {a.id}',created_at=now())); from backend.casework import event
+ event(db,a.id,'Application challenge submitted','Submitted')
+ db.commit(); return serialize(challenge)
 @router.get('/staff/challenges')
 def staff_challenges(db:Session=Depends(getdb),employee=Depends(roles('admin','officer','auditor'))):
  audit(db,None,'Customer challenges accessed',f'employee {employee.id}')
@@ -172,4 +176,6 @@ def update_challenge(challenge_id:int,body:DisputeStatus,db:Session=Depends(getd
  if body.status not in ['Under review','Resolved','Closed']: raise HTTPException(422,'Invalid challenge status')
  c=db.get(ApplicationChallenge,challenge_id)
  if not c: raise HTTPException(404,'Challenge not found')
+ from backend.casework import event
+ event(db,c.application_id,'Application challenge updated',body.status)
  c.status=body.status; db.add(Audit(employee_id=employee.id,action='Customer challenge updated',entity='customer',entity_id=c.customer_id,details=f'challenge {c.id}: {body.status}; {body.reason}',created_at=now())); db.commit(); return serialize(c)

@@ -163,6 +163,7 @@ class CaseRow(Strict):
 
 @staff.get("/cases", response_model=list[CaseRow])
 def cases(db: Session = Depends(getdb), u=Depends(roles(*READERS))):
+    log(db,u,"ReTrace cases accessed","customer", "")
     return [{"customer_id": x.customer_id, "case_id": x.case_id, "state": "linked" if x.case_id else "import pending",
              "records": "pending" if x.sync_pending else "synchronized", "created_at": x.created_at}
             for x in db.query(RetraceLink).order_by(RetraceLink.customer_id)]
@@ -236,8 +237,25 @@ def officer_queue(db: Session = Depends(getdb), u=Depends(roles(*READERS))):
 # ---------------------------------------------------------------- staff: blind dispute review
 # A reviewer gets ReTrace's blind answers and nothing the portal knows about the customer.
 @staff.get("/disputes", openapi_extra=upstream("GET /contests"))
-def dispute_queue(u=Depends(roles("reviewer"))):
-    return send("GET", "/contests", employee_actor(u))
+def dispute_queue(db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
+    rows = retrace_client.client().call("GET", "/contests", employee_actor(u)).json()
+    visible=[]
+    for row in rows:
+        try: dispute_independence(db,u,row["contest_id"])
+        except HTTPException as exc:
+            if exc.status_code in (403,404): continue
+            raise
+        visible.append({k:row[k] for k in ("contest_id","type","status","version","day") if k in row})
+    return visible
+
+
+def dispute_independence(db,u,dispute_id):
+    from backend.casework import independent
+    contest=retrace_client.client().call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
+    link=db.query(RetraceLink).filter_by(case_id=contest["case_id"]).first()
+    if not link: raise HTTPException(404,"Bank case not found")
+    independent(db,u,link.customer_id,dispute_id)
+    return link.customer_id
 
 
 class BlindVerification(Strict):
@@ -266,6 +284,7 @@ def identity_reference(db, contest):
 
 @staff.get("/disputes/{dispute_id}/verification", response_model=BlindVerification, response_model_exclude_unset=True)
 def verification(dispute_id: str, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
+    dispute_independence(db,u,dispute_id)
     log(db, u, "ReTrace dispute opened", "dispute", dispute_id)
     result = retrace_client.client().call("GET", f"/contests/{safe(dispute_id)}/verification", employee_actor(u)).json()
     # Target ids and evidence references may contain identity. Only disclose an explicit facts allowlist.
@@ -296,7 +315,7 @@ class RecordVersion(Strict):
 
 class BankStatement(Strict):
     reference: str = Field(description="Can be quoted as the verdict's confirmation_ref.")
-    kind: Literal["Simulated independent statement"]
+    kind: Literal["Simulated independent statement", "Bank-prepared anonymized extract"]
     shows: float
 
 
@@ -313,6 +332,7 @@ class BankEvidence(Strict):
 
 def evidence_for(db, dispute_id, u, contest=None):
     """(BankEvidence fields, claimed value) of an open record dispute, read as this reviewer."""
+    dispute_independence(db,u,dispute_id)
     api = retrace_client.client()
     contest = contest or api.call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
     link = db.query(RetraceLink).filter_by(case_id=contest["case_id"]).first()
@@ -331,10 +351,15 @@ def evidence_for(db, dispute_id, u, contest=None):
         if found and found.groups() == (link.account_id, month, FIELDS[field]):
             statements.append({"reference": f"EV-{e.id}", "kind": "Simulated independent statement",
                                "shows": float(e.correct_value)})
+    from backend.casework import Document
+    for document in db.query(Document).filter_by(dispute_id=dispute_id,customer_id=link.customer_id,state='Ready'):
+        extract=json.loads(document.extract)
+        if extract['month']==month and extract['field']==field:
+            statements.append({'reference':document.id,'kind':'Bank-prepared anonymized extract','shows':extract['value']})
     return {"dispute_id": dispute_id, "month": month, "field": field, "statements": statements,
             "previous_month_bill": max(earlier, key=lambda r: r.month).bill if earlier else None,
             "record_versions": [{"version": r.version, "status": r.repayment_status, "bill": r.bill, "paid": r.payment,
-                                 "source": r.source, "recorded_at": r.created_at} for r in versions]
+                                 "source": "Bank record" if r.version==1 else "Versioned correction", "recorded_at": r.month} for r in versions]
             }, facts["claimed_value"]
 
 
@@ -366,6 +391,13 @@ class BlindVerdict(Strict):
 
 @staff.post("/disputes/{dispute_id}/verdict", response_model=BlindVerdict)
 def verdict(dispute_id: str, body: Verdict, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
+    cid=dispute_independence(db,u,dispute_id)
+    if len(body.rationale.strip())<3: raise HTTPException(422,"A reason is required")
+    if not db.query(Audit).filter_by(employee_id=u.id,action="ReTrace dispute opened",entity_id=dispute_id).first():
+        raise HTTPException(409,"Open the evidence before submitting a verdict")
+    from backend.casework import Document
+    if body.verdict!='request_evidence' and db.query(Document).filter_by(dispute_id=dispute_id,state='Awaiting preparation').first():
+        raise HTTPException(409,"Supporting documents are awaiting bank preparation; request evidence or wait for the prepared extract")
     if body.verdict == "accept":  # ReTrace cannot see the bank's file, so the reference is checked here
         contest = retrace_client.client().call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
         if contest["type"] == "identity_claim":
@@ -382,6 +414,8 @@ def verdict(dispute_id: str, body: Verdict, db: Session = Depends(getdb), u=Depe
                                          "the claimed value")
     out = retrace_client.client().call("POST", f"/contests/{safe(dispute_id)}/verdict", employee_actor(u),
                json=body.model_dump(exclude={"version"}), headers={"If-Match": str(body.version)}).json()
+    from backend.casework import participation
+    participation(db,u,cid,dispute_id,body.rationale.strip());db.commit()
     log(db, u, "ReTrace dispute verdict", "dispute", dispute_id, body.verdict)
     return {key: out.get(key) for key in ("contest_id", "type", "status", "version", "day")} | {"from_alert_id": None}
 

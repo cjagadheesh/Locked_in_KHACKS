@@ -44,6 +44,9 @@ def summary(db,application_id):
 def enqueue(db,application):
     row=Assessment(application_id=application.id,review_id='LR-'+secrets.token_hex(8),stage='Queued',
                    message='ReTrace is assessing your application.',updated_at=now())
+    from backend.casework import event
+    event(db,application.id,'Application submitted','Submitted')
+    event(db,application.id,'AI assessment queued','Awaiting AI assessment')
     application.status='Awaiting AI assessment';db.add(row);db.commit()
 
 
@@ -91,6 +94,8 @@ def process(application_id):
             Assessment.stage.in_(['Queued','Unavailable'])).update({'stage':'Assessing','updated_at':now()})
         db.commit()
         if not claimed: return
+        from backend.casework import event
+        event(db,application_id,'AI assessment started','Assessing');db.commit()
         try:
             payload=build_input(db,application)
             # No identity, contact data or free-text loan purpose leaves the bank.
@@ -107,6 +112,7 @@ def process(application_id):
                     'records':[{k:r[k] for k in ('month','status','bill','paid','version')} for r in statement['your_data']['records']]}})
             row.result_json=json.dumps(result);row.stage='Human review' if status=='Under human review' else 'Complete'
             row.message=result['reason'];row.updated_at=now();application.status=status
+            event(db,application_id,'Independent review required' if status=='Under human review' else 'Final decision',status)
             if status in ('Approved','Rejected'):
                 db.add(DecisionReason(application_id=application.id,status=status,reason=result['reason'],created_at=now()))
             db.add(Audit(action='ReTrace loan assessment',entity='application',entity_id=str(application.id),
@@ -114,7 +120,7 @@ def process(application_id):
         except Exception:
             db.rollback();row=db.get(Assessment,application_id)
             row.stage='Unavailable';row.message='Assessment is temporarily unavailable. The bank can retry it.'
-            row.updated_at=now();db.commit()
+            row.updated_at=now();event(db,application_id,'Assessment needs retry','Unavailable');db.commit()
 
 
 @app.on_event('startup')
@@ -165,13 +171,19 @@ class ReviewEvidence(BaseModel):
 @app.get('/api/loan-reviews',response_model=list[ReviewQueueItem])
 def queue(db:Session=Depends(getdb),u=Depends(roles('reviewer'))):
     # Deliberately no application id, customer id, model outcome, scores, timing or free text.
-    return [{'review_id':r.review_id,'status':'Awaiting review'} for r in db.query(Assessment).filter_by(stage='Human review')]
+    from backend.casework import conflict
+    return [{'review_id':r.review_id,'status':'Awaiting review'} for r in db.query(Assessment).filter_by(stage='Human review') if not conflict(db,u,db.get(CreditApplication,r.application_id).customer_id,r.review_id)]
 
 
 @app.get('/api/loan-reviews/{review_id}',response_model=ReviewEvidence)
 def evidence(review_id:str,db:Session=Depends(getdb),u=Depends(roles('reviewer'))):
     row=review_row(db,review_id);application=db.get(CreditApplication,row.application_id)
+    from backend.casework import independent
+    independent(db,u,application.customer_id,review_id)
     snapshot=json.loads(row.input_json)['credit']
+    from backend.casework import event, Event
+    if not db.query(Event).filter_by(application_id=application.id,label='Independent review started').first():
+        event(db,application.id,'Independent review started','Under human review')
     db.add(Audit(employee_id=u.id,action='Blind loan review opened',entity='loan_review',entity_id=review_id,created_at=now()));db.commit()
     return {'review_id':review_id,'version':row.version,'amount':application.amount,'tenure_months':application.tenure,
         'credit_limit':snapshot['credit_limit'],
@@ -188,6 +200,12 @@ class Verdict(BaseModel):
 def verdict(review_id:str,body:Verdict,db:Session=Depends(getdb),u=Depends(roles('reviewer'))):
     if len(body.reason.strip())<5: raise HTTPException(422,'A reason of at least five non-whitespace characters is required')
     row=review_row(db,review_id)
+    from backend.casework import independent, participation, event
+    application=db.get(CreditApplication,row.application_id)
+    independent(db,u,application.customer_id,review_id)
+    if not db.query(Audit).filter_by(employee_id=u.id,action='Blind loan review opened',entity_id=review_id).first(): raise HTTPException(409,'Open the evidence before submitting a verdict')
+    participation(db,u,application.customer_id,review_id,body.reason.strip())
+    event(db,application.id,'Independent reviewer decision',body.outcome)
     changed=db.query(Assessment).filter_by(application_id=row.application_id,stage='Human review',version=body.version).update({
         'stage':'Complete','message':body.reason.strip(),'version':body.version+1,'updated_at':now()})
     if not changed: db.rollback();raise HTTPException(409,'Another reviewer has already updated this review')
