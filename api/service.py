@@ -2,6 +2,7 @@
 import json, math, secrets
 from datetime import date, datetime, timezone
 from itertools import zip_longest
+from sys import float_info
 
 from api import db, seed
 from api.signer import ISSUER_ID
@@ -13,6 +14,11 @@ from core.reasons import DISCLAIMER, FIELD_LABELS, FRAUD_GROUPS, group_points, p
 from core.scanner import scan
 
 CREDIT_TYPES = ["credit", "risk", "recs"]
+OVERRIDE_OUTCOMES = {
+    "credit": ("Approve", "Review", "Decline"),
+    "risk": ("Low", "Medium", "High", "Very high"),
+    "fraud": ("Allow", "Verify", "Hold"),
+}
 OPEN = ("Submitted", "UnderReview", "NeedsEvidence", "Accepted")
 RELEASED = "Released after identity check"
 STILL_HELD = ("Confirmed: Hold", "Overridden to Hold")
@@ -491,6 +497,11 @@ class Service:
                      (status, *columns.values(), contest_id))
 
     def create_contest(self, conn, case_id, actor, body, key):
+        # Canonical JSON cannot represent an overflowed number. Reject it before
+        # hashing the request or opening a transaction.
+        value = (body["claim"] or {}).get("value")
+        if isinstance(value, (int, float)) and not -float_info.max <= value <= float_info.max:
+            raise ApiError(400, "claimed value is out of range")
         request_hash = digest(body)
         with db.transaction(conn):
             seen = conn.execute("SELECT * FROM contest WHERE idempotency_key = ?", (f"{case_id}:{key}",)).fetchone()
@@ -759,8 +770,9 @@ class Service:
             asked = self.open_contests(conn, d["case_id"], "tier_review") if kind == "risk" else []
             if self.human_on(conn, d) and not asked:
                 raise ApiError(409, "a person has already acted on this decision")
-            if action == "override" and not body["outcome"]:
-                raise ApiError(400, "an override needs an outcome")
+            if action == "override" and (
+                    body["outcome"] == was or body["outcome"] not in OVERRIDE_OUTCOMES.get(kind, ())):
+                raise ApiError(400, "choose a different outcome valid for this decision type")
             outcome = {"confirm": f"Confirmed: {was}", "override": f"Overridden to {body['outcome']}",
                        "tier_review": f"Tier reviewed: {was}"}[action]
             conn.execute("INSERT INTO officer_action(decision_id, actor, action, reason, outcome, at) "

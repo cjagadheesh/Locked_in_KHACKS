@@ -108,6 +108,9 @@ def test_whole_workflow(servers):
     assert queue and {q["decision_type"] for q in queue} <= {"credit", "risk"}
     item = queue[0]
     auditor("POST", f"{STAFF}/decisions/{item['decision_id']}/action", {"action": "confirm", "reason": "no"}, status=403)
+    for outcome in ("Banana", item["outcome"]):     # it would be signed and shown to the customer as sent
+        officer("POST", f"{STAFF}/decisions/{item['decision_id']}/action",
+                {"action": "override", "outcome": outcome, "reason": "Checked the file"}, status=400)
     acted = officer("POST", f"{STAFF}/decisions/{item['decision_id']}/action",
                     {"action": "confirm", "reason": "Checked the file"})
     assert acted["kind"] == "human" and acted["outcome"].startswith("Confirmed")

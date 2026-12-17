@@ -1,7 +1,7 @@
 """API contracts (plan §7, §11). contracts/ is generated from these models; unknown fields are rejected."""
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
 
 SCHEMA_VERSION = "1.2.0"
 DecisionType = Literal["credit", "risk", "fraud", "recs"]
@@ -395,7 +395,7 @@ class Inbox(Strict):
 
 class Claim(Strict):
     field: Literal["status", "bill", "paid", "identity"]
-    value: float | int | str
+    value: StrictFloat | StrictInt | str
 
 
 class ContestCreate(Strict):

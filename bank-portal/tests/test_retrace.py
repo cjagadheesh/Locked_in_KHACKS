@@ -471,6 +471,23 @@ def test_customer_actions_reach_the_right_operation(fake):
     assert c.post(base + "/decisions/d_1/recommendations/A3:x/feedback", json=why).status_code == 404
 
 
+def test_a_claimed_value_must_be_an_ordinary_number(fake):
+    bring_in("MZ0038")
+    c = customer("MZ0038")
+    fake.calls.clear()
+
+    def claim(value):
+        body = {"request_id": "number-0001", "decision_id": "d_1", "type": "record_dispute", "target_id": "r_1",
+                "target_version": 1, "claim": {"field": "bill", "value": "VALUE"}}
+        return c.post("/api/customer-portal/retrace/disputes", content=json.dumps(body).replace('"VALUE"', value),
+                      headers={"Content-Type": "application/json"}).status_code
+
+    for value in ("1e999", "-1e999", "NaN", "true", '"12"', "null"):
+        assert claim(value) == 422, value
+    assert fake.calls == []
+    assert claim("1200") == 200 and claim("1200.5") == 200
+
+
 # ---------------------------------------------------------------- the contract for the frontends
 def test_contract_file_is_current():
     import sys

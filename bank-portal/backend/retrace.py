@@ -8,6 +8,7 @@ Role, actor and case always come from the session. Response bodies are ReTrace's
 operation behind each route, and scripts/export_contract.py turns that into contracts/retrace-openapi.json.
 """
 import json
+import math
 import re
 import secrets
 from datetime import date
@@ -15,7 +16,7 @@ from typing import Annotated, Literal, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
 from sqlalchemy import Column, ForeignKey, Integer, String, Text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -558,7 +559,7 @@ def my_issuer_key(link=Depends(customer_link)):
 
 class Claim(Strict):
     field: Literal["status", "bill", "paid"]
-    value: Union[int, float]
+    value: Union[StrictInt, StrictFloat]
 
 
 class DisputeCreate(Strict):
@@ -575,6 +576,9 @@ class DisputeCreate(Strict):
 
 @person.post("/disputes", openapi_extra=upstream("POST /contests"))
 def open_dispute(body: DisputeCreate, db: Session = Depends(getdb), link=Depends(customer_link)):
+    # not a field rule: the error answer would repeat the value, and JSON cannot hold it
+    if body.claim and not math.isfinite(body.claim.value):
+        raise HTTPException(422, "The correct value must be an ordinary number")
     out = send("POST", "/contests", as_customer(link), json=body.model_dump(exclude={"request_id"}),
                headers={"Idempotency-Key": body.request_id})
     db.add(Audit(employee_id=None, action="ReTrace dispute submitted", entity="customer", entity_id=link.customer_id,
