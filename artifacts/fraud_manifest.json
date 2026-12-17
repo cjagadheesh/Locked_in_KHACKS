@@ -1,0 +1,166 @@
+{
+ "artifacts": {
+  "fraud_ebm.joblib": "71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a",
+  "fraud_lr.joblib": "c60bab207c6c3203ca722c80b5155b21b5633997255d0fb1eb1664d4b4d6b46c"
+ },
+ "calibration": {
+  "ebm": {
+   "a": 1.0498298910418598,
+   "b": -1.1420689036539184
+  },
+  "lr": {
+   "a": 1.0683063512867583,
+   "b": -0.9007804932251122
+  }
+ },
+ "candidate_v11_without_date_of_birth_distinct_emails_4w": {
+  "base_rate": 0.011371200789405674,
+  "brier": 0.010469935981164235,
+  "false_hold_age_ratio": 2.1094857133080938,
+  "false_hold_by_age": {
+   "50 and under": {
+    "false_flag_rate": 0.016026119093786772,
+    "n": 120678
+   },
+   "over 50": {
+    "false_flag_rate": 0.03380686926811725,
+    "n": 5561
+   }
+  },
+  "hold": {
+   "fpr": 0.016809385372190844,
+   "precision": 0.1727095516569201,
+   "recall": 0.30509641873278237,
+   "share": 0.020087555113516224
+  },
+  "label": "month 4, not sealed test",
+  "max_reliability_gap": 0.025828980331490267,
+  "n": 127691,
+  "pr_auc": 0.15214519703378732,
+  "recall_at_5fpr": 0.5206611570247934,
+  "roc_auc": 0.8996077327807761,
+  "verify_or_hold": {
+   "fpr": 0.07446985479923003,
+   "precision": 0.08657209483093666,
+   "recall": 0.6136363636363636,
+   "share": 0.08060082543013995
+  }
+ },
+ "data_sha256": "7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809",
+ "decision_type": "fraud",
+ "features": [
+  "name_email_similarity",
+  "email_is_free",
+  "phone_home_valid",
+  "phone_mobile_valid",
+  "date_of_birth_distinct_emails_4w",
+  "prev_address_months_count",
+  "current_address_months_count",
+  "housing_status",
+  "velocity_6h",
+  "velocity_24h",
+  "velocity_4w",
+  "zip_count_4w",
+  "bank_branch_count_8w",
+  "days_since_request",
+  "device_os",
+  "keep_alive_session",
+  "session_length_in_minutes",
+  "device_distinct_emails_8w",
+  "foreign_request",
+  "source",
+  "payment_type",
+  "has_other_cards",
+  "bank_months_count",
+  "proposed_credit_limit",
+  "intended_balcon_amount"
+ ],
+ "negative_sample": 0.2,
+ "policy_sha256": "e6221b8d786e52f45fb12a1efa3c5d7583e5afb4c263c1cc2660d545cee98b55",
+ "rows": {
+  "calibration": 119323,
+  "sealed": "months 6-7",
+  "train": 113825,
+  "validation": 127691
+ },
+ "sample_seed": 11,
+ "selection": {
+  "additivity_max_residual": 5.329070518200751e-15,
+  "decision_model": "ebm",
+  "ebm": 0.5365013774104683,
+  "ebm_grid": [
+   {
+    "learning_rate": 0.015,
+    "month4_recall_at_5fpr": 0.5344352617079889,
+    "outer_bags": 8
+   },
+   {
+    "learning_rate": 0.05,
+    "month4_recall_at_5fpr": 0.5337465564738292,
+    "outer_bags": 8
+   },
+   {
+    "learning_rate": 0.015,
+    "month4_recall_at_5fpr": 0.5351239669421488,
+    "outer_bags": 14
+   },
+   {
+    "learning_rate": 0.05,
+    "month4_recall_at_5fpr": 0.5365013774104683,
+    "outer_bags": 14
+   }
+  ],
+  "ebm_minus_lr_ci95": [
+   0.027385543294857536,
+   0.06416085098240942
+  ],
+  "ebm_params": {
+   "learning_rate": 0.05,
+   "outer_bags": 14
+  },
+  "lr": 0.4896694214876033,
+  "metric": "month4_recall_at_5fpr"
+ },
+ "validation": {
+  "base_rate": 0.011371200789405674,
+  "brier": 0.010410713537128382,
+  "false_hold_age_ratio": 3.1916149959299434,
+  "false_hold_by_age": {
+   "50 and under": {
+    "false_flag_rate": 0.01628300104410083,
+    "n": 120678
+   },
+   "over 50": {
+    "false_flag_rate": 0.05196907031109513,
+    "n": 5561
+   }
+  },
+  "hold": {
+   "fpr": 0.017855021031535422,
+   "precision": 0.17616959064327486,
+   "recall": 0.3319559228650138,
+   "share": 0.021426725454417303
+  },
+  "label": "month 4, not sealed test",
+  "max_reliability_gap": 0.027132708246296364,
+  "n": 127691,
+  "pr_auc": 0.16392432718883226,
+  "recall_at_5fpr": 0.5365013774104683,
+  "roc_auc": 0.9044291986098257,
+  "verify_or_hold": {
+   "fpr": 0.07519070968559637,
+   "precision": 0.08748317631224764,
+   "recall": 0.6267217630853994,
+   "share": 0.08146228003539795
+  }
+ },
+ "versions": {
+  "interpret-core": "0.7.8",
+  "joblib": "1.5.2",
+  "numpy": "2.2.6",
+  "pandas": "2.3.3",
+  "python": "3.13.18",
+  "scikit-learn": "1.7.2",
+  "scipy": "1.16.3"
+ }
+}
