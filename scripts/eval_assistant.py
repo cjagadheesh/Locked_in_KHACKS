@@ -1,10 +1,12 @@
-"""T48: how often the local model picks the right tool, decision type and month. Needs Ollama running.
+"""T48: evaluate the local model and argument extraction together. Needs Ollama running.
 
     .venv/bin/python scripts/eval_assistant.py       (pass: at least 36 of 40)
 """
 import json
+import math
 import sys
 import time
+from http.client import HTTPException
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,21 +21,26 @@ def main():
     if not router.reachable():
         raise SystemExit(f"{router.MODEL} is not available at {router.URL}")
     rows = json.loads((ROOT / "assistant" / "eval_set.json").read_text())
-    correct, seconds = 0, []
+    correct, seconds, timeouts = 0, [], 0
     for row in rows:
         started = time.monotonic()
         try:
             call = router.route(row["question"], MONTHS)
-        except (OSError, ValueError, KeyError) as e:
+        except (OSError, ValueError, KeyError, HTTPException) as e:
             call = {"error": type(e).__name__}
+            timeouts += isinstance(e, TimeoutError)
         seconds.append(time.monotonic() - started)
+        # The default decision for an unqualified question in this suite is credit.
+        kind = call.get("decision_type") or "credit"
         ok = call.get("tool") == row["tool"] and (row["tool"] == "none" or (
-            call.get("decision_type") in (row["decision_type"], None) and call.get("month") == row["month"]))
+            kind == row["decision_type"] and call.get("month") == row["month"]))
         correct += ok
         if not ok:
             print(f"miss: {row['question']!r} -> {call}")
-    seconds.sort()
-    print(f"{router.MODEL}: {correct}/{len(rows)} correct, p95 {seconds[int(0.95 * len(seconds)) - 1]:.1f} s")
+    p95 = sorted(seconds)[math.ceil(0.95 * len(seconds)) - 1]
+    print(f"{router.MODEL}: {correct}/{len(rows)} correct, p95 {p95:.2f} s, {timeouts} timeouts")
+    if correct < 0.9 * len(rows) or p95 > router.TIMEOUT:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

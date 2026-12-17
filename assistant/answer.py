@@ -15,8 +15,8 @@ CHIPS = [("Why this result?", "explain_decision"), ("Show my records", "show_rec
          ("How are people like me treated?", "bias_check"), ("What are the rules?", "policy_info"),
          ("How do I contest this?", "how_to_contest"), ("What can I do?", "suggest_actions")]
 FIELD_WORDS = {"status": "payment status", "bill": "bill", "paid": "payment"}
-RECORD_TOOLS = ("show_records", "check_errors", "my_alerts")
-CREDIT_ONLY = ("show_records", "check_errors", "my_alerts", "suggest_actions")
+RECORD_TOOLS = router.RECORD_TOOLS
+CREDIT_ONLY = (*RECORD_TOOLS, "suggest_actions")
 
 
 def fill(name, value):

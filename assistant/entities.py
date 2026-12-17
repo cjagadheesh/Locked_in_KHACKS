@@ -6,8 +6,8 @@ _TAMIL_MONTHS = ["ஜனவரி", "பிப்ரவரி", "மார்ச
                  "அக்டோபர்", "நவம்பர்", "டிசம்பர்"]  # input matching only; needs a native check
 _TYPES = {"credit": r"loan|declin|approv|credit (decision|application|result|outcome)|கடன்",
           "risk": r"\brisk|\btier\b|expected loss|ஆபத்து",
-          "fraud": r"fraud|\bhold\b|\bheld\b|blocked|identity check",
-          "recs": r"recommend|suggest|improve|what (can|should) i do"}
+          "fraud": r"fraud|\bhold\b|\bheld\b|blocked|identity check|prove (my identity|it was me)|\bit was me\b",
+          "recs": r"recommend|suggest|improve|what (can|should) i do|approv\w* (next time|in (the )?future)"}
 _FIELDS = {"paid": r"\b(pay|paid|payment|payments|repay|repaid)\b", "bill": r"\b(bill|bills|billed|balance)\b",
            "status": r"\b(late|overdue|delay|delayed|status|missed)\b"}
 _ACT = (r"^\W*(please\s+|kindly\s+|can you\s+|could you\s+|will you\s+)?"
