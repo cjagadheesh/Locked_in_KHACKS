@@ -1,0 +1,243 @@
+"""FastAPI app (plan §11.2). Demo-only auth: the X-Demo-User header names a seeded user.
+
+Run:  .venv/bin/uvicorn api.main:app --reload      (docs at /docs)
+"""
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, Header, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from api import schemas as s
+from api import seed
+from api.service import ApiError, Service
+from api.signer import ISSUER_ID, Signer
+from core.engine import Engine
+
+ROOT = Path(__file__).resolve().parents[1]
+DB_PATH = os.environ.get("SUDHAAR_DB", str(ROOT / "data" / "sudhaar.db"))
+KEY_DIR = os.environ.get("SUDHAAR_KEY_DIR", str(ROOT / "keys"))
+
+
+def build_service(db_path, key_dir, engine=None):
+    Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+    service = Service(engine or Engine(), Signer(key_dir), db_path)
+    service.setup()
+    return service
+
+
+@dataclass
+class User:
+    name: str
+    role: str
+    case_id: str | None = None
+
+
+USERS = {"reviewer": User("reviewer", "reviewer"), "officer": User("officer", "officer"),
+         **{n: User(n, "person", p["case_id"]) for n, p in {**seed.CREDIT, **seed.FRAUD}.items()}}
+
+
+def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
+    app = FastAPI(title="Sudhaar API", version=s.SCHEMA_VERSION,
+                  description="Demo auth: send X-Demo-User: meera | ravi | arjun | reviewer | officer. "
+                              "Writes on contests need If-Match (the contest version).")
+    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+                       allow_methods=["*"], allow_headers=["*"])
+    service = None
+
+    def svc():
+        nonlocal service
+        if service is None:
+            service = app.state.service = build_service(db_path, key_dir, engine)
+        return service
+
+    app.state.build = svc
+
+    def conn():
+        c = svc().connect()
+        try:
+            yield c
+        finally:
+            c.close()
+
+    def user(x_demo_user: str | None = Header(None)):
+        if x_demo_user not in USERS:
+            raise ApiError(401, "send X-Demo-User")
+        return USERS[x_demo_user]
+
+    def optional_user(x_demo_user: str | None = Header(None)):
+        return USERS.get(x_demo_user)
+
+    def role(u, *roles):
+        if u.role not in roles:
+            raise ApiError(403, f"not allowed for the {u.role} role")
+
+    def owns(u, case_id, *also):
+        """The person sees only their own case; reviewers see none of it."""
+        role(u, "person", *also)
+        if u.role == "person" and u.case_id != case_id:
+            raise ApiError(404, "not found")
+
+    def decision_case(c, decision_id):
+        return svc().row(c, "decision", "decision_id", decision_id, "decision")["case_id"]
+
+    @app.exception_handler(ApiError)
+    def api_error(_: Request, e: ApiError):
+        return JSONResponse({"detail": e.detail}, status_code=e.status)
+
+    # ---- public
+    @app.get("/cases", response_model=list[s.CaseSummary])
+    def cases(c=Depends(conn)):
+        return [svc().case_summary(p) for p in c.execute("SELECT * FROM person ORDER BY dataset, display_name")]
+
+    @app.get("/keys/issuer", response_model=s.IssuerKey)
+    def issuer_key():
+        k = svc().signer
+        return {"issuer_id": ISSUER_ID, "algorithm": "Ed25519", "public_key_b64": k.public_b64,
+                "fingerprint": k.fingerprint}
+
+    @app.get("/health/scorer", response_model=s.Health)
+    def health():
+        return svc().health()
+
+    # ---- person and officer
+    @app.get("/cases/{case_id}/inbox", response_model=s.Inbox)
+    def inbox(case_id: str, u=Depends(user), c=Depends(conn)):
+        owns(u, case_id, "officer")
+        return svc().inbox(c, case_id)
+
+    @app.post("/cases/{case_id}/decide", response_model=list[str])
+    def decide(case_id: str, body: s.DecisionRequest, u=Depends(user), c=Depends(conn)):
+        role(u, "officer")
+        return svc().decide(c, case_id, body.types)
+
+    @app.get("/statements/{decision_id}", response_model=s.Statement)
+    def statement(decision_id: str, u=Depends(user), c=Depends(conn)):
+        role(u, "person", "officer")
+        owns(u, decision_case(c, decision_id), "officer")
+        return svc().statement(c, decision_id)
+
+    @app.get("/statements/{decision_id}/lineage/{term}", response_model=s.YourData)
+    def lineage(decision_id: str, term: str, u=Depends(user), c=Depends(conn)):
+        role(u, "person", "officer")
+        owns(u, decision_case(c, decision_id), "officer")
+        return svc().lineage(c, decision_id, term)
+
+    @app.get("/statements/{decision_id}/checks", response_model=s.Checks)
+    def checks(decision_id: str, u=Depends(user), c=Depends(conn)):
+        role(u, "person", "officer")
+        owns(u, decision_case(c, decision_id), "officer")
+        return svc().checks(c, decision_id)
+
+    def alert_row(c, u, alert_id, *also):
+        role(u, "person", *also)
+        row = svc().row(c, "alert", "alert_id", alert_id, "alert")
+        owns(u, row["case_id"], *also)
+        return row
+
+    @app.get("/alerts/{alert_id}", response_model=s.Alert)
+    def alert(alert_id: str, u=Depends(user), c=Depends(conn)):
+        return svc().alert_view(alert_row(c, u, alert_id, "officer"))
+
+    @app.post("/alerts/{alert_id}/dismiss", response_model=s.Alert)
+    def dismiss(alert_id: str, body: s.Feedback, u=Depends(user), c=Depends(conn)):
+        alert_row(c, u, alert_id)
+        return svc().dismiss_alert(c, alert_id)
+
+    @app.post("/recommendations/{item}/feedback", response_model=list[s.Action])
+    def feedback(item: str, body: s.Feedback, u=Depends(user), c=Depends(conn)):
+        role(u, "person")
+        return svc().feedback(c, item, u.case_id, body.reason_code)
+
+    # ---- contests
+    def contest_row(c, u, contest_id, *also):
+        role(u, "person", *also)
+        row = svc().contest(c, contest_id)
+        owns(u, row["case_id"], *also)
+        return row
+
+    @app.post("/contests", response_model=s.Contest)
+    def create(body: s.ContestCreate, idempotency_key: str = Header(...), u=Depends(user), c=Depends(conn)):
+        role(u, "person")
+        return svc().create_contest(c, u.case_id, u.name, body.model_dump(), idempotency_key)
+
+    @app.get("/contests", response_model=list[s.QueueItem])
+    def queue(u=Depends(user), c=Depends(conn)):
+        role(u, "reviewer")
+        return svc().queue(c)
+
+    @app.get("/contests/{contest_id}", response_model=s.Contest)
+    def contest(contest_id: str, u=Depends(user), c=Depends(conn)):
+        return svc().contest_view(contest_row(c, u, contest_id, "officer"))
+
+    @app.post("/contests/{contest_id}/evidence", response_model=s.Contest)
+    def evidence(contest_id: str, body: s.EvidenceAdd, u=Depends(user), c=Depends(conn)):
+        contest_row(c, u, contest_id)
+        return svc().add_evidence(c, contest_id, u.name, body.reference)
+
+    @app.post("/contests/{contest_id}/preview", response_model=s.Proof)
+    def preview(contest_id: str, u=Depends(user), c=Depends(conn)):
+        contest_row(c, u, contest_id)
+        return svc().preview(c, contest_id)
+
+    @app.get("/contests/{contest_id}/packet", response_model=s.Packet)
+    def packet(contest_id: str, u=Depends(user), c=Depends(conn)):
+        contest_row(c, u, contest_id, "officer")
+        return svc().packet(c, contest_id)
+
+    @app.get("/contests/{contest_id}/verification", response_model=s.Verification)
+    def verification(contest_id: str, u=Depends(user), c=Depends(conn)):
+        role(u, "reviewer")
+        return svc().verification(c, contest_id, u.name)
+
+    @app.post("/contests/{contest_id}/verdict", response_model=s.Contest)
+    def verdict(contest_id: str, body: s.VerdictRequest, if_match: int = Header(...), u=Depends(user),
+                c=Depends(conn)):
+        role(u, "reviewer")
+        out = svc().verdict(c, contest_id, u.name, body.model_dump(), if_match)
+        return {**out, "from_alert_id": None}  # a reviewer never learns where a dispute came from
+
+    @app.get("/contests/{contest_id}/impact", response_model=s.Impact)
+    def impact(contest_id: str, u=Depends(user), c=Depends(conn)):
+        role(u, "reviewer")
+        return svc().impact(c, contest_id)
+
+    @app.post("/contests/{contest_id}/commit", response_model=s.CommitResult)
+    def commit(contest_id: str, if_match: int = Header(...), u=Depends(user), c=Depends(conn)):
+        role(u, "reviewer")
+        return svc().commit(c, contest_id, u.name, if_match)
+
+    # ---- officer
+    @app.get("/officer/queue", response_model=list[s.OfficerQueueItem])
+    def officer_queue(u=Depends(user), c=Depends(conn)):
+        role(u, "officer")
+        return svc().officer_queue(c)
+
+    @app.post("/decisions/{decision_id}/officer-action", response_model=s.Header)
+    def officer_action(decision_id: str, body: s.OfficerAction, u=Depends(user), c=Depends(conn)):
+        role(u, "officer")
+        return svc().officer_action(c, decision_id, u.name, body.model_dump())
+
+    # ---- proof
+    @app.get("/verify/{code}", response_model=s.VerifyResult)
+    def verify(code: str, u=Depends(optional_user), c=Depends(conn)):
+        if u and u.role == "reviewer":
+            raise ApiError(403, "reviewers do not see outcomes")
+        return svc().verify(c, code)
+
+    @app.get("/compare", response_model=s.Compare)
+    def compare(old: str, new: str, u=Depends(user), c=Depends(conn)):
+        if u.role == "reviewer":
+            mine = c.execute("SELECT new_decisions_json FROM contest WHERE reviewer = ?", (u.name,)).fetchall()
+            if not any(new in r[0] for r in mine):
+                raise ApiError(403, "available only after your verdict")
+        else:
+            owns(u, decision_case(c, new), "officer")
+        return svc().compare(c, old, new)
+
+    return app
+
+
+app = create_app()

@@ -1,0 +1,71 @@
+{
+  "case": {
+    "case_id": "c_7f3a19",
+    "display_name": "Meera",
+    "persona_label": "Fictional persona, made-up data (development)",
+    "dataset": "credit"
+  },
+  "alerts": [],
+  "decisions": [
+    {
+      "decision_id": "d_dd1283529667",
+      "case_id": "c_7f3a19",
+      "decision_type": "credit",
+      "kind": "model",
+      "outcome": "Approve",
+      "pending_human": false,
+      "rule_fired": "C1",
+      "policy_version": "v1",
+      "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+      "scorer": {
+        "source": "local",
+        "request_id": null
+      },
+      "verify_code": "91EAD118E7",
+      "signature_valid": true,
+      "issued_at": "2026-12-17T09:20:20+00:00",
+      "current": true,
+      "flags": []
+    },
+    {
+      "decision_id": "d_cd23648c6712",
+      "case_id": "c_7f3a19",
+      "decision_type": "risk",
+      "kind": "model",
+      "outcome": "Low",
+      "pending_human": false,
+      "rule_fired": "tier:Low",
+      "policy_version": "v1",
+      "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+      "scorer": {
+        "source": "local",
+        "request_id": null
+      },
+      "verify_code": "4007C2A635",
+      "signature_valid": true,
+      "issued_at": "2026-12-17T09:20:20+00:00",
+      "current": true,
+      "flags": []
+    },
+    {
+      "decision_id": "d_3f96aadedd3d",
+      "case_id": "c_7f3a19",
+      "decision_type": "recs",
+      "kind": "model",
+      "outcome": "A6",
+      "pending_human": false,
+      "rule_fired": "recs-catalogue",
+      "policy_version": "v1",
+      "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+      "scorer": {
+        "source": "local",
+        "request_id": null
+      },
+      "verify_code": "471625C356",
+      "signature_valid": true,
+      "issued_at": "2026-12-17T09:20:20+00:00",
+      "current": true,
+      "flags": []
+    }
+  ]
+}

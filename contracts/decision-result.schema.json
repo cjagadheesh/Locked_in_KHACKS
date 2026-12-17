@@ -1,0 +1,615 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "rank": {
+          "title": "Rank",
+          "type": "integer"
+        },
+        "title": {
+          "$ref": "#/$defs/Text"
+        },
+        "suitability": {
+          "$ref": "#/$defs/Text",
+          "description": "Why it is shown, with the person's own value."
+        },
+        "estimated_points_change": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Estimated Points Change"
+        },
+        "estimated_outcome_change": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Estimated Outcome Change"
+        },
+        "estimate_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Estimate Label"
+        },
+        "scenario": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/HypotheticalMonth"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Scenario"
+        }
+      },
+      "required": [
+        "id",
+        "rank",
+        "title",
+        "suitability",
+        "estimated_points_change",
+        "estimated_outcome_change",
+        "estimate_label",
+        "scenario"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "GroupDifference": {
+      "additionalProperties": false,
+      "properties": {
+        "group": {
+          "title": "Group",
+          "type": "string"
+        },
+        "primary": {
+          "title": "Primary",
+          "type": "number"
+        },
+        "second": {
+          "title": "Second",
+          "type": "number"
+        }
+      },
+      "required": [
+        "group",
+        "primary",
+        "second"
+      ],
+      "title": "GroupDifference",
+      "type": "object"
+    },
+    "HypotheticalMonth": {
+      "additionalProperties": false,
+      "properties": {
+        "month": {
+          "title": "Month",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "integer"
+        },
+        "bill": {
+          "title": "Bill",
+          "type": "number"
+        },
+        "paid": {
+          "title": "Paid",
+          "type": "number"
+        }
+      },
+      "required": [
+        "month",
+        "status",
+        "bill",
+        "paid"
+      ],
+      "title": "HypotheticalMonth",
+      "type": "object"
+    },
+    "Input": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "source_ids"
+      ],
+      "title": "Input",
+      "type": "object"
+    },
+    "Recs": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_valid": {
+          "title": "Baseline Valid",
+          "type": "boolean"
+        },
+        "actions": {
+          "description": "Full ranking; the statement shows the first three not dismissed.",
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Actions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "baseline_valid",
+        "actions"
+      ],
+      "title": "Recs",
+      "type": "object"
+    },
+    "Risk": {
+      "additionalProperties": false,
+      "properties": {
+        "pd": {
+          "title": "Pd",
+          "type": "number"
+        },
+        "lgd": {
+          "title": "Lgd",
+          "type": "number"
+        },
+        "ccf": {
+          "title": "Ccf",
+          "type": "number"
+        },
+        "bill": {
+          "title": "Bill",
+          "type": "number"
+        },
+        "limit": {
+          "title": "Limit",
+          "type": "number"
+        },
+        "ead": {
+          "title": "Ead",
+          "type": "number"
+        },
+        "el": {
+          "title": "El",
+          "type": "number"
+        },
+        "el_rate": {
+          "title": "El Rate",
+          "type": "number"
+        },
+        "tier": {
+          "title": "Tier",
+          "type": "string"
+        },
+        "tier_cuts": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Tier Cuts",
+          "type": "array"
+        },
+        "assumed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "pd",
+        "lgd",
+        "ccf",
+        "bill",
+        "limit",
+        "ead",
+        "el",
+        "el_rate",
+        "tier",
+        "tier_cuts",
+        "assumed"
+      ],
+      "title": "Risk",
+      "type": "object"
+    },
+    "Scorer": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "local",
+            "aws_lambda"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request Id"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "Scorer",
+      "type": "object"
+    },
+    "SecondOpinion": {
+      "additionalProperties": false,
+      "properties": {
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_sha256": {
+          "title": "Model Sha256",
+          "type": "string"
+        },
+        "probability": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Not sent to the person.",
+          "title": "Probability"
+        },
+        "band": {
+          "title": "Band",
+          "type": "string"
+        },
+        "robust": {
+          "title": "Robust",
+          "type": "boolean"
+        },
+        "human_review": {
+          "title": "Human Review",
+          "type": "boolean"
+        },
+        "group_differences": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/GroupDifference"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group Differences"
+        }
+      },
+      "required": [
+        "model_id",
+        "model_sha256",
+        "band",
+        "robust",
+        "human_review"
+      ],
+      "title": "SecondOpinion",
+      "type": "object"
+    },
+    "Term": {
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "title": "Term",
+          "type": "string"
+        },
+        "logit_contribution": {
+          "title": "Logit Contribution",
+          "type": "number"
+        },
+        "points": {
+          "description": "Positive means more risk. 20 points double the odds.",
+          "title": "Points",
+          "type": "number"
+        },
+        "group": {
+          "title": "Group",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "term",
+        "logit_contribution",
+        "points",
+        "group",
+        "source_ids"
+      ],
+      "title": "Term",
+      "type": "object"
+    },
+    "Text": {
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "title": "En",
+          "type": "string"
+        },
+        "ta": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null until a native speaker has reviewed it. Never generated.",
+          "title": "Ta"
+        }
+      },
+      "required": [
+        "en"
+      ],
+      "title": "Text",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "decision_type": {
+      "enum": [
+        "credit",
+        "risk",
+        "fraud",
+        "recs"
+      ],
+      "title": "Decision Type",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "model",
+        "human"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "decision_core_version": {
+      "title": "Decision Core Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "model_id": {
+      "title": "Model Id",
+      "type": "string"
+    },
+    "model_sha256": {
+      "title": "Model Sha256",
+      "type": "string"
+    },
+    "policy_version": {
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "policy_sha256": {
+      "title": "Policy Sha256",
+      "type": "string"
+    },
+    "inputs": {
+      "items": {
+        "$ref": "#/$defs/Input"
+      },
+      "title": "Inputs",
+      "type": "array"
+    },
+    "start_points": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Start Points"
+    },
+    "intercept_logit": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Intercept Logit"
+    },
+    "terms": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Term"
+      },
+      "title": "Terms",
+      "type": "array"
+    },
+    "total_logit": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Total Logit"
+    },
+    "probability": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Probability"
+    },
+    "outcome": {
+      "title": "Outcome",
+      "type": "string"
+    },
+    "rule_fired": {
+      "title": "Rule Fired",
+      "type": "string"
+    },
+    "reason_ids": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Reason Ids",
+      "type": "array"
+    },
+    "requires_human": {
+      "default": false,
+      "title": "Requires Human",
+      "type": "boolean"
+    },
+    "human_review_reasons": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Human Review Reasons",
+      "type": "array"
+    },
+    "second_opinion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SecondOpinion"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "risk": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Risk"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "recs": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Recs"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "scorer": {
+      "$ref": "#/$defs/Scorer"
+    }
+  },
+  "required": [
+    "decision_type",
+    "kind",
+    "decision_core_version",
+    "schema_version",
+    "model_id",
+    "model_sha256",
+    "policy_version",
+    "policy_sha256",
+    "inputs",
+    "outcome",
+    "rule_fired",
+    "scorer"
+  ],
+  "title": "DecisionResult",
+  "type": "object"
+}

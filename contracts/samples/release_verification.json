@@ -1,0 +1,19 @@
+{
+  "contest_id": "ct_fdce589c89f5",
+  "type": "identity_claim",
+  "status": "UnderReview",
+  "version": 2,
+  "day": 0,
+  "target_id": "d_9625babacf4b",
+  "field": null,
+  "recorded_value": null,
+  "claimed_value": null,
+  "evidence_refs": [
+    "otp-4821"
+  ],
+  "facts": {
+    "phone_home_valid": 0,
+    "phone_mobile_valid": 1,
+    "email_is_free": 1
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "bias": [
+    {
+      "attribute": "sex",
+      "your_group": "female",
+      "measure": "False-decline rate among people who did not default",
+      "data_label": "validation fold, not sealed test",
+      "rows": [
+        {
+          "group": "female",
+          "n": 2135,
+          "rate": 0.06088992974238876,
+          "ci95": [
+            0.05151358480464744,
+            0.07184365679753574
+          ],
+          "sufficient": true
+        },
+        {
+          "group": "male",
+          "n": 1370,
+          "rate": 0.07153284671532846,
+          "ci95": [
+            0.059050643993930084,
+            0.08641124913843683
+          ],
+          "sufficient": true
+        }
+      ],
+      "note": "A disparity to investigate, not proof."
+    },
+    {
+      "attribute": "age",
+      "your_group": "30-39",
+      "measure": "False-decline rate among people who did not default",
+      "data_label": "validation fold, not sealed test",
+      "rows": [
+        {
+          "group": "30-39",
+          "n": 1359,
+          "rate": 0.06181015452538632,
+          "ci95": [
+            0.050200571406034594,
+            0.07589009092772453
+          ],
+          "sufficient": true
+        },
+        {
+          "group": "40-49",
+          "n": 734,
+          "rate": 0.043596730245231606,
+          "ci95": [
+            0.031048575060929846,
+            0.060897446957888283
+          ],
+          "sufficient": true
+        },
+        {
+          "group": "50+",
+          "n": 277,
+          "rate": 0.061371841155234655,
+          "ci95": [
+            0.03866680081715923,
+            0.09607676993589159
+          ],
+          "sufficient": true
+        },
+        {
+          "group": "<30",
+          "n": 1135,
+          "rate": 0.08370044052863436,
+          "ci95": [
+            0.06895905879138788,
+            0.10125038912481048
+          ],
+          "sufficient": true
+        }
+      ],
+      "note": "A disparity to investigate, not proof."
+    }
+  ],
+  "candidates": [
+    {
+      "rule": "S1",
+      "record_id": "acct-meera-2005-09",
+      "message": {
+        "en": "Payment appears to cover the bill. Please check this month.",
+        "ta": null
+      }
+    }
+  ],
+  "model_card": {
+    "model": "Explainable Boosting Machine (glass box)",
+    "data": "UCI Default of Credit Card Clients, Taiwan 2005",
+    "licence": "CC BY 4.0",
+    "metrics": {
+      "roc_auc": 0.7819415192940452,
+      "pr_auc": 0.5534816178523467,
+      "brier": 0.1349394452347643
+    },
+    "limits": [
+      "Old, non-Indian data",
+      "Figures are from validation, not the sealed test",
+      "Risk and suggestions use assumed constants"
+    ]
+  },
+  "second_opinion": {
+    "model_id": "credit-xgb-monotone",
+    "model_sha256": "213f50328ac799d7867ca737e489db5c7c1abbfdbe6efdc9f06cf114b8739106",
+    "probability": null,
+    "band": "Decline",
+    "robust": true,
+    "human_review": false,
+    "group_differences": null
+  }
+}

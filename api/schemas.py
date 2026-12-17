@@ -1,0 +1,494 @@
+"""API contracts (plan §7, §11). contracts/ is generated from these models; unknown fields are rejected."""
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+SCHEMA_VERSION = "1.0.0"
+DecisionType = Literal["credit", "risk", "fraud", "recs"]
+ContestType = Literal["record_dispute", "identity_claim", "tier_review"]
+ContestStatus = Literal["Submitted", "UnderReview", "NeedsEvidence", "Rejected", "Accepted", "Redecided",
+                        "Released"]
+Value = float | int | str | None
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", protected_namespaces=())
+
+
+class Text(Strict):
+    en: str
+    ta: str | None = Field(None, description="Null until a native speaker has reviewed it. Never generated.")
+
+
+class Scorer(Strict):
+    source: Literal["local", "aws_lambda"]
+    request_id: str | None = None
+
+
+class Input(Strict):
+    name: str
+    value: Value
+    source_ids: list[str]
+
+
+class Term(Strict):
+    term: str
+    logit_contribution: float
+    points: float = Field(description="Positive means more risk. 20 points double the odds.")
+    group: str
+    source_ids: list[str]
+
+
+class GroupDifference(Strict):
+    group: str
+    primary: float
+    second: float
+
+
+class SecondOpinion(Strict):
+    model_id: str
+    model_sha256: str
+    probability: float | None = Field(None, description="Not sent to the person.")
+    band: str
+    robust: bool
+    human_review: bool
+    group_differences: list[GroupDifference] | None = None
+
+
+class Risk(Strict):
+    pd: float
+    lgd: float
+    ccf: float
+    bill: float
+    limit: float
+    ead: float
+    el: float
+    el_rate: float
+    tier: str
+    tier_cuts: list[float]
+    assumed: list[str]
+
+
+class HypotheticalMonth(Strict):
+    month: str
+    status: int
+    bill: float
+    paid: float
+
+
+class Action(Strict):
+    id: str
+    rank: int
+    title: Text
+    suitability: Text = Field(description="Why it is shown, with the person's own value.")
+    estimated_points_change: float | None
+    estimated_outcome_change: str | None
+    estimate_label: str | None
+    scenario: list[HypotheticalMonth] | None
+
+
+class Recs(Strict):
+    baseline_valid: bool
+    actions: list[Action] = Field(description="Full ranking; the statement shows the first three not dismissed.")
+
+
+class DecisionResult(Strict):
+    decision_type: DecisionType
+    kind: Literal["model", "human"]
+    decision_core_version: str
+    schema_version: str
+    model_id: str
+    model_sha256: str
+    policy_version: str
+    policy_sha256: str
+    inputs: list[Input]
+    start_points: float | None = None
+    intercept_logit: float | None = None
+    terms: list[Term] = []
+    total_logit: float | None = None
+    probability: float | None = None
+    outcome: str
+    rule_fired: str
+    reason_ids: list[str] = []
+    requires_human: bool = False
+    human_review_reasons: list[str] = []
+    second_opinion: SecondOpinion | None = None
+    risk: Risk | None = None
+    recs: Recs | None = None
+    scorer: Scorer
+
+
+class DecisionRequest(Strict):
+    types: list[DecisionType] = Field(min_length=1)
+
+
+class CaseSummary(Strict):
+    case_id: str
+    display_name: str
+    persona_label: str
+    dataset: Literal["credit", "fraud"]
+
+
+class Header(Strict):
+    decision_id: str
+    case_id: str
+    decision_type: DecisionType
+    kind: Literal["model", "human"]
+    outcome: str
+    pending_human: bool
+    rule_fired: str
+    policy_version: str
+    model_sha256: str
+    scorer: Scorer
+    verify_code: str
+    signature_valid: bool
+    issued_at: str
+    current: bool
+    flags: list[str]
+
+
+class Reason(Strict):
+    reason_id: str
+    group: str
+    direction: Literal["raises", "lowers"]
+    text: Text
+    source_ids: list[str]
+
+
+class Bar(Strict):
+    group: str
+    points: float
+
+
+class Marker(Strict):
+    label: str
+    points: float
+
+
+class Why(Strict):
+    policy_line: Text
+    reasons: list[Reason]
+    start_points: float | None = None
+    bars: list[Bar] = []
+    total_points: float | None = None
+    thresholds: list[Marker] = []
+    risk: Risk | None = None
+    actions: list[Action] = []
+    disclaimer: Text
+
+
+class RecordRow(Strict):
+    record_id: str
+    month: str
+    status: int
+    bill: float
+    paid: float
+    version: int
+    used_by: list[DecisionType]
+    flags: list[str]
+
+
+class FieldRow(Strict):
+    field: str
+    label: str
+    group: str
+    value: Value
+    captured: bool
+    used_by: list[DecisionType]
+
+
+class YourData(Strict):
+    credit_limit: float | None = None
+    records: list[RecordRow] = []
+    fields: list[FieldRow] = []
+
+
+class BiasRow(Strict):
+    group: str
+    n: int
+    rate: float | None
+    ci95: list[float] | None
+    sufficient: bool
+
+
+class BiasCheck(Strict):
+    attribute: str
+    your_group: str
+    measure: str
+    data_label: str
+    rows: list[BiasRow]
+    note: str
+
+
+class Candidate(Strict):
+    rule: str
+    record_id: str
+    message: Text
+
+
+class ModelCard(Strict):
+    model: str
+    data: str
+    licence: str
+    metrics: dict[str, float]
+    limits: list[str]
+
+
+class Checks(Strict):
+    bias: list[BiasCheck]
+    candidates: list[Candidate]
+    model_card: ModelCard
+    second_opinion: SecondOpinion | None = None
+
+
+class ContestPath(Strict):
+    type: ContestType
+    label: Text
+    target_ids: list[str]
+    fields: list[str]
+
+
+class ContestSummary(Strict):
+    contest_id: str
+    type: ContestType
+    status: ContestStatus
+    version: int
+    day: int
+
+
+class ContestTab(Strict):
+    paths: list[ContestPath]
+    contests: list[ContestSummary]
+
+
+class Statement(Strict):
+    header: Header
+    why: Why
+    your_data: YourData
+    checks: Checks
+    contest: ContestTab
+
+
+class Effect(Strict):
+    decision_type: DecisionType
+    old_outcome: str
+    new_outcome: str
+    points_change: float | None = None
+    old_actions: list[str] | None = None
+    new_actions: list[str] | None = None
+
+
+class Alert(Strict):
+    alert_id: str
+    case_id: str
+    rule: str
+    record_id: str
+    record_version: int
+    month: str
+    hypothesis: dict[str, int] | None
+    effects: list[Effect]
+    alert_class: Literal["material", "minor", "no_estimate"]
+    status: Literal["open", "disputed", "resolved", "dismissed"]
+    title: Text
+    message: Text
+    created_at: str
+
+
+class Inbox(Strict):
+    case: CaseSummary
+    alerts: list[Alert]
+    decisions: list[Header]
+
+
+class Claim(Strict):
+    field: Literal["status", "bill", "paid", "identity"]
+    value: float | int | str
+
+
+class ContestCreate(Strict):
+    decision_id: str
+    type: ContestType
+    target_id: str
+    target_version: int
+    claim: Claim | None = None
+    evidence_refs: list[str] = []
+    from_alert_id: str | None = None
+
+
+class Contest(Strict):
+    contest_id: str
+    case_id: str
+    decision_id: str
+    type: ContestType
+    target_id: str
+    target_version: int
+    claim: Claim | None
+    status: ContestStatus
+    version: int
+    day: int
+    evidence_refs: list[str]
+    rationale: str | None = None
+    from_alert_id: str | None = None
+
+
+class EvidenceAdd(Strict):
+    reference: str = Field(min_length=3, max_length=80)
+
+
+class QueueItem(Strict):
+    contest_id: str
+    type: ContestType
+    status: ContestStatus
+    version: int
+    day: int
+
+
+class Verification(Strict):
+    """Facts only. No score, points, reasons, outcome, tier, alert or impact."""
+    contest_id: str
+    type: ContestType
+    status: ContestStatus
+    version: int
+    day: int
+    target_id: str
+    field: str | None
+    recorded_value: Value
+    claimed_value: Value
+    evidence_refs: list[str]
+    facts: dict[str, Value]
+
+
+class VerdictRequest(Strict):
+    verdict: Literal["accept", "reject", "request_evidence"]
+    rationale: str = Field(min_length=3, max_length=500)
+    confirmation_ref: str | None = None
+
+
+class TermChange(Strict):
+    term: str
+    group: str
+    old_points: float
+    new_points: float
+    delta: float
+
+
+class CreditChange(Strict):
+    terms: list[TermChange]
+    old_total_points: float
+    new_total_points: float
+    old_outcome: str
+    new_outcome: str
+
+
+class RiskChange(Strict):
+    old: Risk
+    new: Risk
+
+
+class RecsChange(Strict):
+    old: list[str]
+    new: list[str]
+
+
+class Proof(Strict):
+    """Correction Impact Proof. Built from stored or previewed results, never written ahead."""
+    sentence: Text
+    credit: CreditChange
+    risk: RiskChange
+    recs: RecsChange
+
+
+class Impact(Strict):
+    contest_id: str
+    type: ContestType
+    proof: Proof | None = None
+    release: dict[str, str] | None = None
+
+
+class CommitResult(Strict):
+    contest_id: str
+    status: ContestStatus
+    version: int
+    new_decision_ids: list[str]
+
+
+class OfficerAction(Strict):
+    action: Literal["confirm", "override", "tier_review"]
+    reason: str = Field(min_length=3, max_length=500)
+    outcome: str | None = None
+
+
+class OfficerQueueItem(Strict):
+    decision_id: str
+    case_id: str
+    decision_type: DecisionType
+    outcome: str
+    reasons: list[str]
+    flags: list[str]
+
+
+class Feedback(Strict):
+    reason_code: Literal["not_affordable", "already_doing", "not_relevant", "other"]
+
+
+class CDR(Strict):
+    body: dict[str, Any]
+    body_canonical: str = Field(description="The exact UTF-8 bytes that were signed.")
+    signature: str
+    issuer_key_fp: str
+
+
+class VerifyLine(Strict):
+    ok: bool | None
+    detail: str
+
+
+class VerifyResult(Strict):
+    decision_id: str
+    decision_type: DecisionType
+    kind: Literal["model", "human"]
+    outcome: str
+    signature: VerifyLine
+    chain: VerifyLine
+    replay: VerifyLine
+    human_record: VerifyLine | None = None
+    cdr: CDR
+
+
+class Event(Strict):
+    type: str
+    at: str
+    actor: str
+    detail: dict[str, Any]
+    signature: str
+
+
+class Packet(Strict):
+    contest: Contest
+    cdrs: list[CDR]
+    events: list[Event]
+    clock: dict[str, Any]
+    letter: Text
+    issuer_key_fp: str
+    packet_canonical: str = Field(description="The exact UTF-8 bytes that were signed.")
+    packet_signature: str
+
+
+class IssuerKey(Strict):
+    issuer_id: str
+    algorithm: str
+    public_key_b64: str
+    fingerprint: str
+
+
+class Compare(Strict):
+    old_decision_id: str
+    new_decision_id: str
+    proof: Proof
+
+
+class Health(Strict):
+    source: str
+    decision_core_version: str
+    models: dict[str, str]
+    policies: dict[str, str]

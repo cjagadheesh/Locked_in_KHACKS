@@ -1,0 +1,440 @@
+{
+  "header": {
+    "decision_id": "d_9625babacf4b",
+    "case_id": "c_91d0c6",
+    "decision_type": "fraud",
+    "kind": "model",
+    "outcome": "Hold",
+    "pending_human": true,
+    "rule_fired": "X3",
+    "policy_version": "v1",
+    "model_sha256": "71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a",
+    "scorer": {
+      "source": "local",
+      "request_id": null
+    },
+    "verify_code": "50C6694A7A",
+    "signature_valid": true,
+    "issued_at": "2026-12-17T09:20:19+00:00",
+    "current": true,
+    "flags": []
+  },
+  "why": {
+    "policy_line": {
+      "en": "Outcome: Hold for a quick identity check, because the signal score is at or above the Hold threshold. This is not an accusation.",
+      "ta": null
+    },
+    "reasons": [
+      {
+        "reason_id": "fraud.address_history",
+        "group": "Address history",
+        "direction": "raises",
+        "text": {
+          "en": "Housing status code: a value like yours was seen more often in applications that turned out to be fraud. That is a signal, not an accusation.",
+          "ta": null
+        },
+        "source_ids": [
+          "app-arjun.current_address_months_count",
+          "app-arjun.housing_status",
+          "app-arjun.prev_address_months_count"
+        ]
+      },
+      {
+        "reason_id": "fraud.identity_and_contact",
+        "group": "Identity and contact",
+        "direction": "raises",
+        "text": {
+          "en": "Similarity of name and email address: a value like yours was seen more often in applications that turned out to be fraud. That is a signal, not an accusation.",
+          "ta": null
+        },
+        "source_ids": [
+          "app-arjun.date_of_birth_distinct_emails_4w",
+          "app-arjun.email_is_free",
+          "app-arjun.name_email_similarity",
+          "app-arjun.phone_home_valid",
+          "app-arjun.phone_mobile_valid"
+        ]
+      },
+      {
+        "reason_id": "fraud.device_and_session",
+        "group": "Device and session",
+        "direction": "raises",
+        "text": {
+          "en": "Device operating system: a value like yours was seen more often in applications that turned out to be fraud. That is a signal, not an accusation.",
+          "ta": null
+        },
+        "source_ids": [
+          "app-arjun.device_distinct_emails_8w",
+          "app-arjun.device_os",
+          "app-arjun.foreign_request",
+          "app-arjun.keep_alive_session",
+          "app-arjun.session_length_in_minutes",
+          "app-arjun.source"
+        ]
+      }
+    ],
+    "start_points": -160.23192133277,
+    "bars": [
+      {
+        "group": "Identity and contact",
+        "points": 38.4412174614844
+      },
+      {
+        "group": "Address history",
+        "points": 52.12182092473501
+      },
+      {
+        "group": "Application velocity",
+        "points": 6.21414664033664
+      },
+      {
+        "group": "Device and session",
+        "points": 37.939912153919195
+      },
+      {
+        "group": "Account and product",
+        "points": 21.714203944460312
+      }
+    ],
+    "total_points": -3.80062020783447,
+    "thresholds": [
+      {
+        "label": "Verify",
+        "points": -89.18119671033452
+      },
+      {
+        "label": "Hold",
+        "points": -54.47192501586355
+      }
+    ],
+    "risk": null,
+    "actions": [],
+    "disclaimer": {
+      "en": "These points add up to your total. They show how strongly each factor was associated with the outcome in past data. They do not prove that the factor caused anything.",
+      "ta": null
+    }
+  },
+  "your_data": {
+    "credit_limit": null,
+    "records": [],
+    "fields": [
+      {
+        "field": "name_email_similarity",
+        "label": "Similarity of name and email address",
+        "group": "Identity and contact",
+        "value": 0.15,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "email_is_free",
+        "label": "Free email provider",
+        "group": "Identity and contact",
+        "value": 1,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "phone_home_valid",
+        "label": "Home phone marked valid",
+        "group": "Identity and contact",
+        "value": 0,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "phone_mobile_valid",
+        "label": "Mobile phone marked valid",
+        "group": "Identity and contact",
+        "value": 1,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "date_of_birth_distinct_emails_4w",
+        "label": "Emails seen with this date of birth in 4 weeks",
+        "group": "Identity and contact",
+        "value": 4,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "prev_address_months_count",
+        "label": "Months at previous address",
+        "group": "Address history",
+        "value": null,
+        "captured": false,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "current_address_months_count",
+        "label": "Months at current address",
+        "group": "Address history",
+        "value": 90,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "housing_status",
+        "label": "Housing status code",
+        "group": "Address history",
+        "value": "BA",
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "velocity_6h",
+        "label": "Applications per hour, last 6 hours",
+        "group": "Application velocity",
+        "value": 6000,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "velocity_24h",
+        "label": "Applications per hour, last 24 hours",
+        "group": "Application velocity",
+        "value": 4800,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "velocity_4w",
+        "label": "Applications per hour, last 4 weeks",
+        "group": "Application velocity",
+        "value": 4900,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "zip_count_4w",
+        "label": "Applications from this postcode in 4 weeks",
+        "group": "Application velocity",
+        "value": 2500,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "bank_branch_count_8w",
+        "label": "Applications at this branch in 8 weeks",
+        "group": "Application velocity",
+        "value": 1,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "days_since_request",
+        "label": "Days since request",
+        "group": "Application velocity",
+        "value": 0.02,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "device_os",
+        "label": "Device operating system",
+        "group": "Device and session",
+        "value": "windows",
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "keep_alive_session",
+        "label": "Stay-signed-in chosen",
+        "group": "Device and session",
+        "value": 0,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "session_length_in_minutes",
+        "label": "Session length in minutes",
+        "group": "Device and session",
+        "value": 5.0,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "device_distinct_emails_8w",
+        "label": "Emails used on this device in 8 weeks",
+        "group": "Device and session",
+        "value": 1,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "foreign_request",
+        "label": "Request from abroad",
+        "group": "Device and session",
+        "value": 0,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "source",
+        "label": "Application channel",
+        "group": "Device and session",
+        "value": "INTERNET",
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "payment_type",
+        "label": "Payment plan code",
+        "group": "Account and product",
+        "value": "AB",
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "has_other_cards",
+        "label": "Has other cards",
+        "group": "Account and product",
+        "value": 0,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "bank_months_count",
+        "label": "Months with previous bank account",
+        "group": "Account and product",
+        "value": null,
+        "captured": false,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "proposed_credit_limit",
+        "label": "Requested credit limit",
+        "group": "Account and product",
+        "value": 1500,
+        "captured": true,
+        "used_by": [
+          "fraud"
+        ]
+      },
+      {
+        "field": "intended_balcon_amount",
+        "label": "Intended balance transfer amount",
+        "group": "Account and product",
+        "value": null,
+        "captured": false,
+        "used_by": [
+          "fraud"
+        ]
+      }
+    ]
+  },
+  "checks": {
+    "bias": [
+      {
+        "attribute": "age",
+        "your_group": "50 and under",
+        "measure": "False-hold rate among genuine applicants",
+        "data_label": "month 4, not sealed test",
+        "rows": [
+          {
+            "group": "50 and under",
+            "n": 120678,
+            "rate": 0.01628300104410083,
+            "ci95": [
+              0.01558416848397151,
+              0.017012629409109366
+            ],
+            "sufficient": true
+          },
+          {
+            "group": "over 50",
+            "n": 5561,
+            "rate": 0.05196907031109513,
+            "ci95": [
+              0.04643822097324079,
+              0.058118501719459044
+            ],
+            "sufficient": true
+          }
+        ],
+        "note": "A disparity to investigate, not proof."
+      }
+    ],
+    "candidates": [],
+    "model_card": {
+      "model": "Explainable Boosting Machine (glass box)",
+      "data": "Bank Account Fraud (NeurIPS 2022), synthetic",
+      "licence": "CC BY-NC-SA 4.0",
+      "metrics": {
+        "roc_auc": 0.9044291986098257,
+        "pr_auc": 0.16392432718883226,
+        "brier": 0.010410713537128382,
+        "recall_at_5fpr": 0.5365013774104683
+      },
+      "limits": [
+        "Synthetic data",
+        "Figures are from month 4, not the sealed test",
+        "Applicants over 50 are held more often than younger ones"
+      ]
+    },
+    "second_opinion": null
+  },
+  "contest": {
+    "paths": [
+      {
+        "type": "identity_claim",
+        "label": {
+          "en": "This was me",
+          "ta": null
+        },
+        "target_ids": [
+          "d_9625babacf4b"
+        ],
+        "fields": []
+      }
+    ],
+    "contests": []
+  }
+}

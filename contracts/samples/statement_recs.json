@@ -1,0 +1,218 @@
+{
+  "header": {
+    "decision_id": "d_93636d7e7a73",
+    "case_id": "c_7f3a19",
+    "decision_type": "recs",
+    "kind": "model",
+    "outcome": "A5, A1",
+    "pending_human": false,
+    "rule_fired": "recs-catalogue",
+    "policy_version": "v1",
+    "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+    "scorer": {
+      "source": "local",
+      "request_id": null
+    },
+    "verify_code": "4E3FECC7BA",
+    "signature_valid": true,
+    "issued_at": "2026-12-17T09:20:19+00:00",
+    "current": true,
+    "flags": [
+      "possible_data_error"
+    ]
+  },
+  "why": {
+    "policy_line": {
+      "en": "Suggestions are estimates under our model. They never change your past records.",
+      "ta": null
+    },
+    "reasons": [],
+    "start_points": null,
+    "bars": [],
+    "total_points": null,
+    "thresholds": [],
+    "risk": null,
+    "actions": [
+      {
+        "id": "A5",
+        "rank": 1,
+        "title": {
+          "en": "Talk to a free credit counsellor",
+          "ta": null
+        },
+        "suitability": {
+          "en": "Your recommendation is Decline.",
+          "ta": null
+        },
+        "estimated_points_change": null,
+        "estimated_outcome_change": null,
+        "estimate_label": null,
+        "scenario": null
+      },
+      {
+        "id": "A1",
+        "rank": 2,
+        "title": {
+          "en": "Set up auto-debit for at least the minimum due",
+          "ta": null
+        },
+        "suitability": {
+          "en": "Your latest month was reported 2 month(s) late.",
+          "ta": null
+        },
+        "estimated_points_change": -62.28348499228302,
+        "estimated_outcome_change": "Review",
+        "estimate_label": "Estimated by our model for the next 3 months if you do this from now on, compared with carrying on as now. Your past records do not change. It is not a promise.",
+        "scenario": [
+          {
+            "month": "2005-10",
+            "status": 0,
+            "bill": 32200.0,
+            "paid": 32400.0
+          },
+          {
+            "month": "2005-11",
+            "status": 0,
+            "bill": 32200.0,
+            "paid": 32400.0
+          },
+          {
+            "month": "2005-12",
+            "status": 0,
+            "bill": 32200.0,
+            "paid": 32400.0
+          }
+        ]
+      }
+    ],
+    "disclaimer": {
+      "en": "These points add up to your total. They show how strongly each factor was associated with the outcome in past data. They do not prove that the factor caused anything.",
+      "ta": null
+    }
+  },
+  "your_data": {
+    "credit_limit": 80000.0,
+    "records": [
+      {
+        "record_id": "acct-meera-2005-04",
+        "month": "2005-04",
+        "status": 0,
+        "bill": 32500.0,
+        "paid": 3200.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-05",
+        "month": "2005-05",
+        "status": 0,
+        "bill": 30600.0,
+        "paid": 6100.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-06",
+        "month": "2005-06",
+        "status": 0,
+        "bill": 25700.0,
+        "paid": 2600.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-07",
+        "month": "2005-07",
+        "status": 0,
+        "bill": 30700.0,
+        "paid": 3100.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-08",
+        "month": "2005-08",
+        "status": 0,
+        "bill": 32400.0,
+        "paid": 6500.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-09",
+        "month": "2005-09",
+        "status": 2,
+        "bill": 32200.0,
+        "paid": 32400.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": [
+          "S1"
+        ]
+      }
+    ],
+    "fields": []
+  },
+  "checks": {
+    "bias": [],
+    "candidates": [
+      {
+        "rule": "S1",
+        "record_id": "acct-meera-2005-09",
+        "message": {
+          "en": "Payment appears to cover the bill. Please check this month.",
+          "ta": null
+        }
+      }
+    ],
+    "model_card": {
+      "model": "Explainable Boosting Machine (glass box)",
+      "data": "UCI Default of Credit Card Clients, Taiwan 2005",
+      "licence": "CC BY 4.0",
+      "metrics": {
+        "roc_auc": 0.7819415192940452,
+        "pr_auc": 0.5534816178523467,
+        "brier": 0.1349394452347643
+      },
+      "limits": [
+        "Old, non-Indian data",
+        "Figures are from validation, not the sealed test",
+        "Risk and suggestions use assumed constants"
+      ]
+    },
+    "second_opinion": null
+  },
+  "contest": {
+    "paths": [],
+    "contests": []
+  }
+}

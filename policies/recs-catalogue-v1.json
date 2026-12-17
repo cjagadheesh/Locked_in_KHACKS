@@ -1,0 +1,17 @@
+{
+ "name": "recs-catalogue",
+ "version": "v1",
+ "status": "ready-to-freeze",
+ "minimum_due": 0.05,
+ "utilisation_target": 0.3,
+ "materiality_points": 2.0,
+ "max_shown": 3,
+ "actions": {
+  "A1": "Set up auto-debit for at least the minimum due",
+  "A2": "Keep the balance under 30% of the limit",
+  "A3": "Pay the full bill for the next 3 months",
+  "A4": "Ask your bank about an EMI plan (illustrative)",
+  "A5": "Talk to a free credit counsellor",
+  "A6": "Request a credit-limit review"
+ }
+}

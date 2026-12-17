@@ -1,0 +1,14 @@
+{
+  "source": "local",
+  "decision_core_version": "1.0.0",
+  "models": {
+    "credit": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+    "fraud": "71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a",
+    "xgb": "213f50328ac799d7867ca737e489db5c7c1abbfdbe6efdc9f06cf114b8739106"
+  },
+  "policies": {
+    "credit": "71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2",
+    "fraud": "a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952",
+    "recs": "449f7cef33161f0449196dee3648a599e2ae118d54520a4f49bbacdeaf4e51e8"
+  }
+}

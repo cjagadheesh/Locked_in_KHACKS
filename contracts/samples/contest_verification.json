@@ -1,0 +1,21 @@
+{
+  "contest_id": "ct_6ce60da7348e",
+  "type": "record_dispute",
+  "status": "UnderReview",
+  "version": 4,
+  "day": 0,
+  "target_id": "acct-meera-2005-09",
+  "field": "status",
+  "recorded_value": 2,
+  "claimed_value": -1,
+  "evidence_refs": [
+    "bank-slip-0917"
+  ],
+  "facts": {
+    "month": "2005-09",
+    "status": 2,
+    "bill": 32200.0,
+    "paid": 32400.0,
+    "previous_month_bill": 32400.0
+  }
+}

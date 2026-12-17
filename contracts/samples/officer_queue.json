@@ -1,0 +1,14 @@
+[
+  {
+    "decision_id": "d_8a012266f75b",
+    "case_id": "c_2b8e44",
+    "decision_type": "credit",
+    "outcome": "Approve",
+    "reasons": [
+      "models_disagree"
+    ],
+    "flags": [
+      "possible_data_error"
+    ]
+  }
+]

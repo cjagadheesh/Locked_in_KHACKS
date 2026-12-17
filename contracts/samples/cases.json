@@ -1,0 +1,20 @@
+[
+  {
+    "case_id": "c_7f3a19",
+    "display_name": "Meera",
+    "persona_label": "Fictional persona, made-up data (development)",
+    "dataset": "credit"
+  },
+  {
+    "case_id": "c_2b8e44",
+    "display_name": "Ravi",
+    "persona_label": "Fictional persona, made-up data (development)",
+    "dataset": "credit"
+  },
+  {
+    "case_id": "c_91d0c6",
+    "display_name": "Arjun",
+    "persona_label": "Fictional persona, made-up data (development)",
+    "dataset": "fraud"
+  }
+]

@@ -1,0 +1,130 @@
+{
+  "case": {
+    "case_id": "c_2b8e44",
+    "display_name": "Ravi",
+    "persona_label": "Fictional persona, made-up data (development)",
+    "dataset": "credit"
+  },
+  "alerts": [
+    {
+      "alert_id": "al_1aaf1b6f1628",
+      "case_id": "c_2b8e44",
+      "rule": "S1",
+      "record_id": "acct-ravi-2005-09",
+      "record_version": 1,
+      "month": "2005-09",
+      "hypothesis": {
+        "status": -1
+      },
+      "effects": [
+        {
+          "decision_type": "credit",
+          "old_outcome": "Approve",
+          "new_outcome": "Approve",
+          "points_change": -16.762138281778775,
+          "old_actions": null,
+          "new_actions": null
+        },
+        {
+          "decision_type": "risk",
+          "old_outcome": "Medium",
+          "new_outcome": "Low",
+          "points_change": null,
+          "old_actions": null,
+          "new_actions": null
+        },
+        {
+          "decision_type": "recs",
+          "old_outcome": "A1",
+          "new_outcome": "A6",
+          "points_change": null,
+          "old_actions": [
+            "A1"
+          ],
+          "new_actions": [
+            "A6"
+          ]
+        }
+      ],
+      "alert_class": "material",
+      "status": "open",
+      "title": {
+        "en": "Possible error that matters: September 2005",
+        "ta": null
+      },
+      "message": {
+        "en": "Your payment in September 2005 appears to cover the previous bill, but the month is reported as paid late. Only a reviewer can confirm whether this is an error. Your risk tier would change from Medium to Low.",
+        "ta": null
+      },
+      "created_at": "2026-12-17T09:20:19+00:00"
+    }
+  ],
+  "decisions": [
+    {
+      "decision_id": "d_8a012266f75b",
+      "case_id": "c_2b8e44",
+      "decision_type": "credit",
+      "kind": "model",
+      "outcome": "Approve",
+      "pending_human": true,
+      "rule_fired": "C1",
+      "policy_version": "v1",
+      "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+      "scorer": {
+        "source": "local",
+        "request_id": null
+      },
+      "verify_code": "B2596AB3B2",
+      "signature_valid": true,
+      "issued_at": "2026-12-17T09:20:19+00:00",
+      "current": true,
+      "flags": [
+        "possible_data_error"
+      ]
+    },
+    {
+      "decision_id": "d_0d9778d247d5",
+      "case_id": "c_2b8e44",
+      "decision_type": "risk",
+      "kind": "model",
+      "outcome": "Medium",
+      "pending_human": false,
+      "rule_fired": "tier:Medium",
+      "policy_version": "v1",
+      "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+      "scorer": {
+        "source": "local",
+        "request_id": null
+      },
+      "verify_code": "E648E2647A",
+      "signature_valid": true,
+      "issued_at": "2026-12-17T09:20:19+00:00",
+      "current": true,
+      "flags": [
+        "possible_data_error"
+      ]
+    },
+    {
+      "decision_id": "d_1e413ddb2824",
+      "case_id": "c_2b8e44",
+      "decision_type": "recs",
+      "kind": "model",
+      "outcome": "A1",
+      "pending_human": false,
+      "rule_fired": "recs-catalogue",
+      "policy_version": "v1",
+      "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+      "scorer": {
+        "source": "local",
+        "request_id": null
+      },
+      "verify_code": "3C0953C445",
+      "signature_valid": true,
+      "issued_at": "2026-12-17T09:20:19+00:00",
+      "current": true,
+      "flags": [
+        "possible_data_error"
+      ]
+    }
+  ]
+}

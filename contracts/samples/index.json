@@ -1,0 +1,522 @@
+[
+  {
+    "file": "cases.json",
+    "method": "GET",
+    "path": "/cases",
+    "headers": {},
+    "request": null,
+    "status": 200,
+    "model": "[CaseSummary]"
+  },
+  {
+    "file": "issuer_key.json",
+    "method": "GET",
+    "path": "/keys/issuer",
+    "headers": {},
+    "request": null,
+    "status": 200,
+    "model": "IssuerKey"
+  },
+  {
+    "file": "health.json",
+    "method": "GET",
+    "path": "/health/scorer",
+    "headers": {},
+    "request": null,
+    "status": 200,
+    "model": "Health"
+  },
+  {
+    "file": "inbox_meera.json",
+    "method": "GET",
+    "path": "/cases/c_7f3a19/inbox",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Inbox"
+  },
+  {
+    "file": "inbox_ravi_models_disagree.json",
+    "method": "GET",
+    "path": "/cases/c_2b8e44/inbox",
+    "headers": {
+      "X-Demo-User": "ravi"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Inbox"
+  },
+  {
+    "file": "inbox_arjun_fraud_hold.json",
+    "method": "GET",
+    "path": "/cases/c_91d0c6/inbox",
+    "headers": {
+      "X-Demo-User": "arjun"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Inbox"
+  },
+  {
+    "file": "statement_credit.json",
+    "method": "GET",
+    "path": "/statements/d_ee4f142522b5",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Statement"
+  },
+  {
+    "file": "statement_risk.json",
+    "method": "GET",
+    "path": "/statements/d_fa5f4d3e5f33",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Statement"
+  },
+  {
+    "file": "statement_recs.json",
+    "method": "GET",
+    "path": "/statements/d_93636d7e7a73",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Statement"
+  },
+  {
+    "file": "statement_credit_models_disagree.json",
+    "method": "GET",
+    "path": "/statements/d_8a012266f75b",
+    "headers": {
+      "X-Demo-User": "ravi"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Statement"
+  },
+  {
+    "file": "statement_fraud.json",
+    "method": "GET",
+    "path": "/statements/d_9625babacf4b",
+    "headers": {
+      "X-Demo-User": "arjun"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Statement"
+  },
+  {
+    "file": "lineage.json",
+    "method": "GET",
+    "path": "/statements/d_ee4f142522b5/lineage/credit_limit",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "YourData"
+  },
+  {
+    "file": "checks.json",
+    "method": "GET",
+    "path": "/statements/d_ee4f142522b5/checks",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Checks"
+  },
+  {
+    "file": "alert.json",
+    "method": "GET",
+    "path": "/alerts/al_df45d6e038af",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Alert"
+  },
+  {
+    "file": "verify.json",
+    "method": "GET",
+    "path": "/verify/148E5EADB5",
+    "headers": {},
+    "request": null,
+    "status": 200,
+    "model": "VerifyResult"
+  },
+  {
+    "file": "error_no_user.json",
+    "method": "GET",
+    "path": "/statements/d_ee4f142522b5",
+    "headers": {},
+    "request": null,
+    "status": 401,
+    "model": null
+  },
+  {
+    "file": "error_reviewer_blind.json",
+    "method": "GET",
+    "path": "/statements/d_ee4f142522b5",
+    "headers": {
+      "X-Demo-User": "reviewer"
+    },
+    "request": null,
+    "status": 403,
+    "model": null
+  },
+  {
+    "file": "error_not_your_case.json",
+    "method": "GET",
+    "path": "/statements/d_ee4f142522b5",
+    "headers": {
+      "X-Demo-User": "ravi"
+    },
+    "request": null,
+    "status": 404,
+    "model": null
+  },
+  {
+    "file": "recommendation_feedback.json",
+    "method": "POST",
+    "path": "/recommendations/d_93636d7e7a73:A5/feedback",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": {
+      "reason_code": "not_affordable"
+    },
+    "status": 200,
+    "model": "[Action]"
+  },
+  {
+    "file": "error_stale_version.json",
+    "method": "POST",
+    "path": "/contests",
+    "headers": {
+      "X-Demo-User": "meera",
+      "Idempotency-Key": "sample-stale"
+    },
+    "request": {
+      "decision_id": "d_ee4f142522b5",
+      "type": "record_dispute",
+      "target_id": "acct-meera-2005-09",
+      "target_version": 9,
+      "claim": {
+        "field": "status",
+        "value": -1
+      },
+      "evidence_refs": [],
+      "from_alert_id": "al_df45d6e038af"
+    },
+    "status": 409,
+    "model": null
+  },
+  {
+    "file": "contest_create.json",
+    "method": "POST",
+    "path": "/contests",
+    "headers": {
+      "X-Demo-User": "meera",
+      "Idempotency-Key": "sample-1"
+    },
+    "request": {
+      "decision_id": "d_ee4f142522b5",
+      "type": "record_dispute",
+      "target_id": "acct-meera-2005-09",
+      "target_version": 1,
+      "claim": {
+        "field": "status",
+        "value": -1
+      },
+      "evidence_refs": [],
+      "from_alert_id": "al_df45d6e038af"
+    },
+    "status": 200,
+    "model": "Contest"
+  },
+  {
+    "file": "contest_preview.json",
+    "method": "POST",
+    "path": "/contests/ct_6ce60da7348e/preview",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Proof"
+  },
+  {
+    "file": "contest_queue.json",
+    "method": "GET",
+    "path": "/contests",
+    "headers": {
+      "X-Demo-User": "reviewer"
+    },
+    "request": null,
+    "status": 200,
+    "model": "[QueueItem]"
+  },
+  {
+    "file": "contest_needs_evidence_verification.json",
+    "method": "GET",
+    "path": "/contests/ct_6ce60da7348e/verification",
+    "headers": {
+      "X-Demo-User": "reviewer"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Verification"
+  },
+  {
+    "file": "contest_needs_evidence_verdict.json",
+    "method": "POST",
+    "path": "/contests/ct_6ce60da7348e/verdict",
+    "headers": {
+      "X-Demo-User": "reviewer",
+      "If-Match": "2"
+    },
+    "request": {
+      "verdict": "request_evidence",
+      "rationale": "Checked against the lender file.",
+      "confirmation_ref": null
+    },
+    "status": 200,
+    "model": "Contest"
+  },
+  {
+    "file": "contest_evidence.json",
+    "method": "POST",
+    "path": "/contests/ct_6ce60da7348e/evidence",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": {
+      "reference": "bank-slip-0917"
+    },
+    "status": 200,
+    "model": "Contest"
+  },
+  {
+    "file": "contest_verification.json",
+    "method": "GET",
+    "path": "/contests/ct_6ce60da7348e/verification",
+    "headers": {
+      "X-Demo-User": "reviewer"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Verification"
+  },
+  {
+    "file": "contest_verdict.json",
+    "method": "POST",
+    "path": "/contests/ct_6ce60da7348e/verdict",
+    "headers": {
+      "X-Demo-User": "reviewer",
+      "If-Match": "4"
+    },
+    "request": {
+      "verdict": "accept",
+      "rationale": "Checked against the lender file.",
+      "confirmation_ref": "LENDER-2041"
+    },
+    "status": 200,
+    "model": "Contest"
+  },
+  {
+    "file": "contest_impact.json",
+    "method": "GET",
+    "path": "/contests/ct_6ce60da7348e/impact",
+    "headers": {
+      "X-Demo-User": "reviewer"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Impact"
+  },
+  {
+    "file": "contest_commit.json",
+    "method": "POST",
+    "path": "/contests/ct_6ce60da7348e/commit",
+    "headers": {
+      "X-Demo-User": "reviewer",
+      "If-Match": "5"
+    },
+    "request": null,
+    "status": 200,
+    "model": "CommitResult"
+  },
+  {
+    "file": "compare.json",
+    "method": "GET",
+    "path": "/compare?old=d_ee4f142522b5&new=d_dd1283529667",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Compare"
+  },
+  {
+    "file": "contest_packet.json",
+    "method": "GET",
+    "path": "/contests/ct_6ce60da7348e/packet",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Packet"
+  },
+  {
+    "file": "contest_status.json",
+    "method": "GET",
+    "path": "/contests/ct_6ce60da7348e",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Contest"
+  },
+  {
+    "file": "inbox_meera_after_correction.json",
+    "method": "GET",
+    "path": "/cases/c_7f3a19/inbox",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Inbox"
+  },
+  {
+    "file": "release_create.json",
+    "method": "POST",
+    "path": "/contests",
+    "headers": {
+      "X-Demo-User": "arjun",
+      "Idempotency-Key": "sample-2"
+    },
+    "request": {
+      "decision_id": "d_9625babacf4b",
+      "type": "identity_claim",
+      "target_id": "d_9625babacf4b",
+      "target_version": 1,
+      "claim": null,
+      "evidence_refs": [
+        "otp-4821"
+      ],
+      "from_alert_id": null
+    },
+    "status": 200,
+    "model": "Contest"
+  },
+  {
+    "file": "release_verification.json",
+    "method": "GET",
+    "path": "/contests/ct_fdce589c89f5/verification",
+    "headers": {
+      "X-Demo-User": "reviewer"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Verification"
+  },
+  {
+    "file": "release_verdict.json",
+    "method": "POST",
+    "path": "/contests/ct_fdce589c89f5/verdict",
+    "headers": {
+      "X-Demo-User": "reviewer",
+      "If-Match": "2"
+    },
+    "request": {
+      "verdict": "accept",
+      "rationale": "Checked against the lender file.",
+      "confirmation_ref": "LENDER-2041"
+    },
+    "status": 200,
+    "model": "Contest"
+  },
+  {
+    "file": "release_impact.json",
+    "method": "GET",
+    "path": "/contests/ct_fdce589c89f5/impact",
+    "headers": {
+      "X-Demo-User": "reviewer"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Impact"
+  },
+  {
+    "file": "release_commit.json",
+    "method": "POST",
+    "path": "/contests/ct_fdce589c89f5/commit",
+    "headers": {
+      "X-Demo-User": "reviewer",
+      "If-Match": "3"
+    },
+    "request": null,
+    "status": 200,
+    "model": "CommitResult"
+  },
+  {
+    "file": "inbox_arjun_released.json",
+    "method": "GET",
+    "path": "/cases/c_91d0c6/inbox",
+    "headers": {
+      "X-Demo-User": "arjun"
+    },
+    "request": null,
+    "status": 200,
+    "model": "Inbox"
+  },
+  {
+    "file": "verify_human_release.json",
+    "method": "GET",
+    "path": "/verify/50C6694A7A",
+    "headers": {},
+    "request": null,
+    "status": 200,
+    "model": "VerifyResult"
+  },
+  {
+    "file": "officer_queue.json",
+    "method": "GET",
+    "path": "/officer/queue",
+    "headers": {
+      "X-Demo-User": "officer"
+    },
+    "request": null,
+    "status": 200,
+    "model": "[OfficerQueueItem]"
+  },
+  {
+    "file": "officer_action.json",
+    "method": "POST",
+    "path": "/decisions/d_8a012266f75b/officer-action",
+    "headers": {
+      "X-Demo-User": "officer"
+    },
+    "request": {
+      "action": "confirm",
+      "reason": "Reviewed the file; the decision stands."
+    },
+    "status": 200,
+    "model": "Header"
+  }
+]

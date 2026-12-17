@@ -1,0 +1,31 @@
+{
+  "case": {
+    "case_id": "c_91d0c6",
+    "display_name": "Arjun",
+    "persona_label": "Fictional persona, made-up data (development)",
+    "dataset": "fraud"
+  },
+  "alerts": [],
+  "decisions": [
+    {
+      "decision_id": "d_9625babacf4b",
+      "case_id": "c_91d0c6",
+      "decision_type": "fraud",
+      "kind": "model",
+      "outcome": "Hold",
+      "pending_human": true,
+      "rule_fired": "X3",
+      "policy_version": "v1",
+      "model_sha256": "71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a",
+      "scorer": {
+        "source": "local",
+        "request_id": null
+      },
+      "verify_code": "50C6694A7A",
+      "signature_valid": true,
+      "issued_at": "2026-12-17T09:20:19+00:00",
+      "current": true,
+      "flags": []
+    }
+  ]
+}

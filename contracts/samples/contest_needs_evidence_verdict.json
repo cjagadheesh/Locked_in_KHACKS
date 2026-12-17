@@ -1,0 +1,18 @@
+{
+  "contest_id": "ct_6ce60da7348e",
+  "case_id": "c_7f3a19",
+  "decision_id": "d_ee4f142522b5",
+  "type": "record_dispute",
+  "target_id": "acct-meera-2005-09",
+  "target_version": 1,
+  "claim": {
+    "field": "status",
+    "value": -1
+  },
+  "status": "NeedsEvidence",
+  "version": 3,
+  "day": 0,
+  "evidence_refs": [],
+  "rationale": "Checked against the lender file.",
+  "from_alert_id": null
+}

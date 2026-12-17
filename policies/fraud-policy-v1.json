@@ -1,0 +1,8 @@
+{
+ "basis": "month 5 non-fraud, 5% and 1% FPR",
+ "hold_p": 0.13148945576761334,
+ "name": "fraud-policy",
+ "status": "frozen",
+ "verify_p": 0.04348897935030099,
+ "version": "v1"
+}

@@ -1,0 +1,217 @@
+{
+  "header": {
+    "decision_id": "d_fa5f4d3e5f33",
+    "case_id": "c_7f3a19",
+    "decision_type": "risk",
+    "kind": "model",
+    "outcome": "High",
+    "pending_human": true,
+    "rule_fired": "tier:High",
+    "policy_version": "v1",
+    "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+    "scorer": {
+      "source": "local",
+      "request_id": null
+    },
+    "verify_code": "C9AE923CDA",
+    "signature_valid": true,
+    "issued_at": "2026-12-17T09:20:19+00:00",
+    "current": true,
+    "flags": [
+      "possible_data_error"
+    ]
+  },
+  "why": {
+    "policy_line": {
+      "en": "Illustrative expected loss: a 48% chance of missed payment next month x assumed 75% loss x NT$ 56,100 exposure = NT$ 20,215 (High tier).",
+      "ta": null
+    },
+    "reasons": [],
+    "start_points": null,
+    "bars": [],
+    "total_points": null,
+    "thresholds": [],
+    "risk": {
+      "pd": 0.4804491949391314,
+      "lgd": 0.75,
+      "ccf": 0.5,
+      "bill": 32200.0,
+      "limit": 80000.0,
+      "ead": 56100.0,
+      "el": 20214.899877063956,
+      "el_rate": 0.25268624846329946,
+      "tier": "High",
+      "tier_cuts": [
+        0.0778157327967349,
+        0.16325642636832025,
+        0.43512743704318313
+      ],
+      "assumed": [
+        "lgd",
+        "ccf"
+      ]
+    },
+    "actions": [],
+    "disclaimer": {
+      "en": "These points add up to your total. They show how strongly each factor was associated with the outcome in past data. They do not prove that the factor caused anything.",
+      "ta": null
+    }
+  },
+  "your_data": {
+    "credit_limit": 80000.0,
+    "records": [
+      {
+        "record_id": "acct-meera-2005-04",
+        "month": "2005-04",
+        "status": 0,
+        "bill": 32500.0,
+        "paid": 3200.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-05",
+        "month": "2005-05",
+        "status": 0,
+        "bill": 30600.0,
+        "paid": 6100.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-06",
+        "month": "2005-06",
+        "status": 0,
+        "bill": 25700.0,
+        "paid": 2600.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-07",
+        "month": "2005-07",
+        "status": 0,
+        "bill": 30700.0,
+        "paid": 3100.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-08",
+        "month": "2005-08",
+        "status": 0,
+        "bill": 32400.0,
+        "paid": 6500.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": []
+      },
+      {
+        "record_id": "acct-meera-2005-09",
+        "month": "2005-09",
+        "status": 2,
+        "bill": 32200.0,
+        "paid": 32400.0,
+        "version": 1,
+        "used_by": [
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "flags": [
+          "S1"
+        ]
+      }
+    ],
+    "fields": []
+  },
+  "checks": {
+    "bias": [],
+    "candidates": [
+      {
+        "rule": "S1",
+        "record_id": "acct-meera-2005-09",
+        "message": {
+          "en": "Payment appears to cover the bill. Please check this month.",
+          "ta": null
+        }
+      }
+    ],
+    "model_card": {
+      "model": "Explainable Boosting Machine (glass box)",
+      "data": "UCI Default of Credit Card Clients, Taiwan 2005",
+      "licence": "CC BY 4.0",
+      "metrics": {
+        "roc_auc": 0.7819415192940452,
+        "pr_auc": 0.5534816178523467,
+        "brier": 0.1349394452347643
+      },
+      "limits": [
+        "Old, non-Indian data",
+        "Figures are from validation, not the sealed test",
+        "Risk and suggestions use assumed constants"
+      ]
+    },
+    "second_opinion": null
+  },
+  "contest": {
+    "paths": [
+      {
+        "type": "record_dispute",
+        "label": {
+          "en": "This record is wrong",
+          "ta": null
+        },
+        "target_ids": [
+          "acct-meera-2005-04",
+          "acct-meera-2005-05",
+          "acct-meera-2005-06",
+          "acct-meera-2005-07",
+          "acct-meera-2005-08",
+          "acct-meera-2005-09"
+        ],
+        "fields": [
+          "status",
+          "bill",
+          "paid"
+        ]
+      },
+      {
+        "type": "tier_review",
+        "label": {
+          "en": "Ask a person to review my tier",
+          "ta": null
+        },
+        "target_ids": [
+          "d_fa5f4d3e5f33"
+        ],
+        "fields": []
+      }
+    ],
+    "contests": []
+  }
+}

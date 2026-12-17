@@ -1,0 +1,9 @@
+{
+  "contest_id": "ct_fdce589c89f5",
+  "type": "identity_claim",
+  "proof": null,
+  "release": {
+    "from": "Hold",
+    "to": "Released after identity check"
+  }
+}

@@ -1,0 +1,3826 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sudhaar API",
+    "description": "Demo auth: send X-Demo-User: meera | ravi | arjun | reviewer | officer. Writes on contests need If-Match (the contest version).",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/cases": {
+      "get": {
+        "summary": "Cases",
+        "operationId": "cases_cases_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseSummary"
+                  },
+                  "type": "array",
+                  "title": "Response Cases Cases Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/keys/issuer": {
+      "get": {
+        "summary": "Issuer Key",
+        "operationId": "issuer_key_keys_issuer_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuerKey"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/scorer": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_scorer_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/inbox": {
+      "get": {
+        "summary": "Inbox",
+        "operationId": "inbox_cases__case_id__inbox_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inbox"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/decide": {
+      "post": {
+        "summary": "Decide",
+        "operationId": "decide_cases__case_id__decide_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response Decide Cases  Case Id  Decide Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statements/{decision_id}": {
+      "get": {
+        "summary": "Statement",
+        "operationId": "statement_statements__decision_id__get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Statement"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statements/{decision_id}/lineage/{term}": {
+      "get": {
+        "summary": "Lineage",
+        "operationId": "lineage_statements__decision_id__lineage__term__get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          },
+          {
+            "name": "term",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Term"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YourData"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statements/{decision_id}/checks": {
+      "get": {
+        "summary": "Checks",
+        "operationId": "checks_statements__decision_id__checks_get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checks"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alerts/{alert_id}": {
+      "get": {
+        "summary": "Alert",
+        "operationId": "alert_alerts__alert_id__get",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alerts/{alert_id}/dismiss": {
+      "post": {
+        "summary": "Dismiss",
+        "operationId": "dismiss_alerts__alert_id__dismiss_post",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Feedback"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommendations/{item}/feedback": {
+      "post": {
+        "summary": "Feedback",
+        "operationId": "feedback_recommendations__item__feedback_post",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Feedback"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Action"
+                  },
+                  "title": "Response Feedback Recommendations  Item  Feedback Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contests": {
+      "post": {
+        "summary": "Create",
+        "operationId": "create_contests_post",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Queue",
+        "operationId": "queue_contests_get",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueueItem"
+                  },
+                  "title": "Response Queue Contests Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contests/{contest_id}": {
+      "get": {
+        "summary": "Contest",
+        "operationId": "contest_contests__contest_id__get",
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contest Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contests/{contest_id}/evidence": {
+      "post": {
+        "summary": "Evidence",
+        "operationId": "evidence_contests__contest_id__evidence_post",
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contest Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceAdd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contests/{contest_id}/preview": {
+      "post": {
+        "summary": "Preview",
+        "operationId": "preview_contests__contest_id__preview_post",
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contest Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proof"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contests/{contest_id}/packet": {
+      "get": {
+        "summary": "Packet",
+        "operationId": "packet_contests__contest_id__packet_get",
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contest Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Packet"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contests/{contest_id}/verification": {
+      "get": {
+        "summary": "Verification",
+        "operationId": "verification_contests__contest_id__verification_get",
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contest Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verification"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contests/{contest_id}/verdict": {
+      "post": {
+        "summary": "Verdict",
+        "operationId": "verdict_contests__contest_id__verdict_post",
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contest Id"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "If-Match"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerdictRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contest"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contests/{contest_id}/impact": {
+      "get": {
+        "summary": "Impact",
+        "operationId": "impact_contests__contest_id__impact_get",
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contest Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Impact"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contests/{contest_id}/commit": {
+      "post": {
+        "summary": "Commit",
+        "operationId": "commit_contests__contest_id__commit_post",
+        "parameters": [
+          {
+            "name": "contest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Contest Id"
+            }
+          },
+          {
+            "name": "if-match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "If-Match"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/officer/queue": {
+      "get": {
+        "summary": "Officer Queue",
+        "operationId": "officer_queue_officer_queue_get",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OfficerQueueItem"
+                  },
+                  "title": "Response Officer Queue Officer Queue Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/decisions/{decision_id}/officer-action": {
+      "post": {
+        "summary": "Officer Action",
+        "operationId": "officer_action_decisions__decision_id__officer_action_post",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficerAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Header"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/verify/{code}": {
+      "get": {
+        "summary": "Verify",
+        "operationId": "verify_verify__code__get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/compare": {
+      "get": {
+        "summary": "Compare",
+        "operationId": "compare_compare_get",
+        "parameters": [
+          {
+            "name": "old",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Old"
+            }
+          },
+          {
+            "name": "new",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "New"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Compare"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Action": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "suitability": {
+            "$ref": "#/components/schemas/Text",
+            "description": "Why it is shown, with the person's own value."
+          },
+          "estimated_points_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Points Change"
+          },
+          "estimated_outcome_change": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Outcome Change"
+          },
+          "estimate_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Label"
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HypotheticalMonth"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "rank",
+          "title",
+          "suitability",
+          "estimated_points_change",
+          "estimated_outcome_change",
+          "estimate_label",
+          "scenario"
+        ],
+        "title": "Action"
+      },
+      "Alert": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "title": "Alert Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "record_version": {
+            "type": "integer",
+            "title": "Record Version"
+          },
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "hypothesis": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypothesis"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/Effect"
+            },
+            "type": "array",
+            "title": "Effects"
+          },
+          "alert_class": {
+            "type": "string",
+            "enum": [
+              "material",
+              "minor",
+              "no_estimate"
+            ],
+            "title": "Alert Class"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "disputed",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "message": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alert_id",
+          "case_id",
+          "rule",
+          "record_id",
+          "record_version",
+          "month",
+          "hypothesis",
+          "effects",
+          "alert_class",
+          "status",
+          "title",
+          "message",
+          "created_at"
+        ],
+        "title": "Alert"
+      },
+      "Bar": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "points"
+        ],
+        "title": "Bar"
+      },
+      "BiasCheck": {
+        "properties": {
+          "attribute": {
+            "type": "string",
+            "title": "Attribute"
+          },
+          "your_group": {
+            "type": "string",
+            "title": "Your Group"
+          },
+          "measure": {
+            "type": "string",
+            "title": "Measure"
+          },
+          "data_label": {
+            "type": "string",
+            "title": "Data Label"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BiasRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attribute",
+          "your_group",
+          "measure",
+          "data_label",
+          "rows",
+          "note"
+        ],
+        "title": "BiasCheck"
+      },
+      "BiasRow": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "ci95": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci95"
+          },
+          "sufficient": {
+            "type": "boolean",
+            "title": "Sufficient"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "n",
+          "rate",
+          "ci95",
+          "sufficient"
+        ],
+        "title": "BiasRow"
+      },
+      "CDR": {
+        "properties": {
+          "body": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Body"
+          },
+          "body_canonical": {
+            "type": "string",
+            "title": "Body Canonical",
+            "description": "The exact UTF-8 bytes that were signed."
+          },
+          "signature": {
+            "type": "string",
+            "title": "Signature"
+          },
+          "issuer_key_fp": {
+            "type": "string",
+            "title": "Issuer Key Fp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body",
+          "body_canonical",
+          "signature",
+          "issuer_key_fp"
+        ],
+        "title": "CDR"
+      },
+      "Candidate": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "message": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule",
+          "record_id",
+          "message"
+        ],
+        "title": "Candidate"
+      },
+      "CaseSummary": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "persona_label": {
+            "type": "string",
+            "title": "Persona Label"
+          },
+          "dataset": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "fraud"
+            ],
+            "title": "Dataset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "display_name",
+          "persona_label",
+          "dataset"
+        ],
+        "title": "CaseSummary"
+      },
+      "Checks": {
+        "properties": {
+          "bias": {
+            "items": {
+              "$ref": "#/components/schemas/BiasCheck"
+            },
+            "type": "array",
+            "title": "Bias"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "model_card": {
+            "$ref": "#/components/schemas/ModelCard"
+          },
+          "second_opinion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecondOpinion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bias",
+          "candidates",
+          "model_card"
+        ],
+        "title": "Checks"
+      },
+      "Claim": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "status",
+              "bill",
+              "paid",
+              "identity"
+            ],
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "value"
+        ],
+        "title": "Claim"
+      },
+      "CommitResult": {
+        "properties": {
+          "contest_id": {
+            "type": "string",
+            "title": "Contest Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Submitted",
+              "UnderReview",
+              "NeedsEvidence",
+              "Rejected",
+              "Accepted",
+              "Redecided",
+              "Released"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "new_decision_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "New Decision Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contest_id",
+          "status",
+          "version",
+          "new_decision_ids"
+        ],
+        "title": "CommitResult"
+      },
+      "Compare": {
+        "properties": {
+          "old_decision_id": {
+            "type": "string",
+            "title": "Old Decision Id"
+          },
+          "new_decision_id": {
+            "type": "string",
+            "title": "New Decision Id"
+          },
+          "proof": {
+            "$ref": "#/components/schemas/Proof"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "old_decision_id",
+          "new_decision_id",
+          "proof"
+        ],
+        "title": "Compare"
+      },
+      "Contest": {
+        "properties": {
+          "contest_id": {
+            "type": "string",
+            "title": "Contest Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "record_dispute",
+              "identity_claim",
+              "tier_review"
+            ],
+            "title": "Type"
+          },
+          "target_id": {
+            "type": "string",
+            "title": "Target Id"
+          },
+          "target_version": {
+            "type": "integer",
+            "title": "Target Version"
+          },
+          "claim": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Claim"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Submitted",
+              "UnderReview",
+              "NeedsEvidence",
+              "Rejected",
+              "Accepted",
+              "Redecided",
+              "Released"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Refs"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rationale"
+          },
+          "from_alert_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Alert Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contest_id",
+          "case_id",
+          "decision_id",
+          "type",
+          "target_id",
+          "target_version",
+          "claim",
+          "status",
+          "version",
+          "day",
+          "evidence_refs"
+        ],
+        "title": "Contest"
+      },
+      "ContestCreate": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "record_dispute",
+              "identity_claim",
+              "tier_review"
+            ],
+            "title": "Type"
+          },
+          "target_id": {
+            "type": "string",
+            "title": "Target Id"
+          },
+          "target_version": {
+            "type": "integer",
+            "title": "Target Version"
+          },
+          "claim": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Claim"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "from_alert_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Alert Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "type",
+          "target_id",
+          "target_version"
+        ],
+        "title": "ContestCreate"
+      },
+      "ContestPath": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "record_dispute",
+              "identity_claim",
+              "tier_review"
+            ],
+            "title": "Type"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "target_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Target Ids"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "label",
+          "target_ids",
+          "fields"
+        ],
+        "title": "ContestPath"
+      },
+      "ContestSummary": {
+        "properties": {
+          "contest_id": {
+            "type": "string",
+            "title": "Contest Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "record_dispute",
+              "identity_claim",
+              "tier_review"
+            ],
+            "title": "Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Submitted",
+              "UnderReview",
+              "NeedsEvidence",
+              "Rejected",
+              "Accepted",
+              "Redecided",
+              "Released"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contest_id",
+          "type",
+          "status",
+          "version",
+          "day"
+        ],
+        "title": "ContestSummary"
+      },
+      "ContestTab": {
+        "properties": {
+          "paths": {
+            "items": {
+              "$ref": "#/components/schemas/ContestPath"
+            },
+            "type": "array",
+            "title": "Paths"
+          },
+          "contests": {
+            "items": {
+              "$ref": "#/components/schemas/ContestSummary"
+            },
+            "type": "array",
+            "title": "Contests"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "paths",
+          "contests"
+        ],
+        "title": "ContestTab"
+      },
+      "CreditChange": {
+        "properties": {
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermChange"
+            },
+            "type": "array",
+            "title": "Terms"
+          },
+          "old_total_points": {
+            "type": "number",
+            "title": "Old Total Points"
+          },
+          "new_total_points": {
+            "type": "number",
+            "title": "New Total Points"
+          },
+          "old_outcome": {
+            "type": "string",
+            "title": "Old Outcome"
+          },
+          "new_outcome": {
+            "type": "string",
+            "title": "New Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "terms",
+          "old_total_points",
+          "new_total_points",
+          "old_outcome",
+          "new_outcome"
+        ],
+        "title": "CreditChange"
+      },
+      "DecisionRequest": {
+        "properties": {
+          "types": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "credit",
+                "risk",
+                "fraud",
+                "recs"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Types"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "types"
+        ],
+        "title": "DecisionRequest"
+      },
+      "Effect": {
+        "properties": {
+          "decision_type": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "risk",
+              "fraud",
+              "recs"
+            ],
+            "title": "Decision Type"
+          },
+          "old_outcome": {
+            "type": "string",
+            "title": "Old Outcome"
+          },
+          "new_outcome": {
+            "type": "string",
+            "title": "New Outcome"
+          },
+          "points_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points Change"
+          },
+          "old_actions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Actions"
+          },
+          "new_actions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Actions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_type",
+          "old_outcome",
+          "new_outcome"
+        ],
+        "title": "Effect"
+      },
+      "Event": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "detail": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Detail"
+          },
+          "signature": {
+            "type": "string",
+            "title": "Signature"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "at",
+          "actor",
+          "detail",
+          "signature"
+        ],
+        "title": "Event"
+      },
+      "EvidenceAdd": {
+        "properties": {
+          "reference": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Reference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference"
+        ],
+        "title": "EvidenceAdd"
+      },
+      "Feedback": {
+        "properties": {
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "not_affordable",
+              "already_doing",
+              "not_relevant",
+              "other"
+            ],
+            "title": "Reason Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason_code"
+        ],
+        "title": "Feedback"
+      },
+      "FieldRow": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "captured": {
+            "type": "boolean",
+            "title": "Captured"
+          },
+          "used_by": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "credit",
+                "risk",
+                "fraud",
+                "recs"
+              ]
+            },
+            "type": "array",
+            "title": "Used By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "label",
+          "group",
+          "value",
+          "captured",
+          "used_by"
+        ],
+        "title": "FieldRow"
+      },
+      "GroupDifference": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "primary": {
+            "type": "number",
+            "title": "Primary"
+          },
+          "second": {
+            "type": "number",
+            "title": "Second"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "primary",
+          "second"
+        ],
+        "title": "GroupDifference"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Header": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "decision_type": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "risk",
+              "fraud",
+              "recs"
+            ],
+            "title": "Decision Type"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "model",
+              "human"
+            ],
+            "title": "Kind"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "pending_human": {
+            "type": "boolean",
+            "title": "Pending Human"
+          },
+          "rule_fired": {
+            "type": "string",
+            "title": "Rule Fired"
+          },
+          "policy_version": {
+            "type": "string",
+            "title": "Policy Version"
+          },
+          "model_sha256": {
+            "type": "string",
+            "title": "Model Sha256"
+          },
+          "scorer": {
+            "$ref": "#/components/schemas/Scorer"
+          },
+          "verify_code": {
+            "type": "string",
+            "title": "Verify Code"
+          },
+          "signature_valid": {
+            "type": "boolean",
+            "title": "Signature Valid"
+          },
+          "issued_at": {
+            "type": "string",
+            "title": "Issued At"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flags"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "case_id",
+          "decision_type",
+          "kind",
+          "outcome",
+          "pending_human",
+          "rule_fired",
+          "policy_version",
+          "model_sha256",
+          "scorer",
+          "verify_code",
+          "signature_valid",
+          "issued_at",
+          "current",
+          "flags"
+        ],
+        "title": "Header"
+      },
+      "Health": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "decision_core_version": {
+            "type": "string",
+            "title": "Decision Core Version"
+          },
+          "models": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Models"
+          },
+          "policies": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Policies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "decision_core_version",
+          "models",
+          "policies"
+        ],
+        "title": "Health"
+      },
+      "HypotheticalMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status"
+          },
+          "bill": {
+            "type": "number",
+            "title": "Bill"
+          },
+          "paid": {
+            "type": "number",
+            "title": "Paid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "month",
+          "status",
+          "bill",
+          "paid"
+        ],
+        "title": "HypotheticalMonth"
+      },
+      "Impact": {
+        "properties": {
+          "contest_id": {
+            "type": "string",
+            "title": "Contest Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "record_dispute",
+              "identity_claim",
+              "tier_review"
+            ],
+            "title": "Type"
+          },
+          "proof": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Proof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "release": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contest_id",
+          "type"
+        ],
+        "title": "Impact"
+      },
+      "Inbox": {
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/CaseSummary"
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            },
+            "type": "array",
+            "title": "Alerts"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/Header"
+            },
+            "type": "array",
+            "title": "Decisions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case",
+          "alerts",
+          "decisions"
+        ],
+        "title": "Inbox"
+      },
+      "IssuerKey": {
+        "properties": {
+          "issuer_id": {
+            "type": "string",
+            "title": "Issuer Id"
+          },
+          "algorithm": {
+            "type": "string",
+            "title": "Algorithm"
+          },
+          "public_key_b64": {
+            "type": "string",
+            "title": "Public Key B64"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "issuer_id",
+          "algorithm",
+          "public_key_b64",
+          "fingerprint"
+        ],
+        "title": "IssuerKey"
+      },
+      "Marker": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "points"
+        ],
+        "title": "Marker"
+      },
+      "ModelCard": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "data": {
+            "type": "string",
+            "title": "Data"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Metrics"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "data",
+          "licence",
+          "metrics",
+          "limits"
+        ],
+        "title": "ModelCard"
+      },
+      "OfficerAction": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "confirm",
+              "override",
+              "tier_review"
+            ],
+            "title": "Action"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "reason"
+        ],
+        "title": "OfficerAction"
+      },
+      "OfficerQueueItem": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "decision_type": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "risk",
+              "fraud",
+              "recs"
+            ],
+            "title": "Decision Type"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flags"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "case_id",
+          "decision_type",
+          "outcome",
+          "reasons",
+          "flags"
+        ],
+        "title": "OfficerQueueItem"
+      },
+      "Packet": {
+        "properties": {
+          "contest": {
+            "$ref": "#/components/schemas/Contest"
+          },
+          "cdrs": {
+            "items": {
+              "$ref": "#/components/schemas/CDR"
+            },
+            "type": "array",
+            "title": "Cdrs"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "clock": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Clock"
+          },
+          "letter": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "issuer_key_fp": {
+            "type": "string",
+            "title": "Issuer Key Fp"
+          },
+          "packet_canonical": {
+            "type": "string",
+            "title": "Packet Canonical",
+            "description": "The exact UTF-8 bytes that were signed."
+          },
+          "packet_signature": {
+            "type": "string",
+            "title": "Packet Signature"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contest",
+          "cdrs",
+          "events",
+          "clock",
+          "letter",
+          "issuer_key_fp",
+          "packet_canonical",
+          "packet_signature"
+        ],
+        "title": "Packet"
+      },
+      "Proof": {
+        "properties": {
+          "sentence": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "credit": {
+            "$ref": "#/components/schemas/CreditChange"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/RiskChange"
+          },
+          "recs": {
+            "$ref": "#/components/schemas/RecsChange"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sentence",
+          "credit",
+          "risk",
+          "recs"
+        ],
+        "title": "Proof",
+        "description": "Correction Impact Proof. Built from stored or previewed results, never written ahead."
+      },
+      "QueueItem": {
+        "properties": {
+          "contest_id": {
+            "type": "string",
+            "title": "Contest Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "record_dispute",
+              "identity_claim",
+              "tier_review"
+            ],
+            "title": "Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Submitted",
+              "UnderReview",
+              "NeedsEvidence",
+              "Rejected",
+              "Accepted",
+              "Redecided",
+              "Released"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contest_id",
+          "type",
+          "status",
+          "version",
+          "day"
+        ],
+        "title": "QueueItem"
+      },
+      "Reason": {
+        "properties": {
+          "reason_id": {
+            "type": "string",
+            "title": "Reason Id"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "raises",
+              "lowers"
+            ],
+            "title": "Direction"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason_id",
+          "group",
+          "direction",
+          "text",
+          "source_ids"
+        ],
+        "title": "Reason"
+      },
+      "RecordRow": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "month": {
+            "type": "string",
+            "title": "Month"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status"
+          },
+          "bill": {
+            "type": "number",
+            "title": "Bill"
+          },
+          "paid": {
+            "type": "number",
+            "title": "Paid"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "used_by": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "credit",
+                "risk",
+                "fraud",
+                "recs"
+              ]
+            },
+            "type": "array",
+            "title": "Used By"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flags"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_id",
+          "month",
+          "status",
+          "bill",
+          "paid",
+          "version",
+          "used_by",
+          "flags"
+        ],
+        "title": "RecordRow"
+      },
+      "RecsChange": {
+        "properties": {
+          "old": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Old"
+          },
+          "new": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "New"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "old",
+          "new"
+        ],
+        "title": "RecsChange"
+      },
+      "Risk": {
+        "properties": {
+          "pd": {
+            "type": "number",
+            "title": "Pd"
+          },
+          "lgd": {
+            "type": "number",
+            "title": "Lgd"
+          },
+          "ccf": {
+            "type": "number",
+            "title": "Ccf"
+          },
+          "bill": {
+            "type": "number",
+            "title": "Bill"
+          },
+          "limit": {
+            "type": "number",
+            "title": "Limit"
+          },
+          "ead": {
+            "type": "number",
+            "title": "Ead"
+          },
+          "el": {
+            "type": "number",
+            "title": "El"
+          },
+          "el_rate": {
+            "type": "number",
+            "title": "El Rate"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "tier_cuts": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Tier Cuts"
+          },
+          "assumed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pd",
+          "lgd",
+          "ccf",
+          "bill",
+          "limit",
+          "ead",
+          "el",
+          "el_rate",
+          "tier",
+          "tier_cuts",
+          "assumed"
+        ],
+        "title": "Risk"
+      },
+      "RiskChange": {
+        "properties": {
+          "old": {
+            "$ref": "#/components/schemas/Risk"
+          },
+          "new": {
+            "$ref": "#/components/schemas/Risk"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "old",
+          "new"
+        ],
+        "title": "RiskChange"
+      },
+      "Scorer": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "local",
+              "aws_lambda"
+            ],
+            "title": "Source"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "Scorer"
+      },
+      "SecondOpinion": {
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "model_sha256": {
+            "type": "string",
+            "title": "Model Sha256"
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability",
+            "description": "Not sent to the person."
+          },
+          "band": {
+            "type": "string",
+            "title": "Band"
+          },
+          "robust": {
+            "type": "boolean",
+            "title": "Robust"
+          },
+          "human_review": {
+            "type": "boolean",
+            "title": "Human Review"
+          },
+          "group_differences": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/GroupDifference"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Differences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_id",
+          "model_sha256",
+          "band",
+          "robust",
+          "human_review"
+        ],
+        "title": "SecondOpinion"
+      },
+      "Statement": {
+        "properties": {
+          "header": {
+            "$ref": "#/components/schemas/Header"
+          },
+          "why": {
+            "$ref": "#/components/schemas/Why"
+          },
+          "your_data": {
+            "$ref": "#/components/schemas/YourData"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/Checks"
+          },
+          "contest": {
+            "$ref": "#/components/schemas/ContestTab"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "header",
+          "why",
+          "your_data",
+          "checks",
+          "contest"
+        ],
+        "title": "Statement"
+      },
+      "TermChange": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "old_points": {
+            "type": "number",
+            "title": "Old Points"
+          },
+          "new_points": {
+            "type": "number",
+            "title": "New Points"
+          },
+          "delta": {
+            "type": "number",
+            "title": "Delta"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "term",
+          "group",
+          "old_points",
+          "new_points",
+          "delta"
+        ],
+        "title": "TermChange"
+      },
+      "Text": {
+        "properties": {
+          "en": {
+            "type": "string",
+            "title": "En"
+          },
+          "ta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ta",
+            "description": "Null until a native speaker has reviewed it. Never generated."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "en"
+        ],
+        "title": "Text"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VerdictRequest": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "reject",
+              "request_evidence"
+            ],
+            "title": "Verdict"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Rationale"
+          },
+          "confirmation_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "verdict",
+          "rationale"
+        ],
+        "title": "VerdictRequest"
+      },
+      "Verification": {
+        "properties": {
+          "contest_id": {
+            "type": "string",
+            "title": "Contest Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "record_dispute",
+              "identity_claim",
+              "tier_review"
+            ],
+            "title": "Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Submitted",
+              "UnderReview",
+              "NeedsEvidence",
+              "Rejected",
+              "Accepted",
+              "Redecided",
+              "Released"
+            ],
+            "title": "Status"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          },
+          "target_id": {
+            "type": "string",
+            "title": "Target Id"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "recorded_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded Value"
+          },
+          "claimed_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimed Value"
+          },
+          "evidence_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Refs"
+          },
+          "facts": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Facts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contest_id",
+          "type",
+          "status",
+          "version",
+          "day",
+          "target_id",
+          "field",
+          "recorded_value",
+          "claimed_value",
+          "evidence_refs",
+          "facts"
+        ],
+        "title": "Verification",
+        "description": "Facts only. No score, points, reasons, outcome, tier, alert or impact."
+      },
+      "VerifyLine": {
+        "properties": {
+          "ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ok"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ok",
+          "detail"
+        ],
+        "title": "VerifyLine"
+      },
+      "VerifyResult": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "decision_type": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "risk",
+              "fraud",
+              "recs"
+            ],
+            "title": "Decision Type"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "model",
+              "human"
+            ],
+            "title": "Kind"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "signature": {
+            "$ref": "#/components/schemas/VerifyLine"
+          },
+          "chain": {
+            "$ref": "#/components/schemas/VerifyLine"
+          },
+          "replay": {
+            "$ref": "#/components/schemas/VerifyLine"
+          },
+          "human_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerifyLine"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cdr": {
+            "$ref": "#/components/schemas/CDR"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "decision_type",
+          "kind",
+          "outcome",
+          "signature",
+          "chain",
+          "replay",
+          "cdr"
+        ],
+        "title": "VerifyResult"
+      },
+      "Why": {
+        "properties": {
+          "policy_line": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "start_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Points"
+          },
+          "bars": {
+            "items": {
+              "$ref": "#/components/schemas/Bar"
+            },
+            "type": "array",
+            "title": "Bars",
+            "default": []
+          },
+          "total_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Points"
+          },
+          "thresholds": {
+            "items": {
+              "$ref": "#/components/schemas/Marker"
+            },
+            "type": "array",
+            "title": "Thresholds",
+            "default": []
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Risk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "type": "array",
+            "title": "Actions",
+            "default": []
+          },
+          "disclaimer": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "policy_line",
+          "reasons",
+          "disclaimer"
+        ],
+        "title": "Why"
+      },
+      "YourData": {
+        "properties": {
+          "credit_limit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credit Limit"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RecordRow"
+            },
+            "type": "array",
+            "title": "Records",
+            "default": []
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldRow"
+            },
+            "type": "array",
+            "title": "Fields",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "YourData"
+      }
+    }
+  }
+}
