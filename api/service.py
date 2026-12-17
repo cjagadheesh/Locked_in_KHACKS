@@ -813,19 +813,24 @@ class Service:
                 for t in CREDIT_TYPES]
 
     def credit_bundle(self, rows):
-        """(results by type, records) of three decisions, if they belong together."""
+        """(results by type, records) of one version's three decisions, if they share their records."""
         if [r and r["decision_type"] for r in rows] != CREDIT_TYPES:
             raise ApiError(409, "comparison needs the credit, risk and suggestion decisions of both versions")
         results = {r["decision_type"]: json.loads(r["result_json"]) for r in rows}
         inputs = [json.loads(r["inputs_json"]) for r in rows]
-        used = {}
-        for result in results.values():
-            for name, value in (result.get("dependencies") or {}).items():
-                if used.setdefault(name, value) != value:
-                    raise ApiError(409, f"these decisions were made with different versions ({name})")
         if any(i != inputs[0] for i in inputs) or not results["risk"]["risk"]:
             raise ApiError(409, "these decisions do not share one complete set of records")
         return results, inputs[0]["records"]
+
+    def require_one_version(self, results):
+        """Only the facts may differ in a comparison, so every model, calibration and policy must be the same."""
+        used = {}
+        for result in results:
+            if not result.get("dependencies"):
+                raise ApiError(409, "comparison unavailable: the versions behind one decision were not recorded")
+            for name, value in result["dependencies"].items():
+                if used.setdefault(name, value) != value:
+                    raise ApiError(409, f"these decisions were made with different versions ({name})")
 
     def compare(self, conn, old_id, new_id_):
         old = self.row(conn, "decision", "decision_id", old_id, "decision")
@@ -845,6 +850,7 @@ class Service:
         else:
             olds, news = self.credit_state(conn, old), self.credit_state(conn, new)
         (before, records0), (after, records1) = self.credit_bundle(olds), self.credit_bundle(news)
+        self.require_one_version([*before.values(), *after.values()])
         changed = [r["month"] for r, s in zip(records1, records0) if r != s]
         if not changed:
             raise ApiError(409, "no record differs between these decisions")

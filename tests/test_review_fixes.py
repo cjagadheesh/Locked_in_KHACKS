@@ -237,6 +237,32 @@ def test_decisions_from_different_models_are_not_mixed(api, own_engine):
     assert out.status_code == 409 and "version" in out.json()["detail"]
 
 
+@pytest.mark.parametrize("name", CHANGES)
+def test_bundles_made_with_different_versions_are_not_compared(api, own_engine, name):
+    """Rescoring all three keeps each bundle consistent in itself, so the two have to be checked together."""
+    old = {k: api.decision(k)["decision_id"] for k in USED}
+    CHANGES[name](own_engine)
+    rescore(api, list(USED))
+    middle = {k: api.decision(k)["decision_id"] for k in USED}
+    fix(api, "a", -1)  # a real correction, so the records do differ from the original bundle
+    new = {k: api.decision(k)["decision_id"] for k in USED}
+    for kind in USED:
+        for later in (middle, new):
+            out = compare(api, old[kind], later[kind])
+            assert out.status_code == 409 and f"different versions ({name})" in out.json()["detail"], out.text
+        same_version = compare(api, middle[kind], new[kind])
+        assert same_version.status_code == 200 and same_version.json()["receipt"]
+
+
+def test_a_decision_without_recorded_versions_is_not_compared(api):
+    old = api.decision("credit")["decision_id"]
+    fix(api, "a", -1)
+    api.sql("DROP TRIGGER decision_no_UPDATE")
+    api.sql("UPDATE decision SET result_json = json_remove(result_json, '$.dependencies') WHERE decision_id = ?", old)
+    out = compare(api, old, api.decision("credit")["decision_id"])
+    assert out.status_code == 409 and "not recorded" in out.json()["detail"]
+
+
 # ---------------------------------------------------------------- 4. tier reviews
 def ask_tier(api, key="t", user="meera"):
     risk = api.decision("risk", user)["decision_id"]
