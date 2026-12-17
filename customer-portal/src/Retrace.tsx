@@ -29,11 +29,11 @@ const money = (n: number) => 'NT$ ' + Number(n || 0).toLocaleString('en-US', {ma
 const points = (n: number) => `${n > 0 ? '+' : ''}${Number(n).toFixed(1)}`;
 const monthName = (m: string) => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1)
   .toLocaleDateString('en-US', {month: 'long', year: 'numeric'});
-const TYPES: Record<string, string> = {credit: 'Credit', risk: 'Risk level', recs: 'Suggestions'};
+const TYPES: Record<string, string> = {credit: 'Credit assessment', risk: 'Risk assessment', recs: 'Suggestions'};
 const FIELDS: Record<string, string> = {status: 'Repayment status', bill: 'Bill amount', paid: 'Repayment amount'};
 const DISPUTE: Record<string, string> = {Submitted: 'Submitted', UnderReview: 'Under review', NeedsEvidence: 'More evidence needed',
   Accepted: 'Accepted, correction in progress', Rejected: 'Not accepted', Redecided: 'Corrected and decided again', Reviewed: 'Reviewed', Released: 'Released'};
-const statusName = (s: number) => s === -2 ? 'No balance to pay' : s === -1 ? 'Paid in full' : s === 0 ? 'Not late, balance carried over'
+const statusName = (s: number) => s === -2 ? 'No credit used' : s === -1 ? 'Paid on time' : s === 0 ? 'No payment delay'
   : `${s} month${s === 1 ? '' : 's'} late`;
 const valueName = (field: string, v: any) => field === 'status' ? `${statusName(Number(v))} (${v})` : money(v);
 
@@ -74,7 +74,7 @@ export default function Retrace() {
     <Problem>{error}</Problem>
     {message && <div className="success" role="status"><CheckCircle2 size={18}/>{message}</div>}
     {!inbox ? <section className="card panel"><h2>{loaded ? 'No assessment available' : 'Loading your assessment…'}</h2>
-      {loaded && <><p>Once the bank imports your records with your consent, your assessment will appear here.</p>
+      {loaded && <><p>An assessment will appear here when one is available for you.</p>
         <button className="outline" onClick={load}>Try again</button></>}</section> : <>
 
       {inbox.alerts.map((a: Data) => <AlertCard key={a.alert_id} alert={a}
@@ -82,7 +82,7 @@ export default function Retrace() {
         onDismissed={() => { if (alert?.alert_id === a.alert_id) setAlert(null); setMessage('Alert closed. Nothing in your records has changed.'); void load(); }}/>)}
 
       <div className="notice"><ShieldCheck size={17}/> These results are recommendations by a model. The bank makes the final decision, and estimates are not guarantees.</div>
-      <section className="card table-card"><div className="table-header"><div><h2>Your decisions</h2><p>Credit, risk level and suggestions from your latest records.</p></div></div>
+      <section className="card table-card"><div className="table-header"><div><h2>Your assessment</h2><p>Start with your credit assessment to see the recommendation and why it was made.</p></div></div>
         <div className="table-scroll"><table className="decisions"><thead><tr><th>TYPE</th><th>RECOMMENDATION</th><th>BANK OFFICER</th><th></th></tr></thead>
           <tbody>{inbox.decisions.map((d: Data) => <tr key={d.decision_id}><td><strong>{TYPES[d.decision_type] || d.decision_type}</strong></td>
             <td className="wrap-cell">{recommendation(d)}</td>
@@ -96,14 +96,14 @@ export default function Retrace() {
 
       <div ref={form}>{records.length > 0 && <DisputeForm key={alert?.alert_id || 'plain'} alert={alert} alerts={inbox.alerts} decisionId={credit.header.decision_id} records={records}
         onCancelAlert={() => setAlert(null)}
-        onDone={async (d: Data) => { setAlert(null); setShownDispute(d.contest_id); setMessage('Your dispute was sent to the bank.'); await load(); disputes.current?.scrollIntoView({behavior: 'smooth', block: 'start'}); }}/>}</div>
+        onDone={async (d: Data) => { setAlert(null); setShownDispute(d.contest_id); setMessage('Your request was sent to a bank reviewer.'); await load(); disputes.current?.scrollIntoView({behavior: 'smooth', block: 'start'}); }}/>}</div>
 
-      <div ref={disputes}>{contests.length > 0 && <section className="card panel"><span className="overline">YOUR DISPUTES</span><h2>Records you asked us to check</h2>
+      <div ref={disputes}>{contests.length > 0 && <section className="card panel"><span className="overline">YOUR REVIEW REQUESTS</span><h2>Records you asked us to check</h2>
         {contests.map(c => <Dispute key={c.contest_id} summary={c} records={records} open={shownDispute === c.contest_id}
           toggle={() => setShownDispute(shownDispute === c.contest_id ? '' : c.contest_id)} reload={load}/>)}</section>}</div>
 
-      <section className="card panel"><span className="overline">INDEPENDENT VERIFICATION</span><h2>Verify a decision</h2>
-        <p>Every decision is signed. Enter a verification code to check that nothing was altered.</p><Verify/></section></>}
+      <section className="card panel"><details className="more-options"><summary>More options: verify a decision with its code</summary><span className="overline">INDEPENDENT VERIFICATION</span><h2>Verify a decision</h2>
+        <p>Every decision is signed. Enter a verification code to check that nothing was altered.</p><Verify/></details></section></>}
   </div>;
 }
 
@@ -195,29 +195,30 @@ function DisputeForm({alert, alerts, decisionId, records, onDone, onCancelAlert}
   const record = records.find(r => r.record_id === recordId);
   // the same claim as an open alert answers that alert, also when it was typed by hand
   const answers = alerts.find(a => a.status === 'open' && a.record_id === recordId && a.hypothesis?.[field] === Number(value));
-  return <section className="card panel"><span className="overline">SOMETHING WRONG?</span><h2>Dispute a record</h2>
-    <p>Tell us which value is wrong. A reviewer checks it without seeing your name or result. This is separate from challenging a loan application.</p>
+  return <section className="card panel"><form className="challenge-form" style={{marginTop: 0}} onSubmit={async e => {
+    e.preventDefault();
+    if (!record) return;
+    const result = await run(() => post('/disputes', {request_id: requestId, decision_id: decisionId, type: 'record_dispute', target_id: record.record_id,
+      target_version: record.version, claim: {field, value: Number(value)}, evidence_refs: evidence.trim() ? [evidence.trim()] : [],
+      from_alert_id: answers?.alert_id ?? null}));
+    setRequestId(crypto.randomUUID());
+    if (result) { setRecordId(''); setValue(''); setEvidence(''); onDone(result); }
+  }}>
+    <div className="challenge-intro"><span className="challenge-icon" aria-hidden="true">?</span><div><span className="overline">REQUEST A REVIEW</span><h3>Something doesn’t look right?</h3>
+      <p>Tell us which record you think is incorrect. A reviewer checks it, without seeing your name or result, before anything changes. This is separate from challenging a loan application.</p></div></div>
     {alert && <div className="callout">Filled in from the alert about {monthName(alert.month)}. Please check it before you send it. <button type="button" className="text-button" onClick={onCancelAlert}>Clear</button></div>}
     <Problem>{error}</Problem>
-    <form className="form-grid" onSubmit={async e => {
-      e.preventDefault();
-      if (!record) return;
-      const result = await run(() => post('/disputes', {request_id: requestId, decision_id: decisionId, type: 'record_dispute', target_id: record.record_id,
-        target_version: record.version, claim: {field, value: Number(value)}, evidence_refs: evidence.trim() ? [evidence.trim()] : [],
-        from_alert_id: answers?.alert_id ?? null}));
-      setRequestId(crypto.randomUUID());
-      if (result) { setRecordId(''); setValue(''); setEvidence(''); onDone(result); }
-    }}>
-      <label>Month<select required value={recordId} onChange={e => setRecordId(e.target.value)}><option value="">Select a month</option>
+    <div className="challenge-grid">
+      <label>1. Choose a month<select required value={recordId} onChange={e => setRecordId(e.target.value)}><option value="">Select month</option>
         {records.map(r => <option key={r.record_id} value={r.record_id}>{monthName(r.month)}</option>)}</select></label>
-      <label>What is wrong<select value={field} onChange={e => { setField(e.target.value); setValue(''); }}>{Object.entries(FIELDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-      <label>Correct value{field === 'status' ? <select required value={value} onChange={e => setValue(e.target.value)}><option value="">Select the correct status</option>
+      <label>2. Select the detail<select value={field} onChange={e => { setField(e.target.value); setValue(''); }}>{Object.entries(FIELDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      <div className="challenge-recorded"><span>Current bank record</span><strong>{record ? valueName(field, record[field]) : 'Select a month to see the value'}</strong></div>
+      <label>3. Enter the correct value{field === 'status' ? <select required value={value} onChange={e => setValue(e.target.value)}><option value="">Choose the correct status</option>
         {[-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8].map(s => <option key={s} value={s}>{statusName(s)}</option>)}</select>
-        : <input type="number" step="any" min={field === 'paid' ? 0 : undefined} required value={value} onChange={e => setValue(e.target.value)} placeholder="Amount in NT$"/>}</label>
-      <label>Your evidence reference<input value={evidence} minLength={3} maxLength={80} onChange={e => setEvidence(e.target.value)} placeholder="For example, a receipt number"/>
-        <small>You can add it later, but the bank cannot accept a dispute without one. Do not enter personal details.</small></label>
-      <div className="form-foot">{record && <span className="muted">The bank’s record now says: <strong>{valueName(field, record[field])}</strong></span>}
-        <button className="primary" disabled={busy}>{busy ? 'Sending…' : 'Send dispute'}</button></div></form></section>;
+        : <input type="number" step="any" min={field === 'paid' ? 0 : undefined} required value={value} onChange={e => setValue(e.target.value)} placeholder="Amount in NT$"/>}</label></div>
+    <div className="challenge-evidence"><label>4. Add your evidence reference<input value={evidence} minLength={3} maxLength={80} onChange={e => setEvidence(e.target.value)} placeholder="For example, a receipt number"/>
+      <small>You can add it later, but the bank cannot accept your request without one. Do not enter personal details.</small></label></div>
+    <div className="challenge-footer"><span>Your request goes to a bank reviewer.</span><button className="primary" disabled={busy || !record}>{busy ? 'Sending…' : 'Request review'}</button></div></form></section>;
 }
 
 function Dispute({summary, records, open, toggle, reload}: {summary: Data; records: Data[]; open: boolean; toggle: () => void; reload: () => Promise<any>}) {

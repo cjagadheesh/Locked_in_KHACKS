@@ -34,7 +34,7 @@ const DISPUTE: Record<string, string> = {Submitted: 'New', UnderReview: 'Under r
 const WHY: Record<string, string> = {models_disagree: 'The two models disagree', review_band: 'The result is in the Review band', decline_needs_officer: 'A Decline needs an officer',
   tier_review: 'The risk level is High or Very high', tier_review_requested: 'The customer asked for a review', missing_record: 'A record is missing', hold_needs_identity_check: 'A Hold needs an identity check'};
 const OUTCOMES: Record<string, string[]> = {credit: ['Approve', 'Review', 'Decline'], risk: ['Low', 'Medium', 'High', 'Very high']};
-const statusName = (s: number) => s === -2 ? 'No balance to pay' : s === -1 ? 'Paid in full' : s === 0 ? 'Not late, balance carried over'
+const statusName = (s: number) => s === -2 ? 'No credit used' : s === -1 ? 'Paid on time' : s === 0 ? 'No payment delay'
   : `${s} month${s === 1 ? '' : 's'} late`;
 const valueName = (field: string, v: any) => v == null ? '—' : field === 'status' ? `${statusName(Number(v))} (${v})` : money(v);
 /** The list of decisions carries suggestion codes; their titles are in the explanation. */
@@ -80,40 +80,57 @@ function Import() {
 
 // ---------------------------------------------------------------- officer
 function OfficerQueue({canAct}: {canAct: boolean}) {
-  const [queue, setQueue] = useState<Data[] | null>(null), [detail, setDetail] = useState<Data | null>(null), [message, setMessage] = useState('');
-  const [action, setAction] = useState('confirm'), [outcome, setOutcome] = useState(''), [reason, setReason] = useState(''), {busy, error, run} = useAction();
-  const load = useCallback(() => run(async () => setQueue(await call('/officer/queue'))), [run]);
+  const [queue, setQueue] = useState<Data[] | null>(null), [openKey, setOpenKey] = useState(''), [details, setDetails] = useState<Data[]>([]), [message, setMessage] = useState('');
+  const {busy, error, run} = useAction();
+  const load = useCallback(() => run(async () => { const rows = await call('/officer/queue'); setQueue(rows); return rows; }), [run]);
   useEffect(() => { void load(); }, [load]);
-  const kind = detail?.header.decision_type;
-  return <div className="card detail-card"><h2>Officer review queue</h2><p>The models recommend. A bank officer makes the final decision.</p><Problem>{error}</Problem><Done>{message}</Done>
-    {queue?.length === 0 && <p className="empty">No cases need a review right now.</p>}
-    <div className="detail-list">{(queue || []).map(q => <div key={q.decision_id} className={detail?.header.decision_id === q.decision_id ? 'row-open' : ''}>
-      <div><strong>{q.customer_id || 'Unlinked case'} · {TYPES[q.decision_type]}: {q.outcome}</strong><small>{q.reasons.map((r: string) => WHY[r] || r).join(' · ')}</small></div>
-      <button className="outline" disabled={busy} onClick={async () => { setMessage(''); setAction('confirm'); setOutcome(''); setReason(''); setDetail(await run(() => call('/decisions/' + id(q.decision_id)))); }}>Review</button></div>)}</div>
-    {detail && <><Statement data={detail}/>{canAct && <form onSubmit={async e => {
-      e.preventDefault();
-      if (await run(() => post(`/decisions/${id(detail.header.decision_id)}/action`, {action, reason, outcome: action === 'override' ? outcome : null}))) {
-        setDetail(null); setMessage('Officer action recorded.'); await load();
-      }
-    }}><h2>Your decision</h2><div className="form-grid"><label>Action<select value={action} onChange={e => setAction(e.target.value)}><option value="confirm">Confirm {detail.header.outcome}</option>
+  const groups: Record<string, Data[]> = {};
+  for (const q of queue || []) (groups[q.customer_id || q.case_id] ||= []).push(q);
+  const show = async (key: string, items: Data[]) => {
+    setOpenKey(key); setDetails([]);
+    setDetails(await run(() => Promise.all(items.map(q => call('/decisions/' + id(q.decision_id))))) || []);
+  };
+  return <div className="card detail-card"><h2>Customers needing review</h2><p>View each customer’s credit and risk assessments together. Each recommendation requires its own officer action.</p><Problem>{error}</Problem><Done>{message}</Done>
+    {queue?.length === 0 && <p className="empty">No customers need a review right now.</p>}
+    <div className="detail-list">{Object.entries(groups).map(([key, items]) => <div key={key} className={openKey === key ? 'row-open' : ''}>
+      <div><strong>{items[0].customer_id || 'Unlinked customer'} · {items.map(q => `${TYPES[q.decision_type]}: ${q.outcome}`).join(' · ')}</strong>
+        <small>{[...new Set(items.flatMap(q => q.reasons.map((r: string) => WHY[r] || r)))].join(' · ')}</small></div>
+      <button className="outline" disabled={busy} onClick={() => { setMessage(''); void show(key, items); }}>Review customer</button></div>)}</div>
+    {details.length > 0 && <section><h2 className="spaced">Assessment of {openKey}</h2>{details.length > 1 && <p>Review the results together, then act on each recommendation.</p>}
+      {details.map(d => <div key={d.header.decision_id}><Statement data={d}/>{canAct && <OfficerAction header={d.header} onDone={async () => {
+        setMessage(`Officer action recorded for ${TYPES[d.header.decision_type].toLowerCase()}.`);
+        const left = ((await load()) || []).filter((q: Data) => (q.customer_id || q.case_id) === openKey);
+        if (left.length) await show(openKey, left); else { setOpenKey(''); setDetails([]); }
+      }}/>}</div>)}</section>}</div>;
+}
+
+function OfficerAction({header, onDone}: {header: Data; onDone: () => Promise<void>}) {
+  const [open, setOpen] = useState(false), [action, setAction] = useState('confirm'), [outcome, setOutcome] = useState(''), [reason, setReason] = useState('');
+  const {busy, error, run} = useAction(), kind = header.decision_type;
+  if (!open) return <div className="actions"><button className="outline" onClick={() => setOpen(true)}>Make a decision on {TYPES[kind].toLowerCase()}</button></div>;
+  return <form onSubmit={async e => {
+    e.preventDefault();
+    if (await run(() => post(`/decisions/${id(header.decision_id)}/action`, {action, reason, outcome: action === 'override' ? outcome : null}))) await onDone();
+  }}><h2>Decision on {TYPES[kind].toLowerCase()}</h2><Problem>{error}</Problem>
+    <div className="form-grid"><label>Action<select value={action} onChange={e => setAction(e.target.value)}><option value="confirm">Confirm {header.outcome}</option>
       <option value="override">Override</option>{kind === 'risk' && <option value="tier_review">Record a risk level review</option>}</select></label>
       {action === 'override' && <label>New outcome<select required value={outcome} onChange={e => setOutcome(e.target.value)}><option value="">Choose an outcome</option>
-        {(OUTCOMES[kind] || []).filter(o => o !== detail.header.outcome).map(o => <option key={o}>{o}</option>)}</select></label>}
+        {(OUTCOMES[kind] || []).filter(o => o !== header.outcome).map(o => <option key={o}>{o}</option>)}</select></label>}
       <label className="wide-field">Reason<textarea required minLength={3} maxLength={500} rows={2} value={reason} onChange={e => setReason(e.target.value)} placeholder="Kept in the signed record"/></label></div>
-      <div className="actions"><button className="primary" disabled={busy}>Record action</button></div></form>}</>}</div>;
+    <div className="actions"><button className="primary" disabled={busy}>Record action</button><button type="button" className="outline" onClick={() => setOpen(false)}>Cancel</button></div></form>;
 }
 
 function Cases() {
   const [cases, setCases] = useState<Data[] | null>(null), [customer, setCustomer] = useState(''), [inbox, setInbox] = useState<Data | null>(null), [detail, setDetail] = useState<Data | null>(null);
   const {busy, error, run} = useAction();
   useEffect(() => { void run(async () => setCases(await call('/cases'))); }, [run]);
-  return <div className="card detail-card"><h2>Linked customers</h2><p>Customers whose records were imported with consent.</p><Problem>{error}</Problem>
-    {cases?.length === 0 && <p className="empty">No imported customers yet.</p>}
+  return <div className="card detail-card"><h2>Customer assessments</h2><p>Select a customer to see their AI recommendations and the reasons behind them.</p><Problem>{error}</Problem>
+    {cases?.length === 0 && <p className="empty">No linked customers yet.</p>}
     <div className="detail-list">{(cases || []).map(c => <div key={c.customer_id} className={customer === c.customer_id ? 'row-open' : ''}><div><strong>{c.customer_id}</strong>
-      <small>{c.state === 'linked' ? 'Linked' : 'Import not finished'} · records {c.records}</small></div><button className="outline" disabled={busy || c.state !== 'linked'} onClick={async () => {
-        setDetail(null); setCustomer(c.customer_id); setInbox(await run(() => call(`/customers/${id(c.customer_id)}/inbox`))); }}>View decisions</button></div>)}</div>
-    {inbox && <><h2 className="spaced">Decisions for {customer}</h2><div className="detail-list">{inbox.decisions.map((d: Data) => <div key={d.decision_id}><div><strong>{TYPES[d.decision_type]}: {outcomeName(d)}</strong>
-      {d.pending_human && <small>Waiting for an officer</small>}</div><button className="outline" disabled={busy} onClick={async () => setDetail(await run(() => call('/decisions/' + id(d.decision_id))))}>View explanation</button></div>)}</div></>}
+      <small>{c.state !== 'linked' ? 'Import not finished' : c.records === 'synchronized' ? 'Records ready' : 'Records being updated'}</small></div><button className="outline" disabled={busy || c.state !== 'linked'} onClick={async () => {
+        setDetail(null); setCustomer(c.customer_id); setInbox(await run(() => call(`/customers/${id(c.customer_id)}/inbox`))); }}>View assessments</button></div>)}</div>
+    {inbox && <><h2 className="spaced">Assessments for {customer}</h2><div className="detail-list">{inbox.decisions.map((d: Data) => <div key={d.decision_id}><div><strong>{TYPES[d.decision_type]}: {outcomeName(d)}</strong>
+      {d.pending_human && <small>Officer review needed</small>}</div><button className="outline" disabled={busy} onClick={async () => setDetail(await run(() => call('/decisions/' + id(d.decision_id))))}>View explanation</button></div>)}</div></>}
     {detail && <Statement data={detail}/>}</div>;
 }
 
