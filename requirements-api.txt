@@ -7,3 +7,7 @@ cryptography==51.0.1
 httpx==0.29.0
 starlette==1.10.0
 pytest==9.2.0
+
+# Bounded evidence content inspection
+pypdf==7.4.1
+Pillow==13.0.0

@@ -30,3 +30,5 @@
 .point-list>div{display:flex;justify-content:space-between;max-width:360px;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)}
 .evidence{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-top:10px;font-size:12px}
 @media(max-width:650px){.retrace .form-grid{grid-template-columns:1fr}}
+
+.source-reason{padding:16px 0;border-bottom:1px solid #e0eae4}.source-records{margin-top:14px;padding:16px;background:#f5f9f7;border-radius:10px}.source-records small{display:block;font-size:10px;overflow-wrap:anywhere;max-width:180px}.source-records .footnote{overflow-wrap:anywhere}.source-trace{margin:20px 0}.correction-story{padding:20px 0;border-top:1px solid #dfe9e3;margin-top:18px}.correction-events{padding-left:24px}.correction-events li{padding:0 0 18px 12px;border-left:2px solid #cde7d9}.correction-events small{display:block;color:#70847b}.source-dispute{padding:16px;background:#f0f7f2;border-radius:12px}

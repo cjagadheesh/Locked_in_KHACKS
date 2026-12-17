@@ -1,3 +1,5 @@
+import SourceTrace from '../../portal-shared/SourceTrace';
+import CorrectionStory from '../../portal-shared/CorrectionStory';
 import Evidence from './Evidence';
 import Checks from '../../portal-shared/Checks';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
@@ -130,6 +132,7 @@ function AlertCard({alert, onDispute, onDismissed}: {alert: Data; onDispute: () 
 
 // ---------------------------------------------------------------- one decision
 function Explanation({statement, reload, loan}: {statement: Data; reload: () => Promise<any>; loan?:Data}) {
+  const [sourceRecord,setSourceRecord]=useState<Data|null>(null),[createdDispute,setCreatedDispute]=useState<Data|null>(null);
   const {header, why, checks} = statement, second = checks?.second_opinion;
   const largest = Math.max(1, ...(why.bars || []).map((b: Data) => Math.abs(b.points)));
   return <section className="card panel"><span className="overline">DECISION DETAILS</span>
@@ -139,7 +142,9 @@ function Explanation({statement, reload, loan}: {statement: Data; reload: () => 
     {second && !second.robust && <div className="callout"><strong>Two models read your records differently.</strong> The main model says {header.outcome}.
       A second model, trained separately, says {second.band}. {second.group_differences?.length > 0 && <>They differ most on {second.group_differences[0].group.toLowerCase()}. </>}
       Neither is assumed to be right, so a bank officer {header.human_action ? `looked at it: ${header.human_action.outcome}.` : (loan?.status==='Approved'||loan?.status==='Rejected' ? 'has recorded a final decision.' : 'decides.')}</div>}
-    {(why.reasons || []).map((r: Data) => <p key={r.reason_id}><strong>{r.group}:</strong> {text(r.text)}</p>)}
+    <SourceTrace statement={statement} sourceUrl={BASE+'/decisions/'+id(header.decision_id)+'/sources'} onDispute={r=>{setSourceRecord(r);setCreatedDispute(null)}}/>
+    {sourceRecord&&<div className="source-dispute"><button className="text-button" onClick={()=>setSourceRecord(null)}>Close record correction request</button><DisputeForm key={sourceRecord.record_id} initialRecord={sourceRecord} alert={null} alerts={[]} decisionId={header.decision_id} records={statement.your_data.records} onCancelAlert={()=>setSourceRecord(null)} onDone={async d=>{setSourceRecord(null);setCreatedDispute(d);await reload()}}/></div>}
+    {createdDispute&&<div className="notice"><div><strong>Record dispute submitted: {createdDispute.contest_id}</strong><Evidence disputeId={createdDispute.contest_id}/><CorrectionStory url={BASE+'/disputes/'+id(createdDispute.contest_id)+'/story'}/></div></div>}
     {why.bars?.length > 0 && <><h3>What moved your result</h3><p className="muted">{header.decision_type === 'fraud' ? 'Positive points increase the need for an identity check.' : 'Positive points push toward Decline. Negative points push toward Approve.'}</p>
       <div className="bars">{why.bars.map((b: Data) => <div className="bar-row" key={b.group}><span>{b.group}</span>
         <div className="bar-track"><i className={b.points > 0 ? 'against' : 'for'} style={{width: `${Math.abs(b.points) / largest * 50}%`}}/></div>
@@ -217,9 +222,9 @@ function Ask({kind}: {kind: string}) {
 }
 
 // ---------------------------------------------------------------- disputes
-function DisputeForm({alert, alerts, decisionId, records, onDone, onCancelAlert}: {alert: Data | null; alerts: Data[]; decisionId: string; records: Data[]; onDone: (d: Data) => void; onCancelAlert: () => void}) {
+function DisputeForm({alert, alerts, decisionId, records, onDone, onCancelAlert,initialRecord}: {initialRecord?:Data;alert: Data | null; alerts: Data[]; decisionId: string; records: Data[]; onDone: (d: Data) => void; onCancelAlert: () => void}) {
   const [field0, value0] = Object.entries(alert?.hypothesis || {})[0] || ['status', ''];
-  const [recordId, setRecordId] = useState(alert?.record_id || ''), [field, setField] = useState(field0), [value, setValue] = useState(String(value0));
+  const [recordId, setRecordId] = useState(alert?.record_id || initialRecord?.record_id || ''), [field, setField] = useState(field0), [value, setValue] = useState(String(value0));
   const [evidence, setEvidence] = useState(''), [requestId, setRequestId] = useState(() => crypto.randomUUID()), {busy, error, run} = useAction();
   const record = records.find(r => r.record_id === recordId);
   // the same claim as an open alert answers that alert, also when it was typed by hand
@@ -270,7 +275,8 @@ function Dispute({summary, records, open, toggle, reload}: {summary: Data; recor
         <form className="inline-form" onSubmit={async e => { e.preventDefault(); if (await run(() => post(path + '/evidence', {reference: reference.trim()}))) { setReference(''); await reload(); } }}>
           <label className="grow">Add an evidence reference<input required minLength={3} maxLength={80} value={reference} onChange={e => setReference(e.target.value)}/></label>
           <button className="outline" disabled={busy}>Add</button></form></>}
-      {packet?.receipt && <BeforeAfter receipt={packet.receipt}/>}
+      <CorrectionStory url={BASE+path+'/story'}/>
+      {packet?.receipt && <details><summary>Detailed correction impact</summary><BeforeAfter receipt={packet.receipt}/></details>}
       <div className="actions"><a className="outline" href={`${BASE}${path}/packet?format=print`} target="_blank" rel="noreferrer"><Printer size={15}/> Open printable packet</a>
         <a className="outline" href={`${BASE}${path}/packet`} download={`retrace-${summary.contest_id}.json`}><Download size={15}/> Download signed packet</a></div></>}</div>}</div>;
 }
@@ -279,10 +285,10 @@ function Dispute({summary, records, open, toggle, reload}: {summary: Data; recor
 function BeforeAfter({receipt}: {receipt: Data}) {
   const {proof, month, field, old_value, new_value, alert_prediction} = receipt.body;
   const groups: Record<string, number> = {};
-  for (const t of proof?.credit.terms || []) groups[t.group] = (groups[t.group] || 0) + t.delta;
+  for (const t of proof?.credit.terms || []) groups[t.group] = (groups[t.group] || 0) + Number(t.delta);
   const count = (codes: string[]) => codes.length ? `${codes.length} suggestion${codes.length === 1 ? '' : 's'}` : 'None';
   const rows: [string, React.ReactNode, React.ReactNode][] = [[`${monthName(month)}, ${FIELDS[field].toLowerCase()}`, valueName(field, old_value), valueName(field, new_value)]];
-  if (proof) rows.push(['Credit recommendation', proof.credit.old_outcome, proof.credit.new_outcome], ['Total points', proof.credit.old_total_points.toFixed(1), proof.credit.new_total_points.toFixed(1)],
+  if (proof) rows.push(['Credit recommendation', proof.credit.old_outcome, proof.credit.new_outcome], ['Total points', Number(proof.credit.old_total_points).toFixed(1), Number(proof.credit.new_total_points).toFixed(1)],
     ['Risk level', proof.risk.old.tier, proof.risk.new.tier], ['Illustrative expected loss', money(proof.risk.old.el), money(proof.risk.new.el)], ['Suggestions', count(proof.recs.old), count(proof.recs.new)]);
   return <div className="before-after"><h3>Before and after</h3>{proof && <p>{text(proof.sentence)}</p>}
     <div className="table-scroll"><table><thead><tr><th></th><th>BEFORE</th><th>AFTER</th></tr></thead><tbody>{rows.map(([name, before, after]) =>

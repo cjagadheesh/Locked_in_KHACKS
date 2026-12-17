@@ -1,0 +1,13 @@
+.git
+.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/*.db*
+**/*.key
+.security
+keys
+data
+old-bank-portal-backup
+deploy/secrets
+deploy/certs

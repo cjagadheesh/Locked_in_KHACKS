@@ -667,3 +667,62 @@ class LoanAssessment(Strict):
     policy_version: str
     ebm_outcome: str
     xgb_outcome: str | None
+
+
+class FairnessRow(Strict):
+    group: str
+    non_defaulting_n: int
+    false_declines: int | None
+    rate: float | None
+    ci95: list[float] | None
+    sufficient: bool
+
+
+class FairnessTable(Strict):
+    attribute: str
+    rows: list[FairnessRow]
+    max_gap: float | None
+
+
+class FairnessReport(Strict):
+    data_label: str
+    n: int
+    measure: str
+    definition: str
+    tables: list[FairnessTable]
+    heldout: dict[str, Any] | None
+    metrics: dict[str, float]
+    dependencies: dict[str, str]
+    limitations: list[str]
+    missing: list[str]
+
+
+class CorrectionStory(Strict):
+    original_decision: dict[str, Any]
+    contest_id: str
+    type: ContestType
+    status: ContestStatus
+    source_record: dict[str, Any] | None
+    claim: dict[str, Any] | None
+    evidence_count: int
+    events: list[dict[str, str]]
+    rationale: str | None
+    receipt: Signed | None
+    packet_signature_valid: bool
+    receipt_signature_valid: bool | None
+    recomputed_decisions: list[dict[str, Any]]
+    issuer_key_fp: str
+    note: str
+
+
+class SourceTerm(Strict):
+    term: str
+    group: str
+    source_ids: list[str]
+    value: Value
+
+
+class SourceGraph(Strict):
+    decision_id: str
+    terms: list[SourceTerm]
+    application_version: int | None

@@ -353,6 +353,8 @@ def evidence_for(db, dispute_id, u, contest=None):
                                "shows": float(e.correct_value)})
     from backend.casework import Document
     for document in db.query(Document).filter_by(dispute_id=dispute_id,customer_id=link.customer_id,state='Ready'):
+        from backend.document_security import checked
+        checked(document)
         extract=json.loads(document.extract)
         if extract['month']==month and extract['field']==field:
             statements.append({'reference':document.id,'kind':'Bank-prepared anonymized extract','shows':extract['value']})
@@ -396,7 +398,7 @@ def verdict(dispute_id: str, body: Verdict, db: Session = Depends(getdb), u=Depe
     if not db.query(Audit).filter_by(employee_id=u.id,action="ReTrace dispute opened",entity_id=dispute_id).first():
         raise HTTPException(409,"Open the evidence before submitting a verdict")
     from backend.casework import Document
-    if body.verdict!='request_evidence' and db.query(Document).filter_by(dispute_id=dispute_id,state='Awaiting preparation').first():
+    if body.verdict!='request_evidence' and db.query(Document).filter(Document.dispute_id==dispute_id,Document.state.in_(['Awaiting preparation','Quarantined'])).first():
         raise HTTPException(409,"Supporting documents are awaiting bank preparation; request evidence or wait for the prepared extract")
     if body.verdict == "accept":  # ReTrace cannot see the bank's file, so the reference is checked here
         contest = retrace_client.client().call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
@@ -620,3 +622,31 @@ def my_verify(code: str, link=Depends(customer_link)):
     if r.json()["cdr"]["body"]["case_id"] != link.case_id:
         raise HTTPException(404, "Not found")
     return Response(r.content, media_type="application/json")
+
+
+@staff.get('/fairness/report',openapi_extra=upstream('GET /fairness/report'))
+def fairness_report(u=Depends(roles(*READERS))):
+    return send('GET','/fairness/report',employee_actor(u))
+
+@staff.get('/disputes/{dispute_id}/story',openapi_extra=upstream('GET /contests/{contest_id}/story'))
+def staff_story(dispute_id:str,db:Session=Depends(getdb),u=Depends(roles(*READERS))):
+    out=send('GET',f'/contests/{safe(dispute_id)}/story',employee_actor(u))
+    contest=retrace_client.client().call('GET',f'/contests/{safe(dispute_id)}',SYSTEM).json()
+    link=db.query(RetraceLink).filter_by(case_id=contest['case_id']).first()
+    if link: log(db,u,'Customer accessed','customer',link.customer_id,'Correction history viewed')
+    return out
+
+@person.get('/disputes/{dispute_id}/story',openapi_extra=upstream('GET /contests/{contest_id}/story'))
+def my_story(dispute_id:str,link=Depends(customer_link)):
+    return send('GET',f'/contests/{safe(dispute_id)}/story',as_customer(link))
+
+
+@staff.get('/decisions/{decision_id}/sources',openapi_extra=upstream('GET /statements/{decision_id}/sources'))
+def staff_sources(decision_id:str,db:Session=Depends(getdb),u=Depends(roles(*READERS))):
+    out=send('GET',f'/statements/{safe(decision_id)}/sources',employee_actor(u))
+    log(db,u,'ReTrace decision accessed','decision',decision_id,'Source graph viewed')
+    return out
+
+@person.get('/decisions/{decision_id}/sources',openapi_extra=upstream('GET /statements/{decision_id}/sources'))
+def my_sources(decision_id:str,link=Depends(customer_link)):
+    return send('GET',f'/statements/{safe(decision_id)}/sources',as_customer(link))

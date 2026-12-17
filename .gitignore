@@ -4,3 +4,16 @@ artifacts/**/*_parity.json
 .venv/
 __pycache__/
 build/
+
+# Runtime credentials, security state and encrypted backups
+.security/
+*.security.db*
+*.security.key
+*.secure-backup
+deploy/secrets/
+deploy/certs/
+
+# SQLite runtime records must never be committed
+*.db
+*.db-shm
+*.db-wal

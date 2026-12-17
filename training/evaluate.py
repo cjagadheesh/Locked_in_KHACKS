@@ -92,6 +92,34 @@ def comparator(engine, kind, X, y):
 
 
 # ---------------------------------------------------------------- credit
+def credit_fairness(y,p,xgb_p,sex,age,policy):
+    from core.multiplicity import credit_band
+    band=np.array([credit_band(float(v),policy) for v in p])
+    second_band=np.array([credit_band(float(v),policy) for v in xgb_p])
+    approved=(band=='Approve') & (second_band=='Approve')
+    rejected=(band=='Decline') & (second_band=='Decline')
+    reviewing=~(approved | rejected)
+    def group_calibration(labels,probabilities):
+        bins=reliability(labels,probabilities)
+        return {'brier':float(np.mean((probabilities-labels)**2)),
+            'bins':[{**b,'observed_ci95':wilson(round(b['observed']*b['n']),b['n'])} for b in bins]}
+    def group_metrics(groups):
+        result={}
+        for g in sorted(set(groups)):
+            mask=groups==g;good=mask & (y==0);bad=mask & (y==1)
+            result[str(g)]={'n':int(mask.sum()),'approval':rate(approved[mask]),
+                'rejection':rate(rejected[mask]),'human_review':rate(reviewing[mask]),
+                'false_rejection':rate(rejected[good]),'false_approval':rate(approved[bad]),
+                'ebm_calibration':group_calibration(y[mask],p[mask]),
+                'xgb_calibration':group_calibration(y[mask],xgb_p[mask])}
+        return result
+    consensus_fairness={'policy':'loan-consensus-v1','by_sex':group_metrics(sex),'by_age':group_metrics(age),
+        'approval':rate(approved),'rejection':rate(rejected),'human_review':rate(reviewing),
+        'different_bands':rate(band!=second_band),
+        'note':'Rates use final model consensus routing before any human verdict; not observed lending outcomes.'}
+    return consensus_fairness
+
+
 def evaluate_credit(engine, df):
     splits, entries = split_credit(df)
     if entries != engine.manifest["credit"]["splits"]:
@@ -141,8 +169,9 @@ def evaluate_credit(engine, df):
     import xgboost as xgb
 
     xgb_p = sigmoid(xgb_cal["a"] * xgb_model.predict(xgb.DMatrix(X), output_margin=True) + xgb_cal["b"])
+    consensus_fairness=credit_fairness(y,p,xgb_p,sex,age,policy)
     return {
-        "test_rows": len(rows), **quality(y, p), "reliability": reliability(y, p),
+        "test_rows": len(rows), "consensus_fairness":consensus_fairness, **quality(y, p), "reliability": reliability(y, p),
         "comparators": {"logistic": comparator(engine, "credit", X, y), "xgboost_monotone": quality(y, xgb_p)},
         "bands": {b: {"share": float((band == b).mean()), "default_rate": float(y[band == b].mean())
                       if (band == b).any() else None} for b in ("Approve", "Review", "Decline")},

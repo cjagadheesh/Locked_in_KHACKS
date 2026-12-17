@@ -10,6 +10,14 @@ ISSUER_ID = "retrace-demo-lender"
 
 
 class Signer:
+    def __new__(cls,key_dir):
+        from core.security import production
+        if os.getenv('RETRACE_SIGNER_MODE')=='vault':
+            from api.managed_signer import VaultSigner
+            return VaultSigner(key_dir)
+        if production():raise RuntimeError('Managed signing is required in production')
+        return super().__new__(cls)
+
     def __init__(self, key_dir):
         path = Path(key_dir) / "issuer_ed25519.pem"
         if not path.exists():

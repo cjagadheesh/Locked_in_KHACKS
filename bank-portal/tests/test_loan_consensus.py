@@ -143,7 +143,7 @@ def test_timeline_and_challenge_uploads(retrace):
     _,_,other=customer('approve')
     assert other.get(f'/api/customer-portal/applications/{aid}/timeline').status_code==404
     challenge=person.post('/api/customer-portal/challenges',json={'application_id':aid,'explanation':'Please reconsider with the attached payment receipt.'}).json()
-    payload={'challenge_id':challenge['id'],'content_base64':base64.b64encode(b'%PDF-1.4\nPrivate Test Person private@example.test').decode()}
+    payload={'challenge_id':challenge['id'],'content_base64':base64.b64encode(valid_pdf('Private Test Person private@example.test')).decode()}
     assert other.post('/api/customer-portal/evidence',json=payload).status_code==404
     assert person.post('/api/customer-portal/evidence',json={**payload,'content_base64':'@@@'}).status_code==422
     assert person.post('/api/customer-portal/evidence',json={**payload,'content_base64':base64.b64encode(b'<svg onload="bad">').decode()}).status_code==422
@@ -195,7 +195,7 @@ def test_record_upload_safe_extract_and_conflict(retrace):
     response=person.post('/api/customer-portal/retrace/disputes',json={'request_id':'evidence-'+cid,'decision_id':loan['assessment']['decision_id'],'type':'record_dispute','target_id':record['record_id'],'target_version':record['version'],'claim':{'field':'paid','value':50000},'evidence_refs':[]})
     assert response.status_code==200,response.text
     dispute=response.json()['contest_id']
-    doc=person.post('/api/customer-portal/evidence',json={'dispute_id':dispute,'content_base64':base64.b64encode(b'%PDF-1.4 PRIVATE PERSON ACCOUNT SECRET paid 50000').decode()})
+    doc=person.post('/api/customer-portal/evidence',json={'dispute_id':dispute,'content_base64':base64.b64encode(valid_pdf('PRIVATE PERSON ACCOUNT SECRET paid 50000')).decode()})
     assert doc.status_code==200,doc.text
     did=doc.json()['id'];officer=employee('officer')
     reviewer=employee('reviewer')
@@ -247,6 +247,25 @@ def test_prior_identified_access_blocks_role_changed_reviewer(retrace,exposure):
     assert response.status_code==200
     with SessionLocal() as db:
         db.get(Employee,uid).role='reviewer';db.commit()
+    assert client.get('/api/auth/me').status_code==401
+    assert client.post('/api/auth/login',json={'username':username,'password':'MintzsDemo123!'}).status_code==200
     assert review_id not in client.get('/api/loan-reviews').text
     assert client.get('/api/loan-reviews/'+review_id).status_code==403
     assert client.post('/api/loan-reviews/'+review_id+'/verdict',json={'version':1,'outcome':'Approved','reason':'Should be blocked'}).status_code==403
+
+
+def test_accountability_proxy_roles(retrace):
+    reviewer=employee('reviewer')
+    assert reviewer.get('/api/retrace/fairness/report').status_code==403
+    assert reviewer.get('/api/retrace/disputes/not-a-case/story').status_code==403
+    for role in ('admin','officer','auditor'):
+        response=employee(role).get('/api/retrace/fairness/report')
+        assert response.status_code==200,response.text
+        assert response.json()['n']==4500
+
+
+def valid_pdf(metadata='Fictional test evidence'):
+    import io
+    from pypdf import PdfWriter
+    buffer=io.BytesIO();pdf=PdfWriter();pdf.add_blank_page(width=100,height=100);pdf.add_metadata({'/Author':metadata});pdf.write(buffer)
+    return buffer.getvalue()

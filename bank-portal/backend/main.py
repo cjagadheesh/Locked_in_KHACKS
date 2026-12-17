@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from core import security
+from backend.security_controls import fingerprint, mfa, origins, DUMMY_HASH
 import os, random, secrets, hashlib
 from datetime import datetime, date, timedelta
 from typing import Optional
@@ -62,6 +67,7 @@ Base.metadata.create_all(engine)
 import json
 
 def seed():
+ if security.production(): return
  db=SessionLocal()
  if db.query(Employee).count(): db.close(); return
  for username,name,role in [('admin','Avery Morgan','admin'),('officer','Jordan Lee','officer'),('reviewer','Sam Taylor','reviewer'),('auditor','Riley Chen','auditor')]:
@@ -88,6 +94,7 @@ def seed():
  db.commit(); db.close()
 seed()
 def apply_demo_scenarios():
+ if security.production():return
  """Apply additive corrections once; never overwrite existing financial history."""
  db=SessionLocal()
  if db.get(SeedMigration,'scenario_evidence_v1'):
@@ -111,15 +118,15 @@ def apply_demo_scenarios():
   db.add(OpeningDetails(application_id=a.id,customer_provided=json.dumps({'name':c.name,'email':c.email,'mobile':c.mobile,'employment_status':c.employment}),bank_signals=json.dumps(signals),contract_status='incomplete; provisional'))
  db.add(SeedMigration(key='scenario_evidence_v1',applied_at=now())); db.commit(); db.close()
 apply_demo_scenarios()
-app=FastAPI(title='Mintzs Bank API',version='0.1.0',description='Fictional demonstration bank. Model contracts are provisional.')
+app=FastAPI(docs_url=None if security.production() else '/docs',redoc_url=None if security.production() else '/redoc',openapi_url=None if security.production() else '/openapi.json',title='Mintzs Bank API',version='0.1.0',description='Fictional demonstration bank. Model contracts are provisional.')
 @app.middleware('http')
 async def check_origin(request:Request,call_next):
  if request.method in ('POST','PATCH','PUT','DELETE'):
   origin=request.headers.get('origin')
-  if origin and origin not in {'http://localhost:5173','http://127.0.0.1:5173','http://localhost:5174','http://127.0.0.1:5174'}:
+  if origin and origin not in origins():
    return JSONResponse(status_code=403,content={'detail':'Origin not allowed'})
  return await call_next(request)
-app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:5173','http://127.0.0.1:5173','http://localhost:5174','http://127.0.0.1:5174'],allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
+app.add_middleware(CORSMiddleware,allow_origins=origins(),allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
 def getdb():
  db=SessionLocal()
  try: yield db
@@ -131,7 +138,8 @@ def current(request:Request,db:Session=Depends(getdb)):
  token=request.cookies.get('mintzs_session',''); h=hashlib.sha256(token.encode()).hexdigest(); session=db.get(LoginSession,h)
  if not session or session.expires<now(): raise HTTPException(401,'Please sign in')
  user=db.get(Employee,session.employee_id)
- if not user: raise HTTPException(401,'Please sign in')
+ if not user or not security.check_session(h,'staff:'+str(user.id),fingerprint(user)): raise HTTPException(401,'Please sign in again')
+ request.state.security_subject='staff:'+str(user.id)
  return user
 def roles(*allowed):
  def dep(user=Depends(current)):
@@ -139,20 +147,23 @@ def roles(*allowed):
   return user
  return dep
 login_attempts=defaultdict(deque)
-class Login(BaseModel): username:str=Field(max_length=100); password:str=Field(max_length=72)
+class Login(BaseModel): username:str=Field(max_length=100); password:str=Field(max_length=72); otp:str=Field(default='',max_length=6)
 @app.post('/api/auth/login')
 def login(body:Login,response:Response,request:Request,db:Session=Depends(getdb)):
+ if not security.allow('account-login:'+body.username.lower(),10,300): raise HTTPException(429,'Too many login attempts; try again later')
  key=(request.client.host if request.client else 'unknown',body.username.lower()); attempts=login_attempts[key]; cutoff=monotonic()-300
  while attempts and attempts[0]<cutoff: attempts.popleft()
  if len(attempts)>=5: raise HTTPException(429,'Too many login attempts; try again later')
- u=db.query(Employee).filter_by(username=body.username).first()
- if not u or not bcrypt.checkpw(body.password.encode(),u.password_hash.encode()):
+ u=db.query(Employee).filter_by(username=body.username.lower()).first()
+ valid=len(body.password.encode())<=72 and bcrypt.checkpw(body.password.encode(),(u.password_hash if u else DUMMY_HASH).encode())
+ if not u or not valid:
   attempts.append(monotonic()); log(db,None,'Failed login','employee','',body.username[:100]); raise HTTPException(401,'Invalid credentials')
+ mfa('staff:'+str(u.id),body.otp,staff=True)
  attempts.clear()
- token=secrets.token_urlsafe(32); db.add(LoginSession(token_hash=hashlib.sha256(token.encode()).hexdigest(),employee_id=u.id,expires=(datetime.utcnow()+timedelta(hours=8)).isoformat(timespec='seconds')+'Z')); db.commit(); log(db,u,'Login','employee',u.id); response.set_cookie('mintzs_session',token,httponly=True,samesite='lax',secure=os.getenv('COOKIE_SECURE')=='true',max_age=28800); return serialize(u)
+ token=secrets.token_urlsafe(32); db.add(LoginSession(token_hash=hashlib.sha256(token.encode()).hexdigest(),employee_id=u.id,expires=(datetime.utcnow()+timedelta(hours=8)).isoformat(timespec='seconds')+'Z')); db.commit(); security.new_session(hashlib.sha256(token.encode()).hexdigest(),'staff:'+str(u.id),fingerprint(u)); log(db,u,'Login','employee',u.id); response.set_cookie('mintzs_session',token,httponly=True,samesite='lax',secure=os.getenv('COOKIE_SECURE')=='true',max_age=28800); return serialize(u)
 @app.post('/api/auth/logout')
 def logout(request:Request,response:Response,db:Session=Depends(getdb),u=Depends(current)):
- db.query(LoginSession).filter_by(token_hash=hashlib.sha256(request.cookies.get('mintzs_session','').encode()).hexdigest()).delete(); db.commit(); response.delete_cookie('mintzs_session'); return {'ok':True}
+ db.query(LoginSession).filter_by(token_hash=hashlib.sha256(request.cookies.get('mintzs_session','').encode()).hexdigest()).delete(); db.commit(); response.delete_cookie('mintzs_session'); security.revoke('staff:'+str(u.id)); return {'ok':True}
 @app.get('/api/auth/me')
 def me(u=Depends(current)): return serialize(u)
 def latest(db):
@@ -331,3 +342,7 @@ app.include_router(retrace.staff); app.include_router(retrace.person)
 from backend import loan_assessment
 
 from backend import casework
+
+from backend.security_controls import install as install_security
+install_security(app)
+from backend import account_security

@@ -55,3 +55,10 @@ class Api:
 def api(tmp_path, engine):
     app = create_app(str(tmp_path / "test.db"), str(tmp_path / "keys"), engine, api_key=None)
     return Api(app, app.state.build())
+
+
+import pytest
+@pytest.fixture(autouse=True)
+def isolated_security_state(tmp_path,monkeypatch):
+    monkeypatch.setenv('APP_ENV','test')
+    monkeypatch.setenv('SECURITY_DB',str(tmp_path/'security.db'))

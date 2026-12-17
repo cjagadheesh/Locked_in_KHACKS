@@ -1,3 +1,5 @@
+from core import security
+from backend.security_controls import fingerprint,mfa,DUMMY_HASH
 """Customer-facing routes for the fictional Mintzs demonstration."""
 import hashlib
 import secrets
@@ -42,6 +44,7 @@ class CustomerDispute(Base):
 
 Base.metadata.create_all(engine)
 def seed_demo_credentials():
+ if security.production():return
  db = SessionLocal()
  # Hash once, but retain separate per-customer credential rows for the demo.
  customers = db.query(Customer).all()
@@ -62,31 +65,44 @@ def customer_auth(request:Request, db:Session=Depends(getdb)):
  session=db.get(CustomerSession,hashlib.sha256(token.encode()).hexdigest())
  if not session or session.expires < now(): raise HTTPException(401,'Please sign in')
  customer=db.get(Customer,session.customer_id)
- if not customer: raise HTTPException(401,'Please sign in')
+ credential=db.get(CustomerCredential,session.customer_id)
+ if not customer or not credential or not security.check_session(session.token_hash,'customer:'+customer.id,fingerprint(credential)): raise HTTPException(401,'Please sign in again')
+ request.state.security_subject='customer:'+customer.id
  return customer
 
 @router.get('/personas')
 def demo_personas(db:Session=Depends(getdb)):
  # This selector is only for the shared-credential fictional demo.
+ if security.production():return []
  return [{'id':c.id} for c in db.query(Customer).order_by(Customer.id).all()]
 
 class CustomerLogin(BaseModel):
  username:str=Field(min_length=1,max_length=32)
- customer_id:str=Field(min_length=1,max_length=32)
+ customer_id:str=Field(default='',max_length=32)
+ otp:str=Field(default='',max_length=6)
  password:str=Field(min_length=1,max_length=72)
 
 attempts=defaultdict(deque)
 @router.post('/login')
 def login(body:CustomerLogin, request:Request, response:Response, db:Session=Depends(getdb)):
- key=(request.client.host if request.client else 'unknown',body.customer_id.upper()); attempts_for_key=attempts[key]; cutoff=monotonic()-300
+ if not security.allow('customer-login:'+body.username.lower()+(':'+body.customer_id.upper() if not security.production() else ''),10,300):raise HTTPException(429,'Too many login attempts; try again later')
+ resolved=body.customer_id.upper() if not security.production() and body.username.lower()=='customer' else None
+ if resolved is None:
+  with security.connection() as c:
+   identity=c.execute('SELECT subject FROM accounts WHERE username=? AND active=1',(body.username.lower(),)).fetchone()
+  resolved=identity['subject'][9:] if identity and identity['subject'].startswith('customer:') else ''
+ key=(request.client.host if request.client else 'unknown',resolved); attempts_for_key=attempts[key]; cutoff=monotonic()-300
  while attempts_for_key and attempts_for_key[0]<cutoff: attempts_for_key.popleft()
  if len(attempts_for_key)>=5: raise HTTPException(429,'Too many attempts. Please try again later.')
- credential=db.get(CustomerCredential,body.customer_id.upper())
- if body.username.lower()!='customer' or not credential or not bcrypt.checkpw(body.password.encode(),credential.password_hash.encode()):
+ credential=db.get(CustomerCredential,resolved)
+ valid=len(body.password.encode())<=72 and bcrypt.checkpw(body.password.encode(),(credential.password_hash if credential else DUMMY_HASH).encode())
+ if not credential or not valid:
   attempts_for_key.append(monotonic()); raise HTTPException(401,'Invalid customer ID or password')
+ mfa('customer:'+credential.customer_id,body.otp)
  attempts_for_key.clear(); token=secrets.token_urlsafe(32)
  expiry=(datetime.now(timezone.utc)+timedelta(hours=8)).isoformat(timespec='seconds').replace('+00:00','Z')
  db.add(CustomerSession(token_hash=hashlib.sha256(token.encode()).hexdigest(),customer_id=credential.customer_id,expires=expiry)); db.commit()
+ security.new_session(hashlib.sha256(token.encode()).hexdigest(),'customer:'+credential.customer_id,fingerprint(credential))
  audit(db,credential.customer_id,'Customer portal login')
  import os
  response.set_cookie('mintzs_customer_session',token,httponly=True,samesite='lax',secure=os.getenv('COOKIE_SECURE')=='true',max_age=28800)
@@ -94,7 +110,7 @@ def login(body:CustomerLogin, request:Request, response:Response, db:Session=Dep
 
 @router.post('/logout')
 def logout(request:Request,response:Response,db:Session=Depends(getdb),customer=Depends(customer_auth)):
- db.query(CustomerSession).filter_by(token_hash=hashlib.sha256(request.cookies.get('mintzs_customer_session','').encode()).hexdigest()).delete(); db.commit(); response.delete_cookie('mintzs_customer_session'); return {'ok':True}
+ db.query(CustomerSession).filter_by(token_hash=hashlib.sha256(request.cookies.get('mintzs_customer_session','').encode()).hexdigest()).delete(); db.commit(); response.delete_cookie('mintzs_customer_session'); security.revoke('customer:'+customer.id); return {'ok':True}
 
 @router.get('/me')
 def me(db:Session=Depends(getdb),customer=Depends(customer_auth)):

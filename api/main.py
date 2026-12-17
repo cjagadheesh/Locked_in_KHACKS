@@ -7,6 +7,7 @@
 Run:  .venv/bin/uvicorn api.main:app --reload --port 8001      (docs at /docs; the portal's backend uses 8000)
 """
 import hmac
+from core import security
 import os
 import re
 from dataclasses import dataclass
@@ -28,7 +29,7 @@ from core.engine import Engine, IntegrityError
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = os.environ.get("RETRACE_DB", str(ROOT / "data" / "retrace.db"))
 KEY_DIR = os.environ.get("RETRACE_KEY_DIR", str(ROOT / "keys"))
-API_KEY = os.environ.get("RETRACE_API_KEY")
+API_KEY = security.secret("RETRACE_API_KEY")
 READERS = ("officer", "auditor", "admin")
 ROLES = ("person", "reviewer", *READERS)
 
@@ -54,14 +55,18 @@ USERS = {"reviewer": User("reviewer", "reviewer"), "reviewer2": User("reviewer2"
 
 
 def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None, api_key=API_KEY):
+    if security.production() and (not api_key or len(api_key)<32 or 'demo' in api_key.lower() or 'test' in api_key.lower()):raise RuntimeError('Production requires a strong service key from a mounted secret')
     if api_key is not None and len(api_key) < 24:  # an empty value must not quietly mean demo mode
         raise RuntimeError("RETRACE_API_KEY must have at least 24 characters; unset it for demo mode")
 
     def service_key(x_service_key: str | None = Header(None)):
-        if api_key is not None and not hmac.compare_digest((x_service_key or "").encode(), api_key.encode()):
+        active=security.secret('RETRACE_API_KEY',api_key)
+        previous=security.secret('RETRACE_PREVIOUS_API_KEY')
+        accepted=[k for k in (active,previous) if k]
+        if api_key is not None and not any(hmac.compare_digest((x_service_key or '').encode(),k.encode()) for k in accepted):
             raise ApiError(401, "X-Service-Key is missing or wrong")
 
-    app = FastAPI(title="ReTrace API", version=s.SCHEMA_VERSION, dependencies=[Depends(service_key)],
+    app = FastAPI(docs_url=None if security.production() else '/docs',redoc_url=None if security.production() else '/redoc',openapi_url=None if security.production() else '/openapi.json',title="ReTrace API", version=s.SCHEMA_VERSION, dependencies=[Depends(service_key)],
                   description="Demo mode: send X-Demo-User: meera | ravi | arjun | reviewer | reviewer2 | officer | "
                               "auditor | admin. Service mode (RETRACE_API_KEY set): send X-Service-Key, X-Actor, "
                               "X-Role and, for a person, X-Case-Id. Writes on contests need If-Match (the contest "
@@ -226,6 +231,30 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None, api_key=API_KEY):
         owns(u, decision_case(c, decision_id), *READERS)
         return svc().lineage(c, decision_id, term)
 
+    @app.get("/statements/{decision_id}/sources",response_model=s.SourceGraph)
+    def sources(decision_id: str, u=Depends(user), c=Depends(conn)):
+        import json
+        role(u,"person",*READERS)
+        owns(u,decision_case(c,decision_id),*READERS)
+        d=svc().row(c,"decision","decision_id",decision_id,"decision")
+        if d['kind']!='model': raise ApiError(400,"Source graphs belong to model assessments")
+        result=json.loads(d['result_json']);inputs=json.loads(d['inputs_json'])
+        values={v['name']:v['value'] for v in result['inputs']}
+        return {'decision_id':decision_id,'application_version':inputs.get('application_version'),
+            'terms':[{'term':t['term'],'group':t['group'],'source_ids':t['source_ids'],'value':values.get(t['term'])} for t in result['terms']]}
+
+    @app.get("/fairness/report",response_model=s.FairnessReport)
+    def fairness_report(u=Depends(user)):
+        role(u, *READERS)
+        from core.accountability import fairness_report
+        return fairness_report(svc().engine)
+
+    @app.get("/contests/{contest_id}/story",response_model=s.CorrectionStory)
+    def story(contest_id: str, u=Depends(user), c=Depends(conn)):
+        contest_row(c, u, contest_id, *READERS)
+        from core.accountability import correction_story
+        return correction_story(svc(), c, contest_id)
+
     @app.get("/statements/{decision_id}/checks", response_model=s.Checks)
     def checks(decision_id: str, u=Depends(user), c=Depends(conn)):
         role(u, "person", *READERS)
@@ -342,6 +371,40 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None, api_key=API_KEY):
         out = svc().compare(c, old, new)
         # the receipt says whether an alert predicted the change; a reviewer never learns that
         return {**out, "receipt": None} if u.role == "reviewer" else out
+
+    @app.middleware('http')
+    async def service_protection(request: Request,call_next):
+        if security.production() and request.url.scheme!='https':return JSONResponse({'detail':'HTTPS is required'},status_code=403)
+        if request.method in ('POST','PUT','PATCH','DELETE') and security.production() and security.audit_health()['oldest_seconds']>60:return JSONResponse({'detail':'Security audit export is unavailable'},status_code=503)
+        ip=request.client.host if request.client else 'unknown'
+        if not security.production() and ip not in ('127.0.0.1','::1','testclient','testserver'):
+            return JSONResponse({'detail':'Local demo service only'},status_code=403)
+        if not security.allow('retrace-ip:'+ip,1200,60):
+            security.audit('retrace_rate_limit',ip)
+            return JSONResponse({'detail':'Too many service requests'},status_code=429,headers={'Retry-After':'60'})
+        response=await call_next(request)
+        response.headers['Cache-Control']='no-store';response.headers['X-Content-Type-Options']='nosniff'
+        if request.method!='GET' or response.status_code in (401,403,429):
+            security.audit('retrace_request',request.headers.get('x-actor','anonymous'),{'route':getattr(request.scope.get('route'),'path','unmatched'),'status':response.status_code})
+        return response
+
+    @app.on_event('startup')
+    def secure_startup():
+        security.validate_production('retrace')
+        if security.production():
+            svc().signer.sign(b'ReTrace production startup signing check')
+            security.audit('retrace_production_startup');security.flush_audit()
+        import threading
+        app.state.audit_stop=threading.Event()
+        def export():
+            while not app.state.audit_stop.wait(5):
+                try:security.flush_audit()
+                except Exception:pass
+        threading.Thread(target=export,daemon=True).start()
+
+    @app.on_event('shutdown')
+    def secure_shutdown():
+        if hasattr(app.state,'audit_stop'):app.state.audit_stop.set()
 
     return app
 

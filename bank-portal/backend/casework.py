@@ -1,3 +1,5 @@
+from core import security
+from backend import document_security
 """Application history and private originals with structured blind evidence extracts."""
 import base64
 import hashlib
@@ -122,12 +124,12 @@ async def upload(request:Request,db:Session=Depends(getdb),c=Depends(customer_au
         data=base64.b64decode(body.content_base64,validate=True)
     except (ValueError,ValidationError): raise HTTPException(422,'Invalid attachment')
     if not data or len(data)>1048576: raise HTTPException(413,'Attach a file up to 1 MB')
-    mime='application/pdf' if data.startswith(b'%PDF-') else 'image/png' if data.startswith(b'\x89PNG\r\n\x1a\n') else 'image/jpeg' if data.startswith(b'\xff\xd8\xff') else None
-    if not mime: raise HTTPException(422,'Only PDF, PNG and JPEG files are supported')
+    mime=document_security.inspect(data)
+    scanned=document_security.scan(data)
     owned_target(db,c,body)
     query=db.query(Document).filter_by(customer_id=c.id,challenge_id=body.challenge_id,dispute_id=body.dispute_id)
     if query.count()>=5: raise HTTPException(409,'Maximum five attachments per request')
-    doc=Document(id='ED-'+secrets.token_hex(12),customer_id=c.id,application_id=body.application_id,challenge_id=body.challenge_id,dispute_id=body.dispute_id,content=data,mime=mime,digest=hashlib.sha256(data).hexdigest(),created_at=now())
+    doc=Document(id='ED-'+secrets.token_hex(12),customer_id=c.id,application_id=body.application_id,challenge_id=body.challenge_id,dispute_id=body.dispute_id,content=security.encrypt(data),mime=mime,state='Security rejected' if scanned=='malicious' else 'Quarantined' if scanned=='unavailable' else 'Awaiting preparation',digest=hashlib.sha256(data).hexdigest(),created_at=now())
     # Register only an opaque reference upstream, never the private original or its content.
     if doc.dispute_id:
         from backend.retrace import RetraceLink, as_customer
@@ -135,13 +137,14 @@ async def upload(request:Request,db:Session=Depends(getdb),c=Depends(customer_au
         link=db.get(RetraceLink,c.id)
         client().call('POST','/contests/'+doc.dispute_id+'/evidence',as_customer(link),json={'reference':doc.id})
     db.add(doc)
+    document_security.register_check(doc.id,data,scanned)
     db.add(Audit(action='Evidence uploaded',entity='customer',entity_id=c.id,details=doc.id,created_at=now()))
-    if doc.application_id: event(db,doc.application_id,'Supporting evidence received','Awaiting preparation')
+    if doc.application_id: event(db,doc.application_id,'Supporting evidence received',doc.state)
     db.commit()
     return metadata(doc)
 
 def metadata(d):
-    return {'id':d.id,'application_id':d.application_id,'challenge_id':d.challenge_id,'dispute_id':d.dispute_id,'state':d.state,'sha256':d.digest,'version':d.version,'created_at':d.created_at,'extract':json.loads(d.extract) if d.extract else None}
+    return {'id':d.id,'application_id':d.application_id,'challenge_id':d.challenge_id,'dispute_id':d.dispute_id,'state':d.state,'scan_status':document_security.scan_status(d.id),'sha256':d.digest,'version':d.version,'created_at':d.created_at,'extract':json.loads(d.extract) if d.extract else None}
 
 @app.get('/api/customer-portal/evidence')
 def own_documents(challenge_id:int|None=None,dispute_id:str|None=None,db:Session=Depends(getdb),c=Depends(customer_auth)):
@@ -157,7 +160,8 @@ def original(did:str,db:Session=Depends(getdb),u=Depends(roles('admin','officer'
     if not d: raise HTTPException(404,'Attachment not found')
     # Viewing an original is itself a conflict for later blind review.
     db.add(Audit(employee_id=u.id,action='Customer accessed',entity='customer',entity_id=d.customer_id,details='Evidence original '+did,created_at=now()));db.commit()
-    return Response(d.content,media_type=d.mime,headers={'Content-Disposition':'attachment; filename="evidence-original"','X-Content-Type-Options':'nosniff','Cache-Control':'no-store'})
+    original=document_security.checked(d)
+    return Response(original,media_type=d.mime,headers={'Content-Disposition':'attachment; filename="evidence-original"','X-Content-Type-Options':'nosniff','Cache-Control':'no-store'})
 
 class Extract(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
@@ -171,6 +175,7 @@ class Extract(BaseModel):
 def prepare(did:str,body:Extract,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
     d=db.get(Document,did)
     if not d: raise HTTPException(404,'Attachment not found')
+    document_security.checked(d)
     if body.field=='status' and (body.value!=int(body.value) or not -2<=body.value<=9): raise HTTPException(422,'Invalid repayment status')
     if body.field=='paid' and body.value<0: raise HTTPException(422,'Invalid payment')
     if d.state=='Ready': raise HTTPException(409,'Prepared evidence is immutable; attach a replacement')
@@ -186,3 +191,16 @@ def prepare(did:str,body:Extract,db:Session=Depends(getdb),u=Depends(roles('admi
     if not changed: raise HTTPException(409,'Evidence has changed; reload it')
     db.add(Audit(employee_id=u.id,action='Evidence extract prepared',entity='customer',entity_id=d.customer_id,details=did,created_at=now()));db.commit()
     return metadata(db.get(Document,did))
+
+
+@app.post('/api/evidence/{did}/scan')
+def rescan(did:str,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
+    d=db.get(Document,did)
+    if not d: raise HTTPException(404,'Attachment not found')
+    raw=security.decrypt(d.content)
+    if hashlib.sha256(raw).hexdigest()!=d.digest:raise HTTPException(409,'Evidence integrity check failed')
+    document_security.inspect(raw);result=document_security.scan(raw)
+    document_security.register_check(did,raw,result)
+    d.state='Security rejected' if result=='malicious' else 'Quarantined' if result=='unavailable' else 'Ready' if d.extract else 'Awaiting preparation'
+    d.version+=1;db.commit()
+    return metadata(d)

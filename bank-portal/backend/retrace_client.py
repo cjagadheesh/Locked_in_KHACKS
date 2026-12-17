@@ -6,6 +6,8 @@ RETRACE_API_KEY    the same value ReTrace runs with (24 characters or more)
 Neither may reach a browser: nothing here returns a header or the URL, and errors are rewritten.
 """
 import os
+import ssl
+from core import security
 from dataclasses import dataclass
 from functools import lru_cache
 from urllib.parse import urlsplit
@@ -41,9 +43,13 @@ class Retrace:
         url = urlsplit(base_url)
         if url.scheme != "https" and url.hostname not in ("127.0.0.1", "localhost", "::1"):
             raise RetraceError(503, "ReTrace must be on this machine or use https", True)
+        if security.production() and url.scheme!='https':raise RetraceError(503,'Production service traffic requires TLS',True)
+        tls=ssl.create_default_context(cafile=os.getenv('RETRACE_CA_FILE'))
+        cert=os.getenv('RETRACE_CLIENT_CERT_FILE');private=os.getenv('RETRACE_CLIENT_PRIVATE_KEY_FILE')
+        if cert and private:tls.load_cert_chain(cert,private)
         # trust_env off: a proxy setting must not carry the key elsewhere. Redirects are not followed.
         self.http = httpx.Client(base_url=base_url, headers={"X-Service-Key": key}, timeout=20, trust_env=False,
-                                 transport=transport)
+                                 transport=transport,verify=tls)
 
     def call(self, method, path, actor=None, **kw):
         headers = {**(actor.headers() if actor else {}), **kw.pop("headers", {})}
@@ -67,7 +73,7 @@ class Retrace:
 
 
 def configured():
-    return bool(os.getenv("RETRACE_BASE_URL") and os.getenv("RETRACE_API_KEY"))
+    return bool(os.getenv("RETRACE_BASE_URL") and security.secret("RETRACE_API_KEY"))
 
 
 @lru_cache(maxsize=1)
@@ -78,4 +84,4 @@ def _client(base_url, key):
 def client():
     if not configured():
         raise RetraceError(503, "ReTrace is not connected", True)
-    return _client(os.environ["RETRACE_BASE_URL"], os.environ["RETRACE_API_KEY"])
+    return _client(os.environ["RETRACE_BASE_URL"], security.secret("RETRACE_API_KEY"))

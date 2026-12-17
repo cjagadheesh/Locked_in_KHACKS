@@ -40,6 +40,9 @@ def _sha_obj(obj):
 
 class Engine:
     def __init__(self, artifacts=ROOT / "artifacts", policies=ROOT / "policies"):
+        from core.model_trust import verify as verify_bundle
+        try:verify_bundle(artifacts,policies)
+        except Exception as exc:raise IntegrityError('Model bundle authentication failed') from exc
         art = Path(artifacts)
         read = lambda p: json.loads(Path(p).read_text())
         self.manifest = {"credit": read(art / "credit_manifest.json"), "fraud": read(art / "fraud_manifest.json"),

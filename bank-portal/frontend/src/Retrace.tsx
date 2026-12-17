@@ -1,3 +1,6 @@
+import FairnessReport from './FairnessReport';
+import SourceTrace from '../../../portal-shared/SourceTrace';
+import {CorrectionStoryDisclosure} from '../../../portal-shared/CorrectionStory';
 import EvidencePreparation from './EvidencePreparation';
 import LoanReviews from './LoanReviews';
 import Checks from '../../../portal-shared/Checks';
@@ -52,10 +55,11 @@ const Done = ({children}: {children: React.ReactNode}) => children ? <div classN
 // ---------------------------------------------------------------- page
 export default function Retrace({user}: {user: Data}) {
   const tabs = user.role === 'reviewer' ? [['loans', 'Loan reviews'], ['blind', 'Record disputes']]
-    : [['officer', 'Officer queue'], ['evidence', 'Evidence preparation'], ['cases', 'Linked customers'], ['verify', 'Verify decision']];
+    : [['officer', 'Officer queue'], ['evidence', 'Evidence preparation'], ['cases', 'Linked customers'], ['verify', 'Verify decision'], ['fairness','Fairness evidence']];
   const [tab, setTab] = useState(tabs[0][0]);
   return <div className="retrace"><div className="heading"><div><div className="eyebrow">ACCOUNTABILITY WORKSPACE</div><h1>ReTrace</h1><p>Review assessments and record disputes.</p></div></div>
     <div className="tabs">{tabs.map(([key, label]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{label}</button>)}</div>
+    {tab === 'fairness' && <FairnessReport/>}
     {tab === 'evidence' && <EvidencePreparation canPrepare={['admin','officer'].includes(user.role)}/>}
     {tab === 'officer' && <OfficerQueue canAct={user.role === 'officer'}/>}{tab === 'cases' && <Cases/>}
     {tab === 'loans' && <LoanReviews/>}{tab === 'verify' && <VerifyTab/>}{tab === 'blind' && <BlindReview/>}</div>;
@@ -130,7 +134,8 @@ function Statement({data,loan}: {data: Data;loan?:Data}) {
       {second.group_differences && <div className="table-scroll"><table><thead><tr><th>POINTS FROM</th><th>MAIN MODEL</th><th>SECOND MODEL</th><th>DIFFERENCE</th></tr></thead><tbody>
         {second.group_differences.map((g: Data) => <tr key={g.group}><td><strong>{g.group}</strong></td><td>{points(g.primary)}</td><td>{points(g.second)}</td><td>{points(g.second - g.primary)}</td></tr>)}</tbody></table></div>}
       <p className="muted">More points count against approval. The largest difference is first.</p></>}</div>}
-    {(why.reasons || []).map((r: Data) => <p key={r.reason_id}><strong>{r.group}:</strong> {text(r.text)}</p>)}
+    <SourceTrace statement={data} sourceUrl={'/api/retrace/decisions/'+id(header.decision_id)+'/sources'}/>
+    {data.contest.contests.length>0&&<details><summary>Record disputes and correction history</summary>{data.contest.contests.map((c:Data)=><CorrectionStoryDisclosure key={c.contest_id} label={c.contest_id+' · '+c.status} url={'/api/retrace/disputes/'+id(c.contest_id)+'/story'}/>)}</details>}
     {why.bars?.length > 0 && <><div className="point-list">{why.bars.map((b: Data) => <div key={b.group}><span>{b.group}</span><strong>{points(b.points)}</strong></div>)}</div><p className="muted">{text(why.disclaimer)}</p></>}
     {why.risk && <p className="muted">The share of money lost and the use of the remaining limit are assumptions.</p>}
     {(why.actions || []).map((a: Data) => <p key={a.id}><strong>{text(a.title)}.</strong> {text(a.suitability)} {a.estimated_points_change != null ? <>{points(a.estimated_points_change)} points. {a.estimate_label}</> : 'No modelled points estimate.'}</p>)}
