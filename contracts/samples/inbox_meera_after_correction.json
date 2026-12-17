@@ -8,7 +8,7 @@
   "alerts": [],
   "decisions": [
     {
-      "decision_id": "d_6e13ba61d7c9",
+      "decision_id": "d_3dd56b90c04d",
       "case_id": "c_7f3a19",
       "decision_type": "credit",
       "kind": "model",
@@ -19,18 +19,14 @@
       "rule_fired": "C1",
       "policy_version": "v1",
       "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
-      "scorer": {
-        "source": "local",
-        "request_id": null
-      },
-      "verify_code": "B194543A83",
+      "verify_code": "A1D7FE133F",
       "signature_valid": true,
-      "issued_at": "2026-12-17T11:20:06+00:00",
+      "issued_at": "2026-12-17T13:32:55+00:00",
       "current": true,
       "flags": []
     },
     {
-      "decision_id": "d_edc3fa68084f",
+      "decision_id": "d_a4552a604e46",
       "case_id": "c_7f3a19",
       "decision_type": "risk",
       "kind": "model",
@@ -41,18 +37,14 @@
       "rule_fired": "tier:Low",
       "policy_version": "v1",
       "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
-      "scorer": {
-        "source": "local",
-        "request_id": null
-      },
-      "verify_code": "F0E2353D26",
+      "verify_code": "AC4DA869D9",
       "signature_valid": true,
-      "issued_at": "2026-12-17T11:20:06+00:00",
+      "issued_at": "2026-12-17T13:32:55+00:00",
       "current": true,
       "flags": []
     },
     {
-      "decision_id": "d_c412e68cdcb7",
+      "decision_id": "d_5ecd9394d4bb",
       "case_id": "c_7f3a19",
       "decision_type": "recs",
       "kind": "model",
@@ -63,13 +55,9 @@
       "rule_fired": "recs-catalogue",
       "policy_version": "v1",
       "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
-      "scorer": {
-        "source": "local",
-        "request_id": null
-      },
-      "verify_code": "E81D278BBF",
+      "verify_code": "EC2C4320C2",
       "signature_valid": true,
-      "issued_at": "2026-12-17T11:20:06+00:00",
+      "issued_at": "2026-12-17T13:32:55+00:00",
       "current": true,
       "flags": []
     }

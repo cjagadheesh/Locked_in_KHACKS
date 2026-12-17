@@ -19,7 +19,7 @@ from core.reasons import FRAUD_GROUPS, top_reason_ids
 from core.recs import recommend
 
 CORE_VERSION = "1.1.0"
-SCHEMA_VERSION = "1.1.0"
+SCHEMA_VERSION = "1.2.0"
 POINTS = 20 / math.log(2)
 ROOT = Path(__file__).resolve().parents[1]
 ESSENTIAL_FRAUD = [f for f in FRAUD_INPUTS if f not in _MINUS_ONE_IS_MISSING | {"intended_balcon_amount"}]
@@ -110,8 +110,7 @@ class Engine:
                 "dependencies": self.dependencies(decision_type),
                 "inputs": [], "start_points": None, "intercept_logit": None, "terms": [], "total_logit": None,
                 "probability": None, "reason_ids": [], "requires_human": False, "human_review_reasons": [],
-                "second_opinion": None, "risk": None, "recs": None, "scorer": {"source": "local", "request_id": None},
-                **extra}
+                "second_opinion": None, "risk": None, "recs": None, **extra}
 
     # ------------------------------------------------------------ credit
     def _credit_row(self, records, limit, account_id):

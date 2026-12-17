@@ -4,10 +4,9 @@ import json
 
 import pytest
 
-from api.scorer import Scorer
 from api.service import RELEASED
 from test_api import commit, dispute, september, verdict
-from test_p0 import redecide, reply_from
+from test_p0 import redecide
 
 
 def replay(api, header):
@@ -26,7 +25,6 @@ def own_engine(api, monkeypatch):
     for name in ("manifest", "model_sha", "policy_sha", "policy"):
         setattr(changed, name, copy.deepcopy(getattr(changed, name)))
     monkeypatch.setattr(api.service, "engine", changed)
-    monkeypatch.setattr(api.service.scorer, "engine", changed)
     return changed
 
 
@@ -70,26 +68,15 @@ def test_replay_is_unavailable_for_exactly_the_decisions_that_used_what_changed(
     ("credit", "reason_ids", []), ("risk", "probability", 0.5), ("recs", "recs", {"baseline_valid": True, "actions": []})])
 def test_replay_compares_every_output(api, monkeypatch, kind, field, value):
     """Even when every recorded hash is the same, for example after a change in the code."""
-    header, real = api.decision(kind), api.service.scorer.local
+    header, real = api.decision(kind), api.service.run
 
     def altered(inputs):
         out = real(inputs)
         return {**out, kind: {**out[kind], field: value}}
 
-    monkeypatch.setattr(api.service.scorer, "local", altered)
+    monkeypatch.setattr(api.service, "run", altered)
     line = replay(api, header)
     assert line["ok"] is False and field in line["detail"]
-
-
-def test_a_lambda_with_another_calibration_is_not_used(api, own_engine):
-    conn = api.service.connect()
-    inputs = api.service.inputs_for(conn, api.service.person(conn, api.case("ravi")))
-    conn.close()
-    remote = copy.copy(own_engine)
-    remote.manifest = copy.deepcopy(own_engine.manifest)
-    remote.manifest["xgb"]["calibration"]["b"] -= 5  # same models and policies, so those hashes still match
-    scorer = Scorer(own_engine, lambda p: reply_from(remote, p["inputs"]))
-    assert scorer.score(inputs)["credit"]["scorer"]["source"] == "local"
 
 
 # ---------------------------------------------------------------- 2. fraud releases

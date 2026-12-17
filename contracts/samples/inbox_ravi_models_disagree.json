@@ -7,7 +7,7 @@
   },
   "alerts": [
     {
-      "alert_id": "al_f9192779f291",
+      "alert_id": "al_495f4a68f836",
       "case_id": "c_2b8e44",
       "rule": "S1",
       "record_id": "acct-ravi-2005-09",
@@ -56,12 +56,12 @@
         "en": "Your payment in September 2005 appears to cover the previous bill, but the month is reported as paid late. Only a reviewer can confirm whether this is an error. Your risk tier would change from Medium to Low.",
         "ta": null
       },
-      "created_at": "2026-12-17T11:20:06+00:00"
+      "created_at": "2026-12-17T13:32:55+00:00"
     }
   ],
   "decisions": [
     {
-      "decision_id": "d_aecd4d7ef855",
+      "decision_id": "d_14c1f4fdc144",
       "case_id": "c_2b8e44",
       "decision_type": "credit",
       "kind": "model",
@@ -72,20 +72,16 @@
       "rule_fired": "C1",
       "policy_version": "v1",
       "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
-      "scorer": {
-        "source": "local",
-        "request_id": null
-      },
-      "verify_code": "0E38BEF55C",
+      "verify_code": "3F5B5C5783",
       "signature_valid": true,
-      "issued_at": "2026-12-17T11:20:06+00:00",
+      "issued_at": "2026-12-17T13:32:55+00:00",
       "current": true,
       "flags": [
         "possible_data_error"
       ]
     },
     {
-      "decision_id": "d_f0d5a0e135ad",
+      "decision_id": "d_565cf1f16617",
       "case_id": "c_2b8e44",
       "decision_type": "risk",
       "kind": "model",
@@ -96,20 +92,16 @@
       "rule_fired": "tier:Medium",
       "policy_version": "v1",
       "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
-      "scorer": {
-        "source": "local",
-        "request_id": null
-      },
-      "verify_code": "E977C6FF30",
+      "verify_code": "5C82F82CBC",
       "signature_valid": true,
-      "issued_at": "2026-12-17T11:20:06+00:00",
+      "issued_at": "2026-12-17T13:32:55+00:00",
       "current": true,
       "flags": [
         "possible_data_error"
       ]
     },
     {
-      "decision_id": "d_2c4abd3fb825",
+      "decision_id": "d_63fa9148fedc",
       "case_id": "c_2b8e44",
       "decision_type": "recs",
       "kind": "model",
@@ -120,13 +112,9 @@
       "rule_fired": "recs-catalogue",
       "policy_version": "v1",
       "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
-      "scorer": {
-        "source": "local",
-        "request_id": null
-      },
-      "verify_code": "DD37C5726F",
+      "verify_code": "21FBB8AA23",
       "signature_valid": true,
-      "issued_at": "2026-12-17T11:20:06+00:00",
+      "issued_at": "2026-12-17T13:32:55+00:00",
       "current": true,
       "flags": [
         "possible_data_error"

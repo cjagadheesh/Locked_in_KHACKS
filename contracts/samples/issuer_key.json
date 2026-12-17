@@ -1,6 +1,6 @@
 {
   "issuer_id": "retrace-demo-lender",
   "algorithm": "Ed25519",
-  "public_key_b64": "i9mtEUTTe+HNdS3uTnsBkMx9B+YvCsE6cCEy84HzsXM=",
-  "fingerprint": "4abf4ee7e48725e6"
+  "public_key_b64": "6FU6m7zFCW1TkQB5LDC3ksnICbTMf2a6Aht7UeQ5He0=",
+  "fingerprint": "da70fa99a6353a06"
 }

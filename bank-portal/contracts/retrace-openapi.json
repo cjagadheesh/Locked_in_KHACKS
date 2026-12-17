@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Mintzs bank backend: ReTrace routes",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "For the bank and customer frontends. Cookies carry the session; never send a role, a case id or a service key. x-roles lists who may call a route. ReTrace.* schemas are ReTrace's own; example answers are in contracts/samples/ at the repository root (index.json names the ReTrace operation of each). Show effective_outcome, not outcome. Texts have en and ta; ta is null until a native speaker has reviewed it. Fraud is not connected."
  },
  "paths": {
@@ -6704,9 +6704,6 @@
       "type": "string",
       "title": "Model Sha256"
      },
-     "scorer": {
-      "$ref": "#/components/schemas/ReTrace.Scorer"
-     },
      "verify_code": {
       "type": "string",
       "title": "Verify Code"
@@ -6745,7 +6742,6 @@
      "rule_fired",
      "policy_version",
      "model_sha256",
-     "scorer",
      "verify_code",
      "signature_valid",
      "issued_at",
@@ -7364,35 +7360,6 @@
      "new"
     ],
     "title": "RiskChange"
-   },
-   "ReTrace.Scorer": {
-    "properties": {
-     "source": {
-      "type": "string",
-      "enum": [
-       "local",
-       "aws_lambda"
-      ],
-      "title": "Source"
-     },
-     "request_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Request Id"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "source"
-    ],
-    "title": "Scorer"
    },
    "ReTrace.SecondOpinion": {
     "properties": {

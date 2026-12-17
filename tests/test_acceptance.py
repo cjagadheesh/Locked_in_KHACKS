@@ -390,16 +390,3 @@ def test_t69_reviewer_payloads_are_byte_identical(api, engine, tmp_path):
                     commit(one, cid, 3).text]
         seen.append(re.sub(r"\b(ct|d)_[0-9a-f]{12}\b", r"\1_X", "\n".join(payloads)))
     assert seen[0] == seen[1]
-
-
-def test_t36_handler_matches_the_core_on_the_parity_cases(engine):
-    import runpy
-
-    if not (Path(ROOT) / "artifacts" / "credit_parity.json").exists():
-        pytest.skip("needs artifacts/*_parity.json")
-    handler = runpy.run_path(str(Path(ROOT) / "lambda" / "handler.py"))["handler"]
-    rows = json.loads((Path(ROOT) / "artifacts" / "credit_parity.json").read_text())
-    assert len(rows) == 30
-    for row in rows:
-        i = row["input"]
-        assert handler({"inputs": i}, None)["results"] == engine.credit(i["records"], i["limit"], i["account_id"])

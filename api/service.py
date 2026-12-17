@@ -4,7 +4,6 @@ from datetime import date, datetime, timezone
 from itertools import zip_longest
 
 from api import db, seed
-from api.scorer import Scorer
 from api.signer import ISSUER_ID
 from core.canonical import canonical, digest
 from core.change import alerts as find_alerts, effects, proof, with_change
@@ -59,9 +58,8 @@ def text(en):
 
 
 class Service:
-    def __init__(self, engine, signer, db_path, scorer=None):
+    def __init__(self, engine, signer, db_path):
         self.engine, self.signer, self.db_path = engine, signer, db_path
-        self.scorer = scorer or Scorer(engine)
         self.fault = None  # tests set this to fail a commit half-way
 
     def connect(self):
@@ -108,8 +106,10 @@ class Service:
                 "application": json.loads(app["fields_json"])}
 
     def run(self, inputs):
-        """Local core, for replay and previews."""
-        return self.scorer.local(inputs)
+        """Every decision type for these inputs. Scoring, replay and previews all go through here."""
+        if "records" in inputs:
+            return self.engine.credit(inputs["records"], inputs["limit"], inputs["account_id"])
+        return {"fraud": self.engine.fraud(inputs["application"], inputs["application_id"])}
 
     def current(self, conn, case_id, decision_type):
         return conn.execute("SELECT * FROM decision WHERE case_id = ? AND decision_type = ? AND kind = 'model' "
@@ -149,7 +149,7 @@ class Service:
                 "bundle_id": bundle_id, "schema_version": SCHEMA_VERSION, "inputs_digest": digest(inputs),
                 "result_digest": digest(result), "fact_refs": sorted(f"{f[1]}@{f[2]}" for f in facts),
                 "parent_decision_id": parent_id, "prev_hash": previous["body_sha256"] if previous else None,
-                "scorer": result["scorer"]["source"], "issued_at": issued}
+                "issued_at": issued}
         signed = canonical(body)
         conn.execute("INSERT INTO decision(decision_id, case_id, decision_type, kind, bundle_id, parent_id, "
                      "inputs_json, result_json, verify_code, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -173,7 +173,7 @@ class Service:
     def score_and_record(self, conn, person, types):
         """Call inside a transaction."""
         inputs = self.inputs_for(conn, person)
-        results, bundle = self.scorer.score(inputs), new_id("b")
+        results, bundle = self.run(inputs), new_id("b")
         return [self.record_decision(conn, person["case_id"], results[t], inputs, bundle) for t in types]
 
     def decide(self, conn, case_id, types):
@@ -308,7 +308,7 @@ class Service:
                 "effective_outcome": action["outcome"] if action else result["outcome"], "human_action": action,
                 "pending_human": result["requires_human"] and not action, "rule_fired": result["rule_fired"],
                 "policy_version": result["policy_version"], "model_sha256": result["model_sha256"],
-                "scorer": result["scorer"], "verify_code": d["verify_code"],
+                "verify_code": d["verify_code"],
                 "signature_valid": self.signer.verify(record["body_canonical"].encode(), record["signature"]),
                 "issued_at": d["created_at"], "current": d["kind"] == "human" or latest["seq"] == d["seq"],
                 "flags": self.flags(conn, d["decision_id"])}
@@ -673,7 +673,7 @@ class Service:
                      (c["target_id"], old["version"] + 1, c["case_id"], old["month"], values["status"],
                       values["bill"], values["paid"], now()))
         inputs = self.inputs_for(conn, self.person(conn, c["case_id"]))
-        results, bundle, ids = self.scorer.score(inputs), new_id("b"), []
+        results, bundle, ids = self.run(inputs), new_id("b"), []
         for d in affected:
             result, before = results[d["decision_type"]], json.loads(d["result_json"])
             if result["dependencies"] != before.get("dependencies"):
@@ -808,14 +808,14 @@ class Service:
     # ------------------------------------------------------------ verify, compare, packet
     def replay(self, d):
         """Runs the stored inputs again. Everything the decision depended on must be loaded, and everything it
-        produced must come out the same; only where it was scored may differ."""
+        produced must come out the same."""
         stored, inputs = json.loads(d["result_json"]), json.loads(d["inputs_json"])
         was, loaded = stored.get("dependencies") or {}, self.engine.dependencies(d["decision_type"])
         if was != loaded:
             names = sorted(k for k in {*was, *loaded} if was.get(k) != loaded.get(k))
             return {"ok": None, "detail": f"Replay unavailable: another version is loaded ({', '.join(names)})."}
         fresh = json.loads(json.dumps(self.run(inputs)[d["decision_type"]]))
-        different = sorted(k for k in {*stored, *fresh} - {"scorer"} if k not in stored or k not in fresh
+        different = sorted(k for k in {*stored, *fresh} if k not in stored or k not in fresh
                            or not same(stored[k], fresh[k]))
         line = f"replay differs: {', '.join(different)}" if different else "replayed, match"
         return {"ok": not different, "detail": f"Model result: {stored['outcome']} ({line})."}
@@ -950,5 +950,5 @@ class Service:
         return {**body, "packet_canonical": canonical(body).decode(), "packet_signature": r["signature"]}
 
     def health(self):
-        return {"source": self.scorer.last, "decision_core_version": CORE_VERSION, "models": self.engine.model_sha,
+        return {"decision_core_version": CORE_VERSION, "models": self.engine.model_sha,
                 "policies": self.engine.policy_sha}

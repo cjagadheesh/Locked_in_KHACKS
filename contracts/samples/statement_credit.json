@@ -1,6 +1,6 @@
 {
   "header": {
-    "decision_id": "d_10ad9f012030",
+    "decision_id": "d_b3d60a4bfe99",
     "case_id": "c_7f3a19",
     "decision_type": "credit",
     "kind": "model",
@@ -11,13 +11,9 @@
     "rule_fired": "C3",
     "policy_version": "v1",
     "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
-    "scorer": {
-      "source": "local",
-      "request_id": null
-    },
-    "verify_code": "AA912E4162",
+    "verify_code": "901D62FA69",
     "signature_valid": true,
-    "issued_at": "2026-12-17T11:20:06+00:00",
+    "issued_at": "2026-12-17T13:32:55+00:00",
     "current": true,
     "flags": [
       "possible_data_error"

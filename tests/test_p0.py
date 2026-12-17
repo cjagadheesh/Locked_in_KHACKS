@@ -1,9 +1,5 @@
-"""Signed receipt, printable packet and scorer fallback (F13, F35, F10; T10, T11, T68)."""
-import copy
-
-from api.scorer import Scorer
+"""Signed receipt and printable packet (F13, F35, T68)."""
 from core.canonical import canonical
-from core.engine import CORE_VERSION
 from test_api import commit, dispute, verdict
 
 
@@ -40,40 +36,3 @@ def test_printable_packet_escapes_input(api):
     page = api.get(f"/contests/{other}/packet?format=print", "arjun").text
     assert "<script>" not in page and "&lt;script&gt;" in page
     assert api.get(f"/contests/{cid}/packet?format=print", "reviewer").status_code == 403
-
-
-def reply_from(engine, inputs, **changes):
-    results = Scorer(engine).local(copy.deepcopy(inputs))
-    return {"core_version": CORE_VERSION, "model_sha": engine.model_sha, "policy_sha": engine.policy_sha,
-            "request_id": "req-1", "results": results, **changes}
-
-
-def test_scorer_uses_lambda_only_when_it_matches(api):
-    engine = api.service.engine
-    conn = api.service.connect()
-    inputs = api.service.inputs_for(conn, api.service.person(conn, api.case("meera")))
-    conn.close()
-
-    ok = Scorer(engine, lambda p: reply_from(engine, p["inputs"]))
-    assert ok.score(inputs)["credit"]["scorer"] == {"source": "aws_lambda", "request_id": "req-1"}
-
-    def down(payload):
-        raise TimeoutError
-
-    stale = Scorer(engine, lambda p: reply_from(engine, p["inputs"], model_sha={"credit": "other"}))
-    for scorer in (Scorer(engine, down), stale):  # T10, T11
-        result = scorer.score(inputs)
-        assert result["credit"]["scorer"]["source"] == "local" and scorer.last == "local"
-        assert result["credit"]["total_logit"] == ok.score(inputs)["credit"]["total_logit"]
-
-
-def test_lambda_handler_matches_the_local_core(engine):
-    import runpy
-    from pathlib import Path
-
-    from conftest import records_of
-
-    handler = runpy.run_path(str(Path(__file__).resolve().parents[1] / "lambda" / "handler.py"))["handler"]
-    records, limit, account = records_of("meera")
-    reply = handler({"inputs": {"records": records, "limit": limit, "account_id": account}}, None)
-    assert reply["results"] == engine.credit(records, limit, account) and reply["model_sha"] == engine.model_sha

@@ -1,5 +1,5 @@
 {
-  "decision_id": "d_ce05e6974bd4",
+  "decision_id": "d_c79058abebed",
   "decision_type": "fraud",
   "kind": "human",
   "outcome": "Released after identity check",
@@ -21,30 +21,29 @@
   },
   "cdr": {
     "body": {
-      "bundle_id": "b_5e7363063993",
+      "bundle_id": "b_de7e1a49a121",
       "case_id": "c_91d0c6",
       "cdr_version": "1",
-      "decision_id": "d_ce05e6974bd4",
+      "decision_id": "d_c79058abebed",
       "decision_type": "fraud",
       "fact_refs": [],
-      "inputs_digest": "911229959188da12835aaea0a18a6a8f07b84c53e492026917bdf894ece15484",
-      "issued_at": "2026-12-17T11:20:06+00:00",
+      "inputs_digest": "e5e03c4ddf32e7e00516831251ee1079cb55fcb955088a3fd407283b5627e544",
+      "issued_at": "2026-12-17T13:32:55+00:00",
       "issuer_id": "retrace-demo-lender",
-      "issuer_key_fp": "4abf4ee7e48725e6",
+      "issuer_key_fp": "da70fa99a6353a06",
       "kind": "human",
       "model_sha256": "71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a",
       "outcome": "Released after identity check",
-      "parent_decision_id": "d_3f323a73a566",
+      "parent_decision_id": "d_00d48585c613",
       "policy_sha256": "a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952",
       "policy_version": "v1",
-      "prev_hash": "25d70278c79b91259c9b411bf9409b6ff086b059d8dce09062ddd2d50f9ad59a",
-      "result_digest": "961cf74a504b29f5e8dd2e4c32f7fc8ee01b86c86501c5b7d6b58e00a24871e3",
+      "prev_hash": "0f28780aee47156da66d4b6fd8a510e8504f839ff2af65a605f4edc49fc68b49",
+      "result_digest": "3ed4263d6e188b44a3fd6bf7aacd5eb2d54f3181849a27915cb54431dc9ed863",
       "rule_fired": "human",
-      "schema_version": "1.1.0",
-      "scorer": "local"
+      "schema_version": "1.2.0"
     },
-    "body_canonical": "{\"bundle_id\":\"b_5e7363063993\",\"case_id\":\"c_91d0c6\",\"cdr_version\":\"1\",\"decision_id\":\"d_ce05e6974bd4\",\"decision_type\":\"fraud\",\"fact_refs\":[],\"inputs_digest\":\"911229959188da12835aaea0a18a6a8f07b84c53e492026917bdf894ece15484\",\"issued_at\":\"2026-12-17T11:20:06+00:00\",\"issuer_id\":\"retrace-demo-lender\",\"issuer_key_fp\":\"4abf4ee7e48725e6\",\"kind\":\"human\",\"model_sha256\":\"71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a\",\"outcome\":\"Released after identity check\",\"parent_decision_id\":\"d_3f323a73a566\",\"policy_sha256\":\"a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952\",\"policy_version\":\"v1\",\"prev_hash\":\"25d70278c79b91259c9b411bf9409b6ff086b059d8dce09062ddd2d50f9ad59a\",\"result_digest\":\"961cf74a504b29f5e8dd2e4c32f7fc8ee01b86c86501c5b7d6b58e00a24871e3\",\"rule_fired\":\"human\",\"schema_version\":\"1.1.0\",\"scorer\":\"local\"}",
-    "signature": "iLjX2G2+ZN+xUxEa1g0HdcoI3iuUIQml62x0BXQVez1eMXI9GW8DvjcEPwsaEgCWwpmnvHkNZ3bJHuoAZxh3DA==",
-    "issuer_key_fp": "4abf4ee7e48725e6"
+    "body_canonical": "{\"bundle_id\":\"b_de7e1a49a121\",\"case_id\":\"c_91d0c6\",\"cdr_version\":\"1\",\"decision_id\":\"d_c79058abebed\",\"decision_type\":\"fraud\",\"fact_refs\":[],\"inputs_digest\":\"e5e03c4ddf32e7e00516831251ee1079cb55fcb955088a3fd407283b5627e544\",\"issued_at\":\"2026-12-17T13:32:55+00:00\",\"issuer_id\":\"retrace-demo-lender\",\"issuer_key_fp\":\"da70fa99a6353a06\",\"kind\":\"human\",\"model_sha256\":\"71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a\",\"outcome\":\"Released after identity check\",\"parent_decision_id\":\"d_00d48585c613\",\"policy_sha256\":\"a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952\",\"policy_version\":\"v1\",\"prev_hash\":\"0f28780aee47156da66d4b6fd8a510e8504f839ff2af65a605f4edc49fc68b49\",\"result_digest\":\"3ed4263d6e188b44a3fd6bf7aacd5eb2d54f3181849a27915cb54431dc9ed863\",\"rule_fired\":\"human\",\"schema_version\":\"1.2.0\"}",
+    "signature": "Y5+rD7J9IH2qBOH4K2HNfj3Js8aAz5F1SPK7AZV8ZSJyFZXvaqvdl8Fb7x4eHMe1OB/PqEUoWP/vbJYuF9/bBA==",
+    "issuer_key_fp": "da70fa99a6353a06"
   }
 }

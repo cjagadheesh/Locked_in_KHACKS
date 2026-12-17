@@ -3,7 +3,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SCHEMA_VERSION = "1.1.0"
+SCHEMA_VERSION = "1.2.0"
 DecisionType = Literal["credit", "risk", "fraud", "recs"]
 ContestType = Literal["record_dispute", "identity_claim", "tier_review"]
 ContestStatus = Literal["Submitted", "UnderReview", "NeedsEvidence", "Rejected", "Accepted", "Redecided",
@@ -18,11 +18,6 @@ class Strict(BaseModel):
 class Text(Strict):
     en: str
     ta: str | None = Field(None, description="Null until a native speaker has reviewed it. Never generated.")
-
-
-class Scorer(Strict):
-    source: Literal["local", "aws_lambda"]
-    request_id: str | None = None
 
 
 class Input(Strict):
@@ -116,7 +111,6 @@ class DecisionResult(Strict):
     second_opinion: SecondOpinion | None = None
     risk: Risk | None = None
     recs: Recs | None = None
-    scorer: Scorer
 
 
 class DecisionRequest(Strict):
@@ -238,7 +232,6 @@ class Header(Strict):
     rule_fired: str
     policy_version: str
     model_sha256: str
-    scorer: Scorer
     verify_code: str
     signature_valid: bool
     issued_at: str
@@ -600,7 +593,6 @@ class Compare(Strict):
 
 
 class Health(Strict):
-    source: str
     decision_core_version: str
     models: dict[str, str]
     policies: dict[str, str]

@@ -265,36 +265,6 @@
       "title": "Risk",
       "type": "object"
     },
-    "Scorer": {
-      "additionalProperties": false,
-      "properties": {
-        "source": {
-          "enum": [
-            "local",
-            "aws_lambda"
-          ],
-          "title": "Source",
-          "type": "string"
-        },
-        "request_id": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Request Id"
-        }
-      },
-      "required": [
-        "source"
-      ],
-      "title": "Scorer",
-      "type": "object"
-    },
     "SecondOpinion": {
       "additionalProperties": false,
       "properties": {
@@ -599,9 +569,6 @@
         }
       ],
       "default": null
-    },
-    "scorer": {
-      "$ref": "#/$defs/Scorer"
     }
   },
   "required": [
@@ -616,8 +583,7 @@
     "dependencies",
     "inputs",
     "outcome",
-    "rule_fired",
-    "scorer"
+    "rule_fired"
   ],
   "title": "DecisionResult",
   "type": "object"

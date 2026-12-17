@@ -202,7 +202,7 @@ def test_failed_scoring_stores_nothing(api, monkeypatch):
         raise RuntimeError("scorer down")
 
     with monkeypatch.context() as m:
-        m.setattr(api.service.scorer, "score", broken)
+        m.setattr(api.service, "run", broken)
         with pytest.raises(RuntimeError):
             put(api, CREDIT)
     assert counts(api) == before
