@@ -53,6 +53,8 @@ class Scorer:
                 expected = {"core_version": CORE_VERSION, "model_sha": self.engine.model_sha,
                             "policy_sha": self.engine.policy_sha}
                 wrong = [k for k, v in expected.items() if reply.get(k) != v]
+                wrong += [f"{k} dependencies" for k, v in reply["results"].items()
+                          if v.get("dependencies") != self.engine.dependencies(k)]  # calibration among them
                 if wrong:
                     log.error("Lambda result rejected, different %s", ", ".join(wrong))
                 else:

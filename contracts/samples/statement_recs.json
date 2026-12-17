@@ -1,10 +1,12 @@
 {
   "header": {
-    "decision_id": "d_cdb1ced24089",
+    "decision_id": "d_f79de18da981",
     "case_id": "c_7f3a19",
     "decision_type": "recs",
     "kind": "model",
     "outcome": "A5, A1",
+    "effective_outcome": "A5, A1",
+    "human_action": null,
     "pending_human": false,
     "rule_fired": "recs-catalogue",
     "policy_version": "v1",
@@ -13,9 +15,9 @@
       "source": "local",
       "request_id": null
     },
-    "verify_code": "345B8FB1AE",
+    "verify_code": "C3192793FA",
     "signature_valid": true,
-    "issued_at": "2026-12-17T10:52:30+00:00",
+    "issued_at": "2026-12-17T11:06:14+00:00",
     "current": true,
     "flags": [
       "possible_data_error"

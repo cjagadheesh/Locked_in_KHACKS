@@ -125,7 +125,7 @@ def capture(rec):
     rec.call("release_commit", "POST", f"/contests/{fid}/commit", "reviewer", model="CommitResult",
              **{"If-Match": str(accepted["version"])})
     released, _ = decisions(rec, "inbox_arjun_released", "arjun")
-    rec.call("verify_human_release", "GET", f"/verify/{released['fraud']['verify_code']}", None,
+    rec.call("verify_human_release", "GET", f"/verify/{released['fraud']['human_action']['verify_code']}", None,
              model="VerifyResult")
 
     rec.call("officer_queue", "GET", "/officer/queue", "officer", model="[OfficerQueueItem]")

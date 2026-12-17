@@ -1,10 +1,12 @@
 {
   "header": {
-    "decision_id": "d_ed26a89fb859",
+    "decision_id": "d_c5152e0ae96d",
     "case_id": "c_7f3a19",
     "decision_type": "risk",
     "kind": "model",
     "outcome": "High",
+    "effective_outcome": "High",
+    "human_action": null,
     "pending_human": true,
     "rule_fired": "tier:High",
     "policy_version": "v1",
@@ -13,9 +15,9 @@
       "source": "local",
       "request_id": null
     },
-    "verify_code": "6957ABE13D",
+    "verify_code": "9A870BF153",
     "signature_valid": true,
-    "issued_at": "2026-12-17T10:52:30+00:00",
+    "issued_at": "2026-12-17T11:06:14+00:00",
     "current": true,
     "flags": [
       "possible_data_error"
@@ -208,7 +210,7 @@
           "ta": null
         },
         "target_ids": [
-          "d_ed26a89fb859"
+          "d_c5152e0ae96d"
         ],
         "fields": []
       }

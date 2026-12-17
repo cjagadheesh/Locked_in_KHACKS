@@ -33,12 +33,13 @@ def explain_decision(c):
     elif c.kind == "recs":
         out = [fact(d, "outcome.recs", "listed")]
     else:
-        out = [fact(d, f"outcome.{c.kind}", outcome)]
+        released = c.kind == "fraud" and outcome == "Hold" and not c.service.still_held(c.conn, c.row)
+        out = [fact(d, f"outcome.{c.kind}", "WasHeld" if released else outcome)]
         out += [fact(f"{d}.{r['reason_id']}", "reason", r["direction"], text=r["text"]["en"])
                 for r in c.service.why(c.conn, c.row, c.result, c.inputs)["reasons"]]
-    acted = c.conn.execute("SELECT result_json FROM decision WHERE parent_id = ? AND kind = 'human'", (d,)).fetchone()
+    acted = c.service.human_on(c.conn, c.row)
     if acted:
-        out.append(fact(f"{d}.human", "human", "acted", outcome=json.loads(acted[0])["outcome"]))
+        out.append(fact(f"{d}.human", "human", "acted", outcome=json.loads(acted["result_json"])["outcome"]))
     return out
 
 
@@ -96,8 +97,9 @@ def how_to_contest(c):
     d = c.row["decision_id"]
     if c.kind in ("credit", "risk"):
         out = [fact(d, "contest", "record")]
-        return out + ([fact(f"{d}.tier", "contest", "tier")] if c.kind == "risk" else [])
-    if c.kind == "fraud" and c.result["outcome"] == "Hold":
+        ask = c.kind == "risk" and not c.service.tier_reviewed(c.conn, d)
+        return out + ([fact(f"{d}.tier", "contest", "tier")] if ask else [])
+    if c.service.still_held(c.conn, c.row):
         return [fact(d, "contest", "identity")]
     if c.kind == "recs":  # suggestions come from the records, so that is what can be disputed
         return [fact(d, "contest", "record")]

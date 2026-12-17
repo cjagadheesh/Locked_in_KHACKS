@@ -59,6 +59,10 @@
   "en": "Your application is on hold for a quick identity check. This is not an accusation.",
   "ta": null
  },
+ "outcome.fraud.WasHeld": {
+  "en": "Your application was held for a quick identity check. That was not an accusation.",
+  "ta": null
+ },
  "outcome.recs.listed": {
   "en": "These suggestions are estimates under our model, not promises.",
   "ta": null

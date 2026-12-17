@@ -3,7 +3,7 @@
   "info": {
     "title": "Sudhaar API",
     "description": "Demo auth: send X-Demo-User: meera | ravi | arjun | reviewer | reviewer2 | officer. Writes on contests need If-Match (the contest version).",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "paths": {
     "/cases": {
@@ -2121,7 +2121,8 @@
               "Rejected",
               "Accepted",
               "Redecided",
-              "Released"
+              "Released",
+              "Reviewed"
             ],
             "title": "Status"
           },
@@ -2231,7 +2232,8 @@
               "Rejected",
               "Accepted",
               "Redecided",
-              "Released"
+              "Released",
+              "Reviewed"
             ],
             "title": "Status"
           },
@@ -2416,7 +2418,8 @@
               "Rejected",
               "Accepted",
               "Redecided",
-              "Released"
+              "Released",
+              "Reviewed"
             ],
             "title": "Status"
           },
@@ -2859,7 +2862,24 @@
           },
           "outcome": {
             "type": "string",
-            "title": "Outcome"
+            "title": "Outcome",
+            "description": "What this signed decision says. It never changes."
+          },
+          "effective_outcome": {
+            "type": "string",
+            "title": "Effective Outcome",
+            "description": "Show this one: the person's action if there is one, else outcome."
+          },
+          "human_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HumanAction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest human decision that applies to this one."
           },
           "pending_human": {
             "type": "boolean",
@@ -2912,6 +2932,8 @@
           "decision_type",
           "kind",
           "outcome",
+          "effective_outcome",
+          "human_action",
           "pending_human",
           "rule_fired",
           "policy_version",
@@ -2959,6 +2981,35 @@
           "policies"
         ],
         "title": "Health"
+      },
+      "HumanAction": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "verify_code": {
+            "type": "string",
+            "title": "Verify Code"
+          },
+          "issued_at": {
+            "type": "string",
+            "title": "Issued At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "outcome",
+          "verify_code",
+          "issued_at"
+        ],
+        "title": "HumanAction"
       },
       "HypotheticalMonth": {
         "properties": {
@@ -3392,7 +3443,8 @@
               "Rejected",
               "Accepted",
               "Redecided",
-              "Released"
+              "Released",
+              "Reviewed"
             ],
             "title": "Status"
           },
@@ -3991,7 +4043,8 @@
               "Rejected",
               "Accepted",
               "Redecided",
-              "Released"
+              "Released",
+              "Reviewed"
             ],
             "title": "Status"
           },

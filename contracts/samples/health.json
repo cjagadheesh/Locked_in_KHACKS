@@ -1,6 +1,6 @@
 {
   "source": "local",
-  "decision_core_version": "1.0.0",
+  "decision_core_version": "1.1.0",
   "models": {
     "credit": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
     "fraud": "71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a",

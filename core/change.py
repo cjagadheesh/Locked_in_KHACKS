@@ -67,8 +67,8 @@ def alerts(engine, records, limit, account_id):
     return sorted(out, key=lambda a: order[a["alert_class"]])
 
 
-def proof(old, new, month):
-    """Diff of two credit bundles. month: the corrected record's "YYYY-MM"."""
+def proof(old, new, months):
+    """Diff of two credit bundles. months: the corrected records' "YYYY-MM", oldest first."""
     before = {t["term"]: t for t in old["credit"]["terms"]}
     terms = [{"term": t["term"], "group": t["group"], "old_points": before[t["term"]]["points"],
               "new_points": t["points"], "delta": t["points"] - before[t["term"]]["points"]}
@@ -77,7 +77,7 @@ def proof(old, new, month):
     group, delta = max(((g, new_groups[g] - old_groups[g]) for g in new_groups), key=lambda x: abs(x[1]))
     a, b = old["credit"]["outcome"], new["credit"]["outcome"]
     r0, r1 = old["risk"]["risk"], new["risk"]["risk"]
-    sentence = f"Correcting {month_name(month)} changed {group} by {delta:+.1f} points. "
+    sentence = f"Correcting {' and '.join(month_name(m) for m in months)} changed {group} by {delta:+.1f} points. "
     if a != b:
         sentence += f"Your credit recommendation moved from {a} to {b}, "
     else:

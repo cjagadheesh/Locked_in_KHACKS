@@ -24,7 +24,7 @@ from core.engine import Engine
 from core.features import CREDIT_FEATURES, FRAUD_CATEGORICAL, FRAUD_INPUTS, features_fraud
 from core.scanner import scan
 from training import freeze
-from training.common import CREDIT_TARGET, credit_frame, quality, split_credit, uci_account
+from training.common import credit_frame, quality, sha_obj, split_credit
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS, IDS = ROOT / "runs", ROOT / "data"
@@ -230,12 +230,16 @@ def run(dataset, data_path, unseal, engine=None, freeze_path=freeze.FREEZE, runs
     path = Path(runs) / f"sealed_{dataset}_{len(before) + 1}.json"
     record = {"dataset": dataset, "status": "started", "run": len(before) + 1, "rerun_reason": rerun_reason,
               "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "freeze": entry,
-              "data_sha256": engine.manifest[dataset]["data_sha256"]}
+              "data_sha256": engine.manifest[dataset]["data_sha256"],
+              "dependencies": {t: engine.dependencies(t) for t in
+                               (("credit", "risk", "recs") if dataset == "credit" else ("fraud",))}}
     with open(path, "x") as f:  # exists before any row is read, so even a crash counts as a run
         json.dump(record, f, indent=1)
 
     df = pd.read_csv(data_path)
     results, sealed_ids = (evaluate_credit if dataset == "credit" else evaluate_fraud)(engine, df)
+    if sealed_ids:
+        record["sealed_ids_sha256"] = sha_obj(sealed_ids)
     record |= {"status": "complete", "label": "sealed test", "results": results,
                "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     path.write_text(json.dumps(record, indent=1) + "\n")

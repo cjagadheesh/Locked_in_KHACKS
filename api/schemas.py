@@ -3,11 +3,11 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 DecisionType = Literal["credit", "risk", "fraud", "recs"]
 ContestType = Literal["record_dispute", "identity_claim", "tier_review"]
 ContestStatus = Literal["Submitted", "UnderReview", "NeedsEvidence", "Rejected", "Accepted", "Redecided",
-                        "Released"]
+                        "Released", "Reviewed"]
 Value = float | int | str | None
 
 
@@ -101,6 +101,7 @@ class DecisionResult(Strict):
     model_sha256: str
     policy_version: str
     policy_sha256: str
+    dependencies: dict[str, str] = Field(description="Versions and hashes of everything this decision depends on.")
     inputs: list[Input]
     start_points: float | None = None
     intercept_logit: float | None = None
@@ -129,12 +130,21 @@ class CaseSummary(Strict):
     dataset: Literal["credit", "fraud"]
 
 
+class HumanAction(Strict):
+    decision_id: str
+    outcome: str
+    verify_code: str
+    issued_at: str
+
+
 class Header(Strict):
     decision_id: str
     case_id: str
     decision_type: DecisionType
     kind: Literal["model", "human"]
-    outcome: str
+    outcome: str = Field(description="What this signed decision says. It never changes.")
+    effective_outcome: str = Field(description="Show this one: the person's action if there is one, else outcome.")
+    human_action: HumanAction | None = Field(description="The latest human decision that applies to this one.")
     pending_human: bool
     rule_fired: str
     policy_version: str

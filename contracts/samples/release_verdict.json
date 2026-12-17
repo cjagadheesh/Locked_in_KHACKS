@@ -1,9 +1,9 @@
 {
-  "contest_id": "ct_3b1c885314dd",
+  "contest_id": "ct_0eff9f8a53ab",
   "case_id": "c_91d0c6",
-  "decision_id": "d_ead79dc4dcc1",
+  "decision_id": "d_dbb43a831672",
   "type": "identity_claim",
-  "target_id": "d_ead79dc4dcc1",
+  "target_id": "d_dbb43a831672",
   "target_version": 1,
   "claim": null,
   "status": "Accepted",

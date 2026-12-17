@@ -4,6 +4,9 @@ Nothing here opens the real datasets or writes policies/freeze.json: every path 
 """
 import copy
 import json
+import shutil
+import subprocess
+import sys
 
 import numpy as np
 import pandas as pd
@@ -108,7 +111,7 @@ def test_credit_run_once_then_label_blind_selection(tmp_path, frozen, engine):
     fake_credit(data, n=900)
     fake = pointed_at(engine, "credit", data)
     with pytest.raises(evaluate.Refused, match="after the sealed"):
-        select_demo.select(data, fake, runs, ids)
+        select_demo.select(data, fake, runs, ids, frozen)
 
     record = json.loads(evaluate.run("credit", data, "UNSEAL credit", fake, frozen, runs, ids).read_text())
     results = record["results"]
@@ -121,10 +124,106 @@ def test_credit_run_once_then_label_blind_selection(tmp_path, frozen, engine):
     second = evaluate.run("credit", data, "UNSEAL credit", fake, frozen, runs, ids, rerun_reason="test")
     assert second.name == "sealed_credit_2.json" and json.loads(second.read_text())["rerun_reason"] == "test"
 
-    # T35: the selection works on a file that has no label or protected columns at all
-    blind = tmp_path / "blind.csv"
-    pd.read_csv(data).drop(columns=[CREDIT_TARGET, "SEX", "AGE"]).to_csv(blind, index=False)
-    assert select_demo.select(blind, fake, runs, ids) == select_demo.select(data, fake, runs, ids)
+
+
+@pytest.fixture
+def evaluated(tmp_path, frozen, engine):
+    """A finished run on synthetic data: (arguments for select, run file, IDs file)."""
+    data, runs, ids = tmp_path / "c.csv", tmp_path / "runs", tmp_path / "ids"
+    fake_credit(data, n=900)
+    fake = pointed_at(engine, "credit", data)
+    run = evaluate.run("credit", data, "UNSEAL credit", fake, frozen, runs, ids)
+    return [data, fake, runs, ids, frozen], run, ids / "sealed_ids_credit.json"
+
+
+def test_t35_selection_is_label_blind_and_names_its_run(evaluated, monkeypatch):
+    args, run, ids = evaluated
+    seen, real = [], pd.read_csv
+
+    def spy(*a, **kw):
+        seen.append(real(*a, **kw))
+        return seen[-1]
+
+    monkeypatch.setattr(select_demo.pd, "read_csv", spy)
+    choice = select_demo.select(*args)
+    assert [set(df) for df in seen] == [set(select_demo.COLUMNS)]
+    assert not {CREDIT_TARGET, "SEX", "AGE", "EDUCATION", "MARRIAGE"} & set(select_demo.COLUMNS)
+    assert choice["id"] in json.loads(ids.read_text())
+    assert (choice["run"], choice["run_sha256"]) == (run.name, evaluate.sha_file(run))
+    assert choice == select_demo.select(*args)
+
+
+def edit(path, change):
+    body = json.loads(path.read_text())
+    body = change(body) or body
+    path.write_text(json.dumps(body))
+
+
+@pytest.mark.parametrize("reason,change", [
+    ("did not finish", lambda args, run, ids: edit(run, lambda r: r.update(status="started"))),
+    ("another freeze", lambda args, run, ids: edit(run, lambda r: r["freeze"].update(frozen_by="someone else"))),
+    ("another model or policy", lambda args, run, ids: args[1].manifest["xgb"]["calibration"].update(b=9.0)),
+    ("not the evaluated data file", lambda args, run, ids: args[0].write_text(args[0].read_text() + "\n")),
+    ("not the evaluated ones", lambda args, run, ids: edit(ids, lambda i: i[1:])),
+    ("not the evaluated ones", lambda args, run, ids: edit(ids, lambda i: [*i[1:], 10**6])),
+    ("disagree with the alert yield", lambda args, run, ids: edit(run, lambda r: r["results"]["alert_yield"][
+        "of_those_reversing"].update(count=0 if r["results"]["alert_yield"]["of_those_reversing"]["count"] else 1))),
+])
+def test_selection_is_refused_when_it_does_not_match_the_evaluation(evaluated, reason, change):
+    args, run, ids = evaluated
+    change(args, run, ids)
+    with pytest.raises(evaluate.Refused, match=reason):
+        select_demo.select(*args)
+    assert not (ids.parent / "demo_selection.json").exists()
+
+
+def test_selection_uses_the_latest_run_and_not_an_older_complete_one(evaluated):
+    args, run, _ = evaluated
+    (run.parent / "sealed_credit_10.json").write_text(json.dumps({"status": "started"}))  # a crashed rerun
+    with pytest.raises(evaluate.Refused, match="sealed_credit_10.json did not finish"):
+        select_demo.select(*args)
+
+
+def test_the_freeze_covers_everything_the_evaluation_runs(engine):
+    """Every project module loaded by the evaluation and the selection, and every file the engine opens."""
+    code = ("import sys, training.evaluate, training.select_demo; from pathlib import Path; root = Path.cwd(); "
+            "print(*[Path(m.__file__).relative_to(root).as_posix() for m in list(sys.modules.values()) "
+            "if getattr(m, '__file__', None) and Path(m.__file__).is_relative_to(root) and '.venv' not in m.__file__])")
+    loaded = set(subprocess.run([sys.executable, "-c", code], cwd=freeze.ROOT, capture_output=True, text=True,
+                                check=True).stdout.split())
+    assert {"core/adapters.py", "core/reasons.py", "core/canonical.py", "training/common.py"} <= loaded
+    assert loaded <= set(freeze.shas("credit"))
+    for dataset in ("credit", "fraud"):
+        covered = set(freeze.shas(dataset))
+        assert {m for m in loaded if m != "training/select_demo.py"} <= covered
+        assert {f"artifacts/{dataset}_{f}" for f in ("ebm.joblib", "lr.joblib", "manifest.json", "policy.json")} <= covered
+        assert {f"policies/{dataset}-policy-v1.json", "requirements.txt"} <= covered
+    assert {"artifacts/credit_xgb.json", "artifacts/credit_xgb_manifest.json",
+            "policies/recs-catalogue-v1.json"} <= set(freeze.shas("credit"))
+
+
+@pytest.mark.parametrize("path", ["core/reasons.py", "core/adapters.py", "training/common.py", "training/evaluate.py",
+                                  "artifacts/credit_policy.json", "requirements.txt", "core/added_later.py"])
+def test_changing_or_adding_a_covered_file_breaks_the_freeze(tmp_path, monkeypatch, path):
+    root = tmp_path / "repo"
+    for name in {f for dataset in freeze.FILES for f in freeze.shas(dataset)}:
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(freeze.ROOT / name, root / name)
+    monkeypatch.setattr(freeze, "ROOT", root)
+    freeze.freeze("credit", "test", "FREEZE credit", tmp_path / "f.json")
+    assert freeze.verify("credit", tmp_path / "f.json")
+    with open(root / path, "a") as f:
+        f.write("\n")
+    with pytest.raises(freeze.NotFrozen, match=path):
+        freeze.verify("credit", tmp_path / "f.json")
+
+
+def test_other_package_versions_break_the_freeze(frozen, monkeypatch):
+    installed = freeze.packages()
+    assert "not installed" not in installed.values() and {"python", "numpy", "xgboost-cpu"} <= set(installed)
+    monkeypatch.setattr(freeze, "packages", lambda: {**installed, "numpy": "9.9"})
+    with pytest.raises(freeze.NotFrozen, match="numpy"):
+        freeze.verify("credit", frozen)
 
 
 def test_fraud_run_uses_only_months_six_and_seven(tmp_path, frozen, engine):

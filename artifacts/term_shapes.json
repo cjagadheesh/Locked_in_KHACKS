@@ -1,0 +1,213 @@
+{
+ "label": "validation fold, not sealed test",
+ "n": 4500,
+ "terms": {
+  "credit_limit": {
+   "expected": "risk falls",
+   "worst_reversal_points": 9.15708764770742,
+   "worst_between": [
+    645000.0,
+    725000.0
+   ],
+   "training_weight_over_1_point": 0.0007222222222222222
+  },
+  "util_latest": {
+   "expected": "risk rises",
+   "worst_reversal_points": 3.2977385387610405,
+   "worst_between": [
+    1.25e-05,
+    0.16472990056818182
+   ],
+   "training_weight_over_1_point": 0.6001666666666666
+  },
+  "util_avg_6m": {
+   "expected": "risk rises",
+   "worst_reversal_points": 25.10942993167684,
+   "worst_between": [
+    null,
+    1.0117898809523809
+   ],
+   "training_weight_over_1_point": 0.9146111111111112
+  },
+  "pay_to_bill_5m": {
+   "expected": "risk falls",
+   "worst_reversal_points": 3.457401105064459,
+   "worst_between": [
+    0.03208046304648354,
+    0.03705468972197001
+   ],
+   "training_weight_over_1_point": 0.39393586005830905
+  }
+ },
+ "record_changes": {
+  "month 1: pay the full bill": {
+   "cases_changed": 0,
+   "risk_rises_over_1_point": 0,
+   "over_5_points": 0,
+   "largest_rise_points": 0.0,
+   "stricter_band": 0
+  },
+  "month 2: pay the full bill": {
+   "cases_changed": 2766,
+   "risk_rises_over_1_point": 5,
+   "over_5_points": 0,
+   "largest_rise_points": 1.6825946122104167,
+   "stricter_band": 0
+  },
+  "month 3: pay the full bill": {
+   "cases_changed": 2879,
+   "risk_rises_over_1_point": 2,
+   "over_5_points": 0,
+   "largest_rise_points": 1.1356998244435434,
+   "stricter_band": 0
+  },
+  "month 4: pay the full bill": {
+   "cases_changed": 2881,
+   "risk_rises_over_1_point": 0,
+   "over_5_points": 0,
+   "largest_rise_points": 0.6700365627960028,
+   "stricter_band": 0
+  },
+  "month 5: pay the full bill": {
+   "cases_changed": 2895,
+   "risk_rises_over_1_point": 0,
+   "over_5_points": 0,
+   "largest_rise_points": 0.18718998057903566,
+   "stricter_band": 0
+  },
+  "month 6: pay the full bill": {
+   "cases_changed": 2974,
+   "risk_rises_over_1_point": 0,
+   "over_5_points": 0,
+   "largest_rise_points": 0.1869140343814541,
+   "stricter_band": 0
+  },
+  "month 1: bill 20% lower": {
+   "cases_changed": 3811,
+   "risk_rises_over_1_point": 388,
+   "over_5_points": 0,
+   "largest_rise_points": 4.951302879890213,
+   "stricter_band": 18
+  },
+  "month 2: bill 20% lower": {
+   "cases_changed": 3894,
+   "risk_rises_over_1_point": 385,
+   "over_5_points": 0,
+   "largest_rise_points": 4.951302879890213,
+   "stricter_band": 19
+  },
+  "month 3: bill 20% lower": {
+   "cases_changed": 3928,
+   "risk_rises_over_1_point": 408,
+   "over_5_points": 0,
+   "largest_rise_points": 4.951302879890213,
+   "stricter_band": 20
+  },
+  "month 4: bill 20% lower": {
+   "cases_changed": 3962,
+   "risk_rises_over_1_point": 410,
+   "over_5_points": 0,
+   "largest_rise_points": 4.951302879890213,
+   "stricter_band": 21
+  },
+  "month 5: bill 20% lower": {
+   "cases_changed": 4028,
+   "risk_rises_over_1_point": 422,
+   "over_5_points": 1,
+   "largest_rise_points": 6.29520999899698,
+   "stricter_band": 21
+  },
+  "month 6: bill 20% lower": {
+   "cases_changed": 4093,
+   "risk_rises_over_1_point": 264,
+   "over_5_points": 0,
+   "largest_rise_points": 4.781877974033962,
+   "stricter_band": 5
+  },
+  "limit 20% higher": {
+   "cases_changed": 4500,
+   "risk_rises_over_1_point": 394,
+   "over_5_points": 29,
+   "largest_rise_points": 9.182337775085522,
+   "stricter_band": 20
+  }
+ },
+ "what_if_all_terms_were_monotonic": {
+  "served": {
+   "roc_auc": 0.7819079706664565,
+   "pr_auc": 0.5497045175229639,
+   "brier": 0.13498487262202777,
+   "ece": 0.01900488926098375,
+   "max_reliability_gap": 0.041398454767238115,
+   "validation_slope": 1.0781322032097702,
+   "validation_intercept": 0.1089450366386184,
+   "thresholds": {
+    "review_pd": 0.1577118754712105,
+    "decline_pd": 0.4073986718567894,
+    "tier_el_rate_cuts": [
+     0.07772337621993564,
+     0.16320162549623218,
+     0.437682193903697
+    ]
+   },
+   "decline": {
+    "count": 632,
+    "precision": 0.6408227848101266,
+    "recall": 0.40703517587939697,
+    "false_decline_rate": 0.06476462196861626,
+    "false_declines": 227
+   },
+   "bands": {
+    "Approve": 0.5973333333333334,
+    "Review": 0.26222222222222225,
+    "Decline": 0.14044444444444446
+   },
+   "band_changes": 0
+  },
+  "all terms monotonic": {
+   "roc_auc": 0.7653670635631796,
+   "pr_auc": 0.5453036234883181,
+   "brier": 0.13611638518769525,
+   "ece": 0.013433839788310736,
+   "max_reliability_gap": 0.03604607928173387,
+   "validation_slope": 1.0630043150704427,
+   "validation_intercept": 0.09143434076287558,
+   "thresholds": {
+    "review_pd": 0.16374735281949518,
+    "decline_pd": 0.40375175599937274,
+    "tier_el_rate_cuts": [
+     0.07984043501694893,
+     0.17230276018299137,
+     0.4440192707943411
+    ]
+   },
+   "decline": {
+    "count": 636,
+    "precision": 0.6415094339622641,
+    "recall": 0.4100502512562814,
+    "false_decline_rate": 0.06504992867332382,
+    "false_declines": 228
+   },
+   "bands": {
+    "Approve": 0.6077777777777778,
+    "Review": 0.2508888888888889,
+    "Decline": 0.14133333333333334
+   },
+   "band_changes": 505
+  },
+  "difference_ci95": {
+   "roc_auc": [
+    -0.025055446193433684,
+    -0.00878184773200689
+   ],
+   "pr_auc": [
+    -0.01344879335347884,
+    0.004293020600319948
+   ],
+   "brier": [
+    0.00022068737200467013,
+    0.0021131459567414416
+   ]
+  }
+ }
+}

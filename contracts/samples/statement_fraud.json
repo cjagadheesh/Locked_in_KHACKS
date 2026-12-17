@@ -1,10 +1,12 @@
 {
   "header": {
-    "decision_id": "d_ead79dc4dcc1",
+    "decision_id": "d_dbb43a831672",
     "case_id": "c_91d0c6",
     "decision_type": "fraud",
     "kind": "model",
     "outcome": "Hold",
+    "effective_outcome": "Hold",
+    "human_action": null,
     "pending_human": true,
     "rule_fired": "X3",
     "policy_version": "v1",
@@ -13,9 +15,9 @@
       "source": "local",
       "request_id": null
     },
-    "verify_code": "38140A30A6",
+    "verify_code": "48669B085C",
     "signature_valid": true,
-    "issued_at": "2026-12-17T10:52:30+00:00",
+    "issued_at": "2026-12-17T11:06:14+00:00",
     "current": true,
     "flags": []
   },
@@ -431,7 +433,7 @@
           "ta": null
         },
         "target_ids": [
-          "d_ead79dc4dcc1"
+          "d_dbb43a831672"
         ],
         "fields": []
       }

@@ -8,11 +8,13 @@
   "alerts": [],
   "decisions": [
     {
-      "decision_id": "d_aed370a010e0",
+      "decision_id": "d_0922df882734",
       "case_id": "c_7f3a19",
       "decision_type": "credit",
       "kind": "model",
       "outcome": "Approve",
+      "effective_outcome": "Approve",
+      "human_action": null,
       "pending_human": false,
       "rule_fired": "C1",
       "policy_version": "v1",
@@ -21,18 +23,20 @@
         "source": "local",
         "request_id": null
       },
-      "verify_code": "9838FA2D4E",
+      "verify_code": "7405C7310D",
       "signature_valid": true,
-      "issued_at": "2026-12-17T10:52:30+00:00",
+      "issued_at": "2026-12-17T11:06:14+00:00",
       "current": true,
       "flags": []
     },
     {
-      "decision_id": "d_ef6857b1d9ef",
+      "decision_id": "d_70b168dd7296",
       "case_id": "c_7f3a19",
       "decision_type": "risk",
       "kind": "model",
       "outcome": "Low",
+      "effective_outcome": "Low",
+      "human_action": null,
       "pending_human": false,
       "rule_fired": "tier:Low",
       "policy_version": "v1",
@@ -41,18 +45,20 @@
         "source": "local",
         "request_id": null
       },
-      "verify_code": "18EBB5B369",
+      "verify_code": "421C28727D",
       "signature_valid": true,
-      "issued_at": "2026-12-17T10:52:30+00:00",
+      "issued_at": "2026-12-17T11:06:14+00:00",
       "current": true,
       "flags": []
     },
     {
-      "decision_id": "d_8bec0047e929",
+      "decision_id": "d_67aaa301ceb1",
       "case_id": "c_7f3a19",
       "decision_type": "recs",
       "kind": "model",
       "outcome": "A6",
+      "effective_outcome": "A6",
+      "human_action": null,
       "pending_human": false,
       "rule_fired": "recs-catalogue",
       "policy_version": "v1",
@@ -61,9 +67,9 @@
         "source": "local",
         "request_id": null
       },
-      "verify_code": "3B966DE102",
+      "verify_code": "EA6903EADF",
       "signature_valid": true,
-      "issued_at": "2026-12-17T10:52:30+00:00",
+      "issued_at": "2026-12-17T11:06:14+00:00",
       "current": true,
       "flags": []
     }

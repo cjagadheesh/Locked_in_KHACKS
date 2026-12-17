@@ -1,10 +1,12 @@
 {
   "header": {
-    "decision_id": "d_4826202318d5",
+    "decision_id": "d_4967848ad7a4",
     "case_id": "c_2b8e44",
     "decision_type": "credit",
     "kind": "model",
     "outcome": "Approve",
+    "effective_outcome": "Approve",
+    "human_action": null,
     "pending_human": true,
     "rule_fired": "C1",
     "policy_version": "v1",
@@ -13,9 +15,9 @@
       "source": "local",
       "request_id": null
     },
-    "verify_code": "ECFAE7D26F",
+    "verify_code": "66CAED3BBE",
     "signature_valid": true,
-    "issued_at": "2026-12-17T10:52:30+00:00",
+    "issued_at": "2026-12-17T11:06:14+00:00",
     "current": true,
     "flags": [
       "possible_data_error"
