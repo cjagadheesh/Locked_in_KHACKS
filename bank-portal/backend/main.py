@@ -1,7 +1,7 @@
 import os, random, secrets, hashlib
 from datetime import datetime, date, timedelta
 from typing import Optional
-from fastapi import FastAPI, Depends, HTTPException, Response, Request
+from fastapi import FastAPI, Depends, HTTPException, Response, Request, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from collections import defaultdict, deque
@@ -67,6 +67,9 @@ def seed():
  for username,name,role in [('admin','Avery Morgan','admin'),('officer','Jordan Lee','officer'),('reviewer','Sam Taylor','reviewer'),('auditor','Riley Chen','auditor')]:
   db.add(Employee(username=username,name=name,role=role,password_hash=bcrypt.hashpw(b'MintzsDemo123!',bcrypt.gensalt()).decode()))
  db.flush()
+ # Staff accounts remain available in a clean installation; sample customers are opt-in.
+ if os.getenv('BANK_SEED_DEMO','').lower() not in ('1','true','yes'):
+  db.commit(); db.close(); return
  rng=random.Random(271828); first=['Aarav','Diya','Kabir','Mira','Ishaan','Tara','Rohan','Nisha','Arjun','Anika','Dev','Kavya','Neil','Riya','Aditya','Sana','Vihaan','Meera','Kiran','Asha']; last=['Kapoor','Mehta','Shah','Rao','Iyer','Sethi','Nair','Malik','Bose','Jain','Dutta','Sen','Joshi','Das','Anand']
  scenarios=['Healthy financial history']*10+['Moderate financial stress']*10+['High financial stress']*10+['Potential repayment record inconsistencies']*8+['Suspicious account-opening signals']*7+['Systemic bank record errors']*5
  for i,scenario in enumerate(scenarios,1):
@@ -213,22 +216,20 @@ class Loan(BaseModel): customer_id:str; amount:float=Field(gt=0); purpose:str=Fi
 @app.get('/api/credit-applications')
 def loans(db:Session=Depends(getdb),u=Depends(roles('admin','officer','auditor'))):
  log(db,u,'Credit applications accessed','application')
- return [dict(serialize(a),customer_name=db.get(Customer,a.customer_id).name) for a in db.query(CreditApplication).order_by(CreditApplication.id.desc())]
+ from backend.loan_assessment import summary
+ return [dict(serialize(a),customer_name=db.get(Customer,a.customer_id).name,assessment=summary(db,a.id)) for a in db.query(CreditApplication).order_by(CreditApplication.id.desc())]
 @app.post('/api/credit-applications')
-def create_loan(b:Loan,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
+def create_loan(b:Loan,tasks:BackgroundTasks,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
  if not db.get(Customer,b.customer_id): raise HTTPException(404,'Customer not found')
  if not b.consent: raise HTTPException(422,'Consent is required')
- a=CreditApplication(customer_id=b.customer_id,amount=b.amount,purpose=b.purpose,tenure=b.tenure,application_date=date.today().isoformat(),consent=1,status='Submitted',created_by=u.id); db.add(a); db.add(Consent(customer_id=b.customer_id,purpose='Credit application',granted=1,created_at=now())); db.commit(); log(db,u,'Credit application created','customer',b.customer_id); return serialize(a)
+ a=CreditApplication(customer_id=b.customer_id,amount=b.amount,purpose=b.purpose,tenure=b.tenure,application_date=date.today().isoformat(),consent=1,status='Submitted',created_by=u.id); db.add(a); db.add(Consent(customer_id=b.customer_id,purpose='Credit application',granted=1,created_at=now())); db.commit(); log(db,u,'Credit application created','customer',b.customer_id)
+ from backend.loan_assessment import enqueue,process
+ enqueue(db,a);tasks.add_task(process,a.id);return serialize(a)
 class Status(BaseModel): status:str; reason:Optional[str]=Field(default=None,max_length=300)
 @app.patch('/api/credit-applications/{aid}')
 def update_loan(aid:int,b:Status,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
- if b.status not in ['Draft','Submitted','Pending verification','Awaiting AI assessment','Under human review','Approved','Rejected']: raise HTTPException(422,'Invalid status')
- if b.status in ['Approved','Rejected'] and (not b.reason or len(b.reason.strip())<5): raise HTTPException(422,'A reason of at least five characters is required for a manual decision')
- a=db.get(CreditApplication,aid)
- if not a: raise HTTPException(404,'Application not found')
- a.status=b.status;
- if b.status in ['Approved','Rejected']: db.add(DecisionReason(application_id=a.id,status=b.status,reason=b.reason.strip(),created_at=now()))
- db.add(Audit(employee_id=u.id,action='Manual application status change',entity='customer',entity_id=a.customer_id,details=f'application {a.id}: {b.status}; reason: {b.reason or "not provided"}',created_at=now())); db.commit(); return serialize(a)
+ if not db.get(CreditApplication,aid): raise HTTPException(404,'Application not found')
+ raise HTTPException(409,'Loan decisions are made by ReTrace consensus or the blind loan review queue')
 @app.get('/api/account-applications')
 def openings(db:Session=Depends(getdb),u=Depends(roles('admin','officer','auditor'))):
  log(db,u,'Account applications accessed','application')
@@ -288,7 +289,8 @@ def create_customer(b:CustomerCreate,db:Session=Depends(getdb),u=Depends(roles('
  # Provision the shared credential for a newly created fictional demo persona.
  from backend.customer_portal import CustomerCredential
  demo_credential=db.query(CustomerCredential).first()
- if demo_credential: db.add(CustomerCredential(customer_id=c.id,password_hash=demo_credential.password_hash))
+ password_hash=demo_credential.password_hash if demo_credential else bcrypt.hashpw(b'MintzsCustomer123!',bcrypt.gensalt()).decode()
+ db.add(CustomerCredential(customer_id=c.id,password_hash=password_hash))
  db.commit(); log(db,u,'Customer created','customer',c.id); return serialize(c)
 class ProfileUpdate(BaseModel): email:Optional[str]=None; mobile:Optional[str]=None; employment:Optional[str]=None; education:Optional[str]=None; marital_status:Optional[str]=None
 @app.patch('/api/customers/{cid}')
@@ -325,3 +327,5 @@ from backend.customer_portal import router as customer_router
 app.include_router(customer_router)
 from backend import retrace
 app.include_router(retrace.staff); app.include_router(retrace.person)
+
+from backend import loan_assessment

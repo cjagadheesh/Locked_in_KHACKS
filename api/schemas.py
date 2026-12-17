@@ -653,3 +653,17 @@ class AssistantHealth(Strict):
     reachable: bool
     model: str
     last_latency_ms: int | None
+
+
+class LoanAssessmentRequest(Strict):
+    request_id: str = Field(min_length=8, max_length=80)
+
+
+class LoanAssessment(Strict):
+    outcome: Literal['approved', 'rejected', 'review']
+    reason: str
+    decision_id: str
+    case_id: str
+    policy_version: str
+    ebm_outcome: str
+    xgb_outcome: str | None

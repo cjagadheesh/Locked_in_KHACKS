@@ -1,3 +1,4 @@
+import LoanReviews from './LoanReviews';
 import Checks from '../../../portal-shared/Checks';
 import React, {useCallback, useEffect, useState} from 'react';
 import {CheckCircle2, XCircle} from 'lucide-react';
@@ -49,34 +50,13 @@ const Done = ({children}: {children: React.ReactNode}) => children ? <div classN
 
 // ---------------------------------------------------------------- page
 export default function Retrace({user}: {user: Data}) {
-  const tabs = user.role === 'reviewer' ? [['blind', 'Blind review']]
-    : [...(user.role === 'admin' ? [['import', 'Customer import']] : []), ['officer', 'Officer queue'], ['cases', 'Linked customers'], ['verify', 'Verify decision']];
+  const tabs = user.role === 'reviewer' ? [['loans', 'Loan reviews'], ['blind', 'Record disputes']]
+    : [['officer', 'Officer queue'], ['cases', 'Linked customers'], ['verify', 'Verify decision']];
   const [tab, setTab] = useState(tabs[0][0]);
   return <div className="retrace"><div className="heading"><div><div className="eyebrow">ACCOUNTABILITY WORKSPACE</div><h1>ReTrace</h1><p>Review assessments and record disputes.</p></div></div>
     <div className="tabs">{tabs.map(([key, label]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{label}</button>)}</div>
-    {tab === 'import' && <Import/>}{tab === 'officer' && <OfficerQueue canAct={user.role === 'officer'}/>}{tab === 'cases' && <Cases/>}
-    {tab === 'verify' && <VerifyTab/>}{tab === 'blind' && <BlindReview/>}</div>;
-}
-
-// ---------------------------------------------------------------- admin
-function Import() {
-  const [customers, setCustomers] = useState<Data[]>([]), [selected, setSelected] = useState(''), [consent, setConsent] = useState(false), [message, setMessage] = useState('');
-  const {busy, error, run} = useAction();
-  useEffect(() => { void run(async () => {
-    const response = await fetch('/api/customers', {credentials: 'include'});
-    if (!response.ok) throw new Error('Customers could not be loaded');
-    setCustomers(await response.json());
-  }); }, [run]);
-  return <div className="card detail-card"><h2>Import a customer</h2><p>MZ9005 shares a synthetic application for an identity check. Other customers share six credit records. After that, these records can only be corrected through a ReTrace dispute.</p>
-    <Problem>{error}</Problem><Done>{message}</Done>
-    <form onSubmit={async e => {
-      e.preventDefault(); setMessage('');
-      const done = await run(() => post(`/customers/${id(selected)}/import`, {consent}));
-      if (done) { setConsent(false); setMessage(done.created ? 'Customer imported into ReTrace.' : 'This customer was already imported.'); }
-    }}><div className="form-grid"><label>Customer<select required value={selected} onChange={e => { setSelected(e.target.value); setConsent(false); }}><option value="">Choose a customer</option>
-      {customers.map(c => <option value={c.id} key={c.id}>{c.id} · {c.name}</option>)}</select></label></div>
-      <label className="checkbox"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)}/> The customer has given consent for this assessment</label>
-      <div className="actions"><button className="primary" disabled={busy || !selected || !consent}>{busy ? 'Please wait…' : 'Import with consent'}</button></div></form></div>;
+    {tab === 'officer' && <OfficerQueue canAct={user.role === 'officer'}/>}{tab === 'cases' && <Cases/>}
+    {tab === 'loans' && <LoanReviews/>}{tab === 'verify' && <VerifyTab/>}{tab === 'blind' && <BlindReview/>}</div>;
 }
 
 // ---------------------------------------------------------------- officer
@@ -123,24 +103,25 @@ function OfficerAction({header, onDone}: {header: Data; onDone: () => Promise<vo
 }
 
 function Cases() {
+  const [loans,setLoans]=useState<Data[]>([]);
   const [cases, setCases] = useState<Data[] | null>(null), [customer, setCustomer] = useState(''), [inbox, setInbox] = useState<Data | null>(null), [detail, setDetail] = useState<Data | null>(null);
   const {busy, error, run} = useAction();
-  useEffect(() => { void run(async () => setCases(await call('/cases'))); }, [run]);
+  useEffect(() => { void run(async () => {setCases(await call('/cases'));const response=await fetch('/api/credit-applications',{credentials:'include'});if(response.ok)setLoans(await response.json());}); }, [run]);
   return <div className="card detail-card"><h2>Customer assessments</h2><p>Select a customer to see their AI recommendations and the reasons behind them.</p><Problem>{error}</Problem>
     {cases?.length === 0 && <p className="empty">No linked customers yet.</p>}
     <div className="detail-list">{(cases || []).map(c => <div key={c.customer_id} className={customer === c.customer_id ? 'row-open' : ''}><div><strong>{c.customer_id}</strong>
       <small>{c.state !== 'linked' ? 'Import not finished' : c.records === 'synchronized' ? 'Records ready' : 'Records being updated'}</small></div><button className="outline" disabled={busy || c.state !== 'linked'} onClick={async () => {
         setDetail(null); setCustomer(c.customer_id); setInbox(await run(() => call(`/customers/${id(c.customer_id)}/inbox`))); }}>View assessments</button></div>)}</div>
     {inbox && <><h2 className="spaced">Assessments for {customer}</h2><div className="detail-list">{inbox.decisions.map((d: Data) => <div key={d.decision_id}><div><strong>{TYPES[d.decision_type]}: {outcomeName(d)}</strong>
-      {d.pending_human && <small>{d.decision_type === 'fraud' ? 'Identity check needed' : 'Officer review needed'}</small>}</div><button className="outline" disabled={busy} onClick={async () => setDetail(await run(() => call('/decisions/' + id(d.decision_id))))}>View explanation</button></div>)}</div></>}
-    {detail && <Statement data={detail}/>}</div>;
+      {loans.find(a=>a.assessment?.decision_id===d.decision_id)?<small>Loan application: {loans.find(a=>a.assessment?.decision_id===d.decision_id)?.status}</small>:d.pending_human&&<small>{d.decision_type==='risk'&&loans.length?'Supporting information':d.decision_type === 'fraud' ? 'Identity check needed' : 'Officer review needed'}</small>}</div><button className="outline" disabled={busy} onClick={async () => setDetail(await run(() => call('/decisions/' + id(d.decision_id))))}>View explanation</button></div>)}</div></>}
+    {detail && <Statement data={detail} loan={loans.find(a=>a.assessment?.decision_id===detail.header.decision_id)}/>}</div>;
 }
 
 // ---------------------------------------------------------------- explanation for staff
-function Statement({data}: {data: Data}) {
+function Statement({data,loan}: {data: Data;loan?:Data}) {
   const {header, why, checks} = data, second = checks?.second_opinion;
-  return <section className="statement-box"><h2>{TYPES[header.decision_type]}{header.decision_type !== 'recs' && `: ${header.effective_outcome}`}</h2><p>{text(why.policy_line)}</p>
-    {header.pending_human && <p><strong>{header.decision_type === 'fraud' ? 'Waiting for an identity check.' : 'Waiting for an officer.'}</strong></p>}
+  return <section className="statement-box"><h2>{TYPES[header.decision_type]}{header.decision_type !== 'recs' && `: ${header.effective_outcome}`}</h2><p>{loan?loan.assessment?.message:text(why.policy_line)}</p>
+    {header.pending_human && !loan && <p><strong>{header.decision_type === 'fraud' ? 'Waiting for an identity check.' : 'Waiting for an officer.'}</strong></p>}
     {checks && <Checks checks={checks} fraud={header.decision_type === 'fraud'}/> }
     {second && <div className={second.robust ? 'opinion' : 'opinion differs'}>{second.robust ? <p><CheckCircle2 size={15}/> The second model agrees: {second.band}.</p> : <>
       <p><strong>The two models disagree.</strong> The main model says {header.outcome}; a second model, trained separately on the same data, says {second.band}. Neither is assumed to be right, so an officer decides.</p>

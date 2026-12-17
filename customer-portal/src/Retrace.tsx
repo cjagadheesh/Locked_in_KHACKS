@@ -43,7 +43,7 @@ function Problem({children}: {children: string}) {
 }
 
 // ---------------------------------------------------------------- page
-export default function Retrace() {
+export default function Retrace({applications=[]}: {applications?:Data[]}) {
   const [inbox, setInbox] = useState<Data | null>(null), [statements, setStatements] = useState<Record<string, Data>>({});
   const [open, setOpen] = useState(''), [loaded, setLoaded] = useState(false), [message, setMessage] = useState('');
   const [alert, setAlert] = useState<Data | null>(null), [shownDispute, setShownDispute] = useState('');
@@ -82,16 +82,16 @@ export default function Retrace() {
         onDispute={() => { setAlert({...a}); setMessage(''); form.current?.scrollIntoView({behavior: 'smooth', block: 'start'}); }}
         onDismissed={() => { if (alert?.alert_id === a.alert_id) setAlert(null); setMessage('Alert closed. Nothing in your records has changed.'); void load(); }}/>)}
 
-      <div className="notice"><ShieldCheck size={17}/> These results are recommendations by a model. The bank makes the final decision, and estimates are not guarantees.</div>
+      <div className="notice"><ShieldCheck size={17}/> Loan outcomes follow agreement between the two credit models. When they cannot agree, an independent reviewer decides. Risk and suggestions support the assessment.</div>
       <section className="card table-card"><div className="table-header"><div><h2>Your assessment</h2><p>Open an explanation to see the reasons and fairness checks.</p></div></div>
         <div className="table-scroll"><table className="decisions"><thead><tr><th>TYPE</th><th>RECOMMENDATION</th><th>HUMAN REVIEW</th><th></th></tr></thead>
           <tbody>{inbox.decisions.map((d: Data) => <tr key={d.decision_id}><td><strong>{TYPES[d.decision_type] || d.decision_type}</strong></td>
             <td className="wrap-cell">{recommendation(d)}</td>
-            <td data-label="Human review">{d.decision_type === 'fraud' ? (d.human_action ? 'Identity checked' : d.pending_human ? 'Identity check required' : 'Not needed') : d.human_action ? 'Reviewed by an officer' : d.pending_human ? 'Waiting for an officer' : 'Not needed'}</td>
+            <td data-label="Human review">{d.decision_type === 'fraud' ? (d.human_action ? 'Identity checked' : d.pending_human ? 'Identity check required' : 'Not needed') : d.decision_type==='risk'?'Supporting information':applications.find(a=>a.assessment?.decision_id===d.decision_id)?.status|| (d.human_action ? 'Reviewed by an officer' : d.pending_human ? 'Waiting for an officer' : 'Not needed')}</td>
             <td><button className="text-button" onClick={() => setOpen(open === d.decision_type ? '' : d.decision_type)}>
               {open === d.decision_type ? 'Hide explanation' : 'View explanation'}</button></td></tr>)}</tbody></table></div></section>
 
-      <div ref={explanation}>{open && statements[open] && <Explanation key={statements[open].header.decision_id} statement={statements[open]} reload={load}/>}</div>
+      <div ref={explanation}>{open && statements[open] && <Explanation key={statements[open].header.decision_id} statement={statements[open]} loan={applications.find(a=>a.assessment?.decision_id===statements[open].header.decision_id)} reload={load}/>}</div>
 
       {statements.fraud && <Identity statement={statements.fraud} reload={load}/>}
       <Ask key={credit?.header.decision_id} kind={credit ? 'credit' : 'fraud'}/>
@@ -128,16 +128,16 @@ function AlertCard({alert, onDispute, onDismissed}: {alert: Data; onDispute: () 
 }
 
 // ---------------------------------------------------------------- one decision
-function Explanation({statement, reload}: {statement: Data; reload: () => Promise<any>}) {
+function Explanation({statement, reload, loan}: {statement: Data; reload: () => Promise<any>; loan?:Data}) {
   const {header, why, checks} = statement, second = checks?.second_opinion;
   const largest = Math.max(1, ...(why.bars || []).map((b: Data) => Math.abs(b.points)));
   return <section className="card panel"><span className="overline">DECISION DETAILS</span>
     <h2>{TYPES[header.decision_type]}{header.decision_type !== 'recs' && `: ${header.effective_outcome}`}</h2>
-    <p>{text(why.policy_line)}</p>
+    <p>{loan ? (loan.decision_reason||loan.assessment?.message) : text(why.policy_line)}</p>
     {checks && <Checks checks={checks} fraud={header.decision_type === 'fraud'}/>}
     {second && !second.robust && <div className="callout"><strong>Two models read your records differently.</strong> The main model says {header.outcome}.
       A second model, trained separately, says {second.band}. {second.group_differences?.length > 0 && <>They differ most on {second.group_differences[0].group.toLowerCase()}. </>}
-      Neither is assumed to be right, so a bank officer {header.human_action ? `looked at it: ${header.human_action.outcome}.` : 'decides.'}</div>}
+      Neither is assumed to be right, so a bank officer {header.human_action ? `looked at it: ${header.human_action.outcome}.` : (loan?.status==='Approved'||loan?.status==='Rejected' ? 'has recorded a final decision.' : 'decides.')}</div>}
     {(why.reasons || []).map((r: Data) => <p key={r.reason_id}><strong>{r.group}:</strong> {text(r.text)}</p>)}
     {why.bars?.length > 0 && <><h3>What moved your result</h3><p className="muted">{header.decision_type === 'fraud' ? 'Positive points increase the need for an identity check.' : 'Positive points push toward Decline. Negative points push toward Approve.'}</p>
       <div className="bars">{why.bars.map((b: Data) => <div className="bar-row" key={b.group}><span>{b.group}</span>

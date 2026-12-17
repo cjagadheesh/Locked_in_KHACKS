@@ -167,137 +167,6 @@
     }
    }
   },
-  "/api/retrace/customers/{cid}/import": {
-   "post": {
-    "tags": [
-     "ReTrace (staff)"
-    ],
-    "summary": "Import Customer",
-    "description": "Creates the customer's case and its first scored, signed decisions. Safe to repeat.",
-    "operationId": "import_customer_api_retrace_customers__cid__import_post",
-    "parameters": [
-     {
-      "name": "cid",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "title": "Cid"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/ImportRequest"
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Imported"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "The request is not valid.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "400": {
-      "description": "ReTrace cannot do this with these values; detail says why.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "401": {
-      "description": "Not signed in.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "403": {
-      "description": "Signed in, but this role may not do this.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "404": {
-      "description": "Not found, not this customer's, or the customer has no ReTrace case yet.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "409": {
-      "description": "Conflict: something changed or was already done. Reload and look again.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "502": {
-      "description": "ReTrace answered with an error.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     },
-     "503": {
-      "description": "ReTrace is not running.",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/Error"
-        }
-       }
-      }
-     }
-    },
-    "x-roles": [
-     "admin"
-    ],
-    "security": [
-     {
-      "staffSession": []
-     }
-    ]
-   }
-  },
   "/api/retrace/sync": {
    "post": {
     "tags": [
@@ -1842,7 +1711,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/Verdict"
+        "$ref": "#/components/schemas/backend__retrace__Verdict"
        }
       }
      }
@@ -4870,6 +4739,474 @@
      }
     ]
    }
+  },
+  "/api/credit-applications/{application_id}/assessment/retry": {
+   "post": {
+    "summary": "Retry",
+    "operationId": "retry_api_credit_applications__application_id__assessment_retry_post",
+    "parameters": [
+     {
+      "name": "application_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Application Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "The request is not valid.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "ReTrace cannot do this with these values; detail says why.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Signed in, but this role may not do this.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, not this customer's, or the customer has no ReTrace case yet.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict: something changed or was already done. Reload and look again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "ReTrace answered with an error.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "ReTrace is not running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-roles": [
+     "admin",
+     "officer"
+    ],
+    "security": [
+     {
+      "staffSession": []
+     }
+    ]
+   }
+  },
+  "/api/loan-reviews": {
+   "get": {
+    "summary": "Queue",
+    "operationId": "queue_api_loan_reviews_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReviewQueueItem"
+         },
+         "type": "array",
+         "title": "Response Queue Api Loan Reviews Get"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "ReTrace cannot do this with these values; detail says why.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Signed in, but this role may not do this.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, not this customer's, or the customer has no ReTrace case yet.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict: something changed or was already done. Reload and look again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "The request is not valid.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "ReTrace answered with an error.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "ReTrace is not running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-roles": [
+     "reviewer"
+    ],
+    "security": [
+     {
+      "staffSession": []
+     }
+    ]
+   }
+  },
+  "/api/loan-reviews/{review_id}": {
+   "get": {
+    "summary": "Evidence",
+    "operationId": "evidence_api_loan_reviews__review_id__get",
+    "parameters": [
+     {
+      "name": "review_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Review Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewEvidence"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "The request is not valid.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "ReTrace cannot do this with these values; detail says why.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Signed in, but this role may not do this.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, not this customer's, or the customer has no ReTrace case yet.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict: something changed or was already done. Reload and look again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "ReTrace answered with an error.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "ReTrace is not running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-roles": [
+     "reviewer"
+    ],
+    "security": [
+     {
+      "staffSession": []
+     }
+    ]
+   }
+  },
+  "/api/loan-reviews/{review_id}/verdict": {
+   "post": {
+    "summary": "Verdict",
+    "operationId": "verdict_api_loan_reviews__review_id__verdict_post",
+    "parameters": [
+     {
+      "name": "review_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Review Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/backend__loan_assessment__Verdict"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "The request is not valid.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "ReTrace cannot do this with these values; detail says why.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Signed in, but this role may not do this.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, not this customer's, or the customer has no ReTrace case yet.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict: something changed or was already done. Reload and look again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "ReTrace answered with an error.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "ReTrace is not running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-roles": [
+     "reviewer"
+    ],
+    "security": [
+     {
+      "staffSession": []
+     }
+    ]
+   }
   }
  },
  "components": {
@@ -5401,43 +5738,6 @@
     },
     "type": "object",
     "title": "HTTPValidationError"
-   },
-   "ImportRequest": {
-    "properties": {
-     "consent": {
-      "type": "boolean",
-      "title": "Consent"
-     }
-    },
-    "type": "object",
-    "required": [
-     "consent"
-    ],
-    "title": "ImportRequest"
-   },
-   "Imported": {
-    "properties": {
-     "customer_id": {
-      "type": "string",
-      "title": "Customer Id"
-     },
-     "case_id": {
-      "type": "string",
-      "title": "Case Id"
-     },
-     "created": {
-      "type": "boolean",
-      "title": "Created"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "customer_id",
-     "case_id",
-     "created"
-    ],
-    "title": "Imported"
    },
    "Login": {
     "properties": {
@@ -7861,6 +8161,93 @@
     ],
     "title": "RecordVersion"
    },
+   "ReviewEvidence": {
+    "properties": {
+     "review_id": {
+      "type": "string",
+      "title": "Review Id"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "amount": {
+      "type": "number",
+      "title": "Amount"
+     },
+     "tenure_months": {
+      "type": "integer",
+      "title": "Tenure Months"
+     },
+     "credit_limit": {
+      "type": "number",
+      "title": "Credit Limit"
+     },
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/ReviewRecord"
+      },
+      "type": "array",
+      "title": "Records"
+     }
+    },
+    "type": "object",
+    "required": [
+     "review_id",
+     "version",
+     "amount",
+     "tenure_months",
+     "credit_limit",
+     "records"
+    ],
+    "title": "ReviewEvidence"
+   },
+   "ReviewQueueItem": {
+    "properties": {
+     "review_id": {
+      "type": "string",
+      "title": "Review Id"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "review_id",
+     "status"
+    ],
+    "title": "ReviewQueueItem"
+   },
+   "ReviewRecord": {
+    "properties": {
+     "month": {
+      "type": "string",
+      "title": "Month"
+     },
+     "status": {
+      "type": "integer",
+      "title": "Status"
+     },
+     "bill": {
+      "type": "number",
+      "title": "Bill"
+     },
+     "paid": {
+      "type": "number",
+      "title": "Paid"
+     }
+    },
+    "type": "object",
+    "required": [
+     "month",
+     "status",
+     "bill",
+     "paid"
+    ],
+    "title": "ReviewRecord"
+   },
    "SyncState": {
     "properties": {
      "customer_id": {
@@ -7925,7 +8312,36 @@
     ],
     "title": "ValidationError"
    },
-   "Verdict": {
+   "backend__loan_assessment__Verdict": {
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "Approved",
+       "Rejected"
+      ],
+      "title": "Outcome"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 5,
+      "title": "Reason"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "outcome",
+     "reason",
+     "version"
+    ],
+    "title": "Verdict"
+   },
+   "backend__retrace__Verdict": {
     "properties": {
      "version": {
       "type": "integer",

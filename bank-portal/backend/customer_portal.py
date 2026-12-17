@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from time import monotonic
 
 import bcrypt
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks
 from pydantic import BaseModel, Field
 from sqlalchemy import Column, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Session
@@ -109,16 +109,19 @@ def history(db:Session=Depends(getdb),customer=Depends(customer_auth)):
 @router.get('/applications')
 def applications(db:Session=Depends(getdb),customer=Depends(customer_auth)):
  audit(db,customer.id,'Customer portal applications accessed')
- return [dict(serialize(a),decision_reason=(db.query(DecisionReason).filter_by(application_id=a.id,status='Rejected').order_by(DecisionReason.id.desc()).first().reason if a.status=='Rejected' and db.query(DecisionReason).filter_by(application_id=a.id,status='Rejected').first() else None),model_trace=None) for a in db.query(CreditApplication).filter_by(customer_id=customer.id).order_by(CreditApplication.id.desc())]
+ from backend.loan_assessment import summary
+ return [dict(serialize(a),assessment=summary(db,a.id),decision_reason=(db.query(DecisionReason).filter_by(application_id=a.id,status=a.status).order_by(DecisionReason.id.desc()).first().reason if a.status in ('Approved','Rejected') and db.query(DecisionReason).filter_by(application_id=a.id,status=a.status).first() else None),model_trace=summary(db,a.id)) for a in db.query(CreditApplication).filter_by(customer_id=customer.id).order_by(CreditApplication.id.desc())]
 
 class CustomerLoan(BaseModel):
  amount:float=Field(gt=0,le=100000000); purpose:str=Field(min_length=3,max_length=200); tenure:int=Field(gt=0,le=360); consent:bool
 @router.post('/applications')
-def create_application(body:CustomerLoan,db:Session=Depends(getdb),customer=Depends(customer_auth)):
+def create_application(body:CustomerLoan,tasks:BackgroundTasks,db:Session=Depends(getdb),customer=Depends(customer_auth)):
  if not body.consent: raise HTTPException(422,'Consent is required')
  from datetime import date
  a=CreditApplication(customer_id=customer.id,amount=body.amount,purpose=body.purpose,tenure=body.tenure,application_date=date.today().isoformat(),consent=1,status='Submitted',created_by=None)
- db.add(a); db.add(Consent(customer_id=customer.id,purpose='Customer credit application',granted=1,created_at=now())); db.flush(); db.add(Audit(employee_id=None,action='Customer credit application created',entity='customer',entity_id=customer.id,details=f'application {a.id}',created_at=now())); db.commit(); return serialize(a)
+ db.add(a); db.add(Consent(customer_id=customer.id,purpose='Customer credit application',granted=1,created_at=now())); db.flush(); db.add(Audit(employee_id=None,action='Customer credit application created',entity='customer',entity_id=customer.id,details=f'application {a.id}',created_at=now())); db.commit()
+ from backend.loan_assessment import enqueue,process
+ enqueue(db,a);tasks.add_task(process,a.id);return serialize(a)
 
 class DisputeRequest(BaseModel):
  record_id:int; explanation:str=Field(min_length=10,max_length=1000)

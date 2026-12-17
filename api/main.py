@@ -146,6 +146,34 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None, api_key=API_KEY):
         role(u, "admin")
         return svc().import_case(c, u.name, body.model_dump(), idempotency_key)
 
+    @app.post("/cases/{case_id}/loan-assessment", response_model=s.LoanAssessment)
+    def loan_assessment(case_id: str, body: s.LoanAssessmentRequest, u=Depends(user), c=Depends(conn)):
+        """Both credit models agree: final outcome. Otherwise use the bank's blind human review."""
+        role(u, "admin")
+        import json
+        from api import db
+        from core.loan_consensus import decide, VERSION
+        c.execute("CREATE TABLE IF NOT EXISTS loan_assessment (request_id TEXT PRIMARY KEY, case_id TEXT NOT NULL, result_json TEXT NOT NULL)")
+        # SQLite's write transaction serializes concurrent requests and keeps scoring and result storage atomic.
+        with db.transaction(c):
+            existing = c.execute("SELECT * FROM loan_assessment WHERE request_id=?", (body.request_id,)).fetchone()
+            if existing:
+                if existing["case_id"] != case_id:
+                    raise ApiError(409, "Request id already belongs to another case")
+                return json.loads(existing["result_json"])
+            person = svc().person(c, case_id)
+            if person["dataset"] != "credit":
+                raise ApiError(422, "Loan assessment requires financial records")
+            ids = svc().score_and_record(c, person, ["credit", "risk", "recs"])
+            row = svc().row(c, "decision", "decision_id", ids[0], "decision")
+            credit = json.loads(row["result_json"])
+            outcome, reason = decide(credit)
+            result = {"outcome": outcome, "reason": reason, "decision_id": ids[0], "case_id": case_id,
+                      "policy_version": VERSION, "ebm_outcome": credit["outcome"],
+                      "xgb_outcome": (credit.get("second_opinion") or {}).get("band")}
+            c.execute("INSERT INTO loan_assessment VALUES (?,?,?)", (body.request_id, case_id, json.dumps(result)))
+        return result
+
     @app.get("/cases/{case_id}/records", response_model=s.CaseRecords)
     def case_records(case_id: str, u=Depends(user), c=Depends(conn)):
         """Current versions, so the portal can copy accepted corrections back."""

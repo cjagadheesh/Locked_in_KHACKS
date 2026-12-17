@@ -92,84 +92,6 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-# ---------------------------------------------------------------- import
-def import_body(db, customer, account, account_ref):
-    born, today = date.fromisoformat(customer.dob), date.today()
-    age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
-    application = (db.query(OpeningDetails).join(AccountApplication, AccountApplication.id == OpeningDetails.application_id)
-                   .filter(AccountApplication.customer_id == customer.id, OpeningDetails.contract_status == DEMO_CONTRACT)
-                   .one_or_none())
-    if application:
-        return {"attributes": {"age": age if 18 <= age <= 120 else None},
-                "fraud": {"application_id": account_ref, "fields": json.loads(application.bank_signals)}}
-    records = sorted((r for r in latest(db) if r.account_id == account.id), key=lambda r: r.month)[-6:]
-    order = [int(r.month[:4]) * 12 + int(r.month[5:7]) for r in records]
-    if len(records) != 6 or order != list(range(order[0], order[0] + 6)):
-        raise HTTPException(422, "Six consecutive months of records are needed")
-    sex = (customer.gender or "").lower()
-    return {  # sex and age are used only by ReTrace's bias check; no name, PAN, contact, income or employment
-        "attributes": {"sex": sex if sex in ("female", "male", "non-binary") else "not stated",
-                       "age": age if 18 <= age <= 120 else None},
-        "credit": {"account_id": account_ref, "credit_limit": account.credit_limit, "records": [
-            {"month": r.month, "status": r.repayment_status, "bill": r.bill, "paid": r.payment, "version": r.version}
-            for r in records]}}
-
-
-class ImportRequest(BaseModel):
-    consent: bool
-
-
-class Imported(Strict):
-    customer_id: str
-    case_id: str
-    created: bool
-
-
-@staff.post("/customers/{cid}/import", response_model=Imported)
-def import_customer(cid: str, body: ImportRequest, db: Session = Depends(getdb), u=Depends(roles("admin"))):
-    """Creates the customer's case and its first scored, signed decisions. Safe to repeat."""
-    customer = db.get(Customer, cid)
-    if not customer:
-        raise HTTPException(404, "Customer not found")
-    if not body.consent:
-        raise HTTPException(422, "Consent is required")
-    api = retrace_client.client()
-    link = db.get(RetraceLink, cid)
-    if link and link.case_id:
-        return {"customer_id": cid, "case_id": link.case_id, "created": False}
-    fresh = link is None
-    if fresh:
-        accounts = db.query(Account).filter_by(customer_id=cid).all()
-        if len(accounts) != 1:
-            raise HTTPException(422, "The customer needs exactly one credit account")
-        link = RetraceLink(customer_id=cid, account_id=accounts[0].id, account_ref=f"ac_{secrets.token_hex(8)}",
-                           created_by=u.id, created_at=now())
-        db.add(link)
-        try:
-            db.flush()  # takes the write lock, so no correction can slip in after the records are read
-            payload = import_body(db, customer, accounts[0], link.account_ref)
-            link.import_body = json.dumps(payload)
-            db.add(Consent(customer_id=cid, purpose="ReTrace application check" if "fraud" in payload else "ReTrace credit assessment", granted=1, created_at=now()))
-            db.commit()
-        except IntegrityError:  # another request is importing the same customer
-            db.rollback()
-            raise HTTPException(409, "An import of this customer is already running, try again") from None
-    try:
-        case_id = api.call("POST", "/cases", employee_actor(u), json=json.loads(link.import_body),
-                           headers={"Idempotency-Key": f"import-{link.account_ref}"}).json()["case_id"]
-    except RetraceError as e:
-        # Nothing was stored there, so forget the attempt and let the records be fixed here. An earlier attempt
-        # whose answer was lost may have been stored: only a refusal of the data itself settles that.
-        if e.refused and (fresh or e.status in (400, 422)):
-            db.query(RetraceLink).filter_by(customer_id=cid, case_id=None).delete()
-            db.commit()
-        raise
-    link.case_id, link.import_body = case_id, None
-    db.commit()
-    log(db, u, "ReTrace case created", "customer", cid, case_id)
-    return {"customer_id": cid, "case_id": case_id, "created": True}
-
-
 # ---------------------------------------------------------------- copying accepted corrections back
 def sync(db, link, reason="Correction accepted in ReTrace", employee_id=None):
     """Adds a new version for every record ReTrace has corrected. Safe to repeat. Returns a short status."""
@@ -306,7 +228,9 @@ def officer_action(decision_id: str, body: OfficerAction, db: Session = Depends(
 def officer_queue(db: Session = Depends(getdb), u=Depends(roles(*READERS))):
     customers = {x.case_id: x.customer_id for x in db.query(RetraceLink)}
     rows = retrace_client.client().call("GET", "/officer/queue", employee_actor(u)).json()
-    return [{**row, "customer_id": customers.get(row["case_id"])} for row in rows]
+    from backend.loan_assessment import Assessment
+    loan_cases = {json.loads(r.result_json)["case_id"] for r in db.query(Assessment) if r.result_json}
+    return [{**row, "customer_id": customers.get(row["case_id"])} for row in rows if row["case_id"] not in loan_cases]
 
 
 # ---------------------------------------------------------------- staff: blind dispute review
