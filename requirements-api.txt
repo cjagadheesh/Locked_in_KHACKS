@@ -7,3 +7,5 @@ cryptography==51.0.1
 httpx==0.29.0
 starlette==1.10.0
 pytest==9.2.0
+# AWS CLI browser-login profiles need the CRT extra. Kept out of the Lambda ZIP.
+boto3[crt]==1.45.2

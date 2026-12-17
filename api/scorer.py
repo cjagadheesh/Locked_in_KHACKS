@@ -12,19 +12,31 @@ from core.engine import CORE_VERSION
 log = logging.getLogger("retrace.scorer")
 
 
-def boto_invoke(function, region="ap-south-1", qualifier="live", timeout=3):
+def boto_invoke(function, region=None, qualifier="live"):
     """An invoke(payload) -> response callable for the deployed function. Needs boto3 and credentials."""
     import boto3
     from botocore.config import Config
 
-    client = boto3.client("lambda", region_name=region, config=Config(
-        connect_timeout=timeout, read_timeout=timeout, retries={"max_attempts": 0}))
+    session = boto3.Session()
+    region = region or os.getenv("RETRACE_LAMBDA_REGION") or session.region_name or "ap-southeast-2"
+
+    def client(timeout):
+        return session.client("lambda", region_name=region, config=Config(
+            connect_timeout=3, read_timeout=timeout, retries={"max_attempts": 0}))
+
+    # The first request loads both model bundles. Keep later offline fallbacks quick.
+    first, warm = client(15), client(5)
+    ready = False
 
     def invoke(payload):
-        response = client.invoke(FunctionName=function, Qualifier=qualifier, Payload=json.dumps(payload).encode())
+        nonlocal ready
+        active = warm if ready else first
+        response = active.invoke(FunctionName=function, Qualifier=qualifier, Payload=json.dumps(payload).encode())
         if response.get("FunctionError"):
             raise RuntimeError(response["FunctionError"])
-        return json.loads(response["Payload"].read())
+        result = json.loads(response["Payload"].read())
+        ready = True
+        return result
 
     return invoke
 
