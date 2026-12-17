@@ -1,0 +1,55 @@
+{
+  "case_id": "c_6daa780c179e",
+  "dataset": "credit",
+  "credit_limit": 80000.0,
+  "records": [
+    {
+      "record_id": "CA00001-2005-04",
+      "month": "2005-04",
+      "status": 0,
+      "bill": 32500.0,
+      "paid": 3200.0,
+      "version": 1
+    },
+    {
+      "record_id": "CA00001-2005-05",
+      "month": "2005-05",
+      "status": 0,
+      "bill": 30600.0,
+      "paid": 6100.0,
+      "version": 1
+    },
+    {
+      "record_id": "CA00001-2005-06",
+      "month": "2005-06",
+      "status": 0,
+      "bill": 25700.0,
+      "paid": 2600.0,
+      "version": 1
+    },
+    {
+      "record_id": "CA00001-2005-07",
+      "month": "2005-07",
+      "status": 0,
+      "bill": 30700.0,
+      "paid": 3100.0,
+      "version": 1
+    },
+    {
+      "record_id": "CA00001-2005-08",
+      "month": "2005-08",
+      "status": 0,
+      "bill": 32400.0,
+      "paid": 6500.0,
+      "version": 1
+    },
+    {
+      "record_id": "CA00001-2005-09",
+      "month": "2005-09",
+      "status": 2,
+      "bill": 32200.0,
+      "paid": 32400.0,
+      "version": 1
+    }
+  ]
+}

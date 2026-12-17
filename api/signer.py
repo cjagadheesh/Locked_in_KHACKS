@@ -6,7 +6,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-ISSUER_ID = "sudhaar-demo-lender"
+ISSUER_ID = "retrace-demo-lender"
 
 
 class Signer:

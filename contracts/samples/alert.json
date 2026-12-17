@@ -1,5 +1,5 @@
 {
-  "alert_id": "al_8de4f0985cc3",
+  "alert_id": "al_165b1fea5791",
   "case_id": "c_7f3a19",
   "rule": "S1",
   "record_id": "acct-meera-2005-09",
@@ -13,7 +13,7 @@
       "decision_type": "credit",
       "old_outcome": "Decline",
       "new_outcome": "Approve",
-      "points_change": -61.3403222664831,
+      "points_change": -60.41015276291418,
       "old_actions": null,
       "new_actions": null
     },
@@ -49,5 +49,5 @@
     "en": "Your payment in September 2005 appears to cover the previous bill, but the month is reported as paid late. Only a reviewer can confirm whether this is an error. If it is, your credit outcome would change from Decline to Approve. Your risk tier would change from High to Low.",
     "ta": null
   },
-  "created_at": "2026-12-17T09:43:20+00:00"
+  "created_at": "2026-12-17T11:20:06+00:00"
 }

@@ -1,12 +1,13 @@
 """Business rules: decisions, signed records, fact graph, alerts, contests, verify, packets."""
 import json, math, secrets
 from datetime import date, datetime, timezone
+from itertools import zip_longest
 
 from api import db, seed
 from api.scorer import Scorer
 from api.signer import ISSUER_ID
 from core.canonical import canonical, digest
-from core.change import alerts as find_alerts, effects, proof, shown_actions, with_change
+from core.change import alerts as find_alerts, effects, proof, with_change
 from core.engine import CORE_VERSION, POINTS, SCHEMA_VERSION
 from core.multiplicity import CREDIT_GROUPS
 from core.reasons import DISCLAIMER, FIELD_LABELS, FRAUD_GROUPS, group_points, policy_line, reason_rows
@@ -15,6 +16,7 @@ from core.scanner import scan
 CREDIT_TYPES = ["credit", "risk", "recs"]
 OPEN = ("Submitted", "UnderReview", "NeedsEvidence", "Accepted")
 RELEASED = "Released after identity check"
+STILL_HELD = ("Confirmed: Hold", "Overridden to Hold")
 
 
 class ApiError(Exception):
@@ -41,6 +43,17 @@ def wilson(k, n, z=1.96):
     return [mid - half, mid + half]
 
 
+def same(a, b):
+    """Equal results; numbers may differ by rounding in the last digits."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(same, a, b))
+    if isinstance(a, float) and isinstance(b, float):
+        return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9)
+    return type(a) is type(b) and a == b
+
+
 def text(en):
     return {"en": en, "ta": None}
 
@@ -54,7 +67,7 @@ class Service:
     def connect(self):
         return db.connect(self.db_path)
 
-    def setup(self):
+    def setup(self, personas=True):
         conn = self.connect()
         db.init(conn)
         for key, manifest in self.engine.manifest.items():
@@ -63,7 +76,7 @@ class Service:
         for key, body in self.engine.policy.items():
             conn.execute("INSERT OR IGNORE INTO policy_version VALUES (?,?,?)",
                          (self.engine.policy_sha[key], key, json.dumps(body)))
-        if not conn.execute("SELECT 1 FROM person").fetchone():
+        if personas and not conn.execute("SELECT 1 FROM person").fetchone():
             with db.transaction(conn):
                 seed.seed(conn, now())
             for p in conn.execute("SELECT case_id, dataset FROM person").fetchall():
@@ -157,17 +170,69 @@ class Service:
         conn.execute("INSERT INTO audit_event(contest_id, type, actor, at, detail_json, signature) "
                      "VALUES (?,?,?,?,?,?)", (contest_id, kind, actor, at, json.dumps(detail), signature))
 
+    def score_and_record(self, conn, person, types):
+        """Call inside a transaction."""
+        inputs = self.inputs_for(conn, person)
+        results, bundle = self.scorer.score(inputs), new_id("b")
+        return [self.record_decision(conn, person["case_id"], results[t], inputs, bundle) for t in types]
+
     def decide(self, conn, case_id, types):
         person = self.person(conn, case_id)
         allowed = CREDIT_TYPES if person["dataset"] == "credit" else ["fraud"]
         if not set(types) <= set(allowed):
             raise ApiError(400, f"this case supports: {', '.join(allowed)}")
         with db.transaction(conn):
-            inputs = self.inputs_for(conn, person)
-            results, bundle = self.scorer.score(inputs), new_id("b")
-            ids = [self.record_decision(conn, case_id, results[t], inputs, bundle) for t in allowed if t in types]
+            ids = self.score_and_record(conn, person, [t for t in allowed if t in types])
         self.refresh_alerts(conn, case_id)
         return ids
+
+    # ------------------------------------------------------------ cases from the bank portal
+    def import_case(self, conn, actor, body, key):
+        """Stores the case and its first decisions together, or nothing."""
+        if bool(body["credit"]) == bool(body["fraud"]):
+            raise ApiError(400, "send either credit or fraud")
+        dataset, request_hash = "credit" if body["credit"] else "fraud", digest(body)
+        with db.transaction(conn):
+            seen = conn.execute("SELECT * FROM case_import WHERE idempotency_key = ?", (key,)).fetchone()
+            if seen:
+                if seen["request_hash"] != request_hash:
+                    raise ApiError(409, "Idempotency-Key was used for a different request")
+                case_id = seen["case_id"]
+            else:
+                case_id = new_id("c")
+                self.store_case(conn, case_id, dataset, body)
+                conn.execute("INSERT INTO case_import VALUES (?,?,?,?,?)", (key, request_hash, case_id, actor, now()))
+                self.score_and_record(conn, self.person(conn, case_id), CREDIT_TYPES if dataset == "credit" else ["fraud"])
+        self.refresh_alerts(conn, case_id)  # also on a repeat, in case the first request stopped before this
+        return {"case_id": case_id, "dataset": dataset, "created": not seen}
+
+    def store_case(self, conn, case_id, dataset, body):
+        account, limit = None, None
+        if dataset == "credit":
+            account, limit = body["credit"]["account_id"], body["credit"]["credit_limit"]
+            records = sorted(body["credit"]["records"], key=lambda r: r["month"])
+            order = [int(r["month"][:4]) * 12 + int(r["month"][5:]) for r in records]
+            if order != list(range(order[0], order[0] + 6)):
+                raise ApiError(400, "credit needs six consecutive months")
+            if conn.execute("SELECT 1 FROM person WHERE account_id = ?", (account,)).fetchone():
+                raise ApiError(409, "this account is already imported")
+            conn.executemany("INSERT INTO credit_record VALUES (?,?,?,?,?,?,?,1,?)",
+                             [(f"{account}-{r['month']}", r["version"], case_id, r["month"], r["status"], r["bill"],
+                               r["paid"], now()) for r in records])
+        else:
+            application = body["fraud"]["application_id"]
+            if conn.execute("SELECT 1 FROM fraud_application WHERE application_id = ?", (application,)).fetchone():
+                raise ApiError(409, "this application is already imported")
+            conn.execute("INSERT INTO fraud_application VALUES (?,1,?,?,1)",
+                         (application, case_id, json.dumps(body["fraud"]["fields"])))
+        conn.execute("INSERT INTO person VALUES (?,NULL,?,?,?,?,?,?)",
+                     (case_id, f"Case {case_id}", "Imported from the bank portal", dataset,
+                      json.dumps(body["attributes"]), account, limit))
+
+    def case_records(self, conn, case_id):
+        p = self.person(conn, case_id)
+        return {"case_id": case_id, "dataset": p["dataset"], "credit_limit": p["credit_limit"],
+                "records": self.records(conn, case_id)}
 
     # ------------------------------------------------------------ alerts
     def refresh_alerts(self, conn, case_id):
@@ -212,14 +277,36 @@ class Service:
                 out.append("possible_data_error")
         return sorted(set(out))
 
+    def human_on(self, conn, d):
+        """The latest human decision that applies to this model decision. An identity release is about the
+        application, so it also covers every later Hold on the same application version."""
+        held = lambda row: (lambda i: (i["application_id"], i["application_version"]))(json.loads(row["inputs_json"]))
+        fraud_hold = d["decision_type"] == "fraud" and json.loads(d["result_json"])["outcome"] == "Hold"
+        for h in conn.execute("SELECT * FROM decision WHERE case_id = ? AND decision_type = ? AND kind = 'human' "
+                              "ORDER BY seq DESC", (d["case_id"], d["decision_type"])).fetchall():
+            if h["parent_id"] == d["decision_id"]:
+                return h
+            if fraud_hold and json.loads(h["result_json"])["outcome"] == RELEASED and held(d) == held(
+                    self.row(conn, "decision", "decision_id", h["parent_id"], "decision")):
+                return h
+        return None
+
+    def still_held(self, conn, d):
+        """A fraud Hold nobody has lifted: the only thing an identity claim can release."""
+        human = self.human_on(conn, d)
+        return (d["decision_type"] == "fraud" and json.loads(d["result_json"])["outcome"] == "Hold"
+                and (human is None or json.loads(human["result_json"])["outcome"] in STILL_HELD))
+
     def header(self, conn, d):
         result, record = json.loads(d["result_json"]), self.cdr(conn, d["decision_id"])
-        handled = conn.execute("SELECT 1 FROM decision WHERE parent_id = ? AND kind = 'human'",
-                               (d["decision_id"],)).fetchone()
+        human = self.human_on(conn, d) if d["kind"] == "model" else None
+        action = human and {"decision_id": human["decision_id"], "verify_code": human["verify_code"],
+                            "outcome": json.loads(human["result_json"])["outcome"], "issued_at": human["created_at"]}
         latest = self.current(conn, d["case_id"], d["decision_type"])
         return {"decision_id": d["decision_id"], "case_id": d["case_id"], "decision_type": d["decision_type"],
                 "kind": d["kind"], "outcome": result["outcome"],
-                "pending_human": result["requires_human"] and not handled, "rule_fired": result["rule_fired"],
+                "effective_outcome": action["outcome"] if action else result["outcome"], "human_action": action,
+                "pending_human": result["requires_human"] and not action, "rule_fired": result["rule_fired"],
                 "policy_version": result["policy_version"], "model_sha256": result["model_sha256"],
                 "scorer": result["scorer"], "verify_code": d["verify_code"],
                 "signature_valid": self.signer.verify(record["body_canonical"].encode(), record["signature"]),
@@ -259,21 +346,26 @@ class Service:
         d = self.row(conn, "decision", "decision_id", decision_id, "decision")
         for item in json.loads(d["result_json"])["inputs"]:
             if item["name"] == term:
-                return self.your_data(conn, d["case_id"], json.loads(d["inputs_json"]), set(item["source_ids"]))
+                data = self.your_data(conn, d["case_id"], json.loads(d["inputs_json"]), set(item["source_ids"]))
+                if term == "pay_to_bill_5m" and item["value"] is None:
+                    data["note"] = text("No prior bill: there is no earlier bill to compare your payments with.")
+                return data
         raise ApiError(404, "term not found")
 
     def bias(self, person, decision_type):
-        attributes = json.loads(person["attributes_json"])
+        attributes, unknown = json.loads(person["attributes_json"]), "not stated"
+        age = attributes.get("age")
         if decision_type == "credit":
             validation = self.engine.manifest["credit"]["validation"]
-            age = attributes["age"]
-            bracket = "<30" if age < 30 else "30-39" if age < 40 else "40-49" if age < 50 else "50+"
-            tables = [("sex", attributes["sex"], validation["false_decline_by_sex"]),
+            bracket = (unknown if age is None else
+                       "<30" if age < 30 else "30-39" if age < 40 else "40-49" if age < 50 else "50+")
+            tables = [("sex", attributes.get("sex", unknown), validation["false_decline_by_sex"]),
                       ("age", bracket, validation["false_decline_by_age"])]
             measure, label = "False-decline rate among people who did not default", validation["label"]
         elif decision_type == "fraud":
             validation = self.engine.manifest["fraud"]["validation"]
-            tables = [("age", "over 50" if attributes["age"] > 50 else "50 and under", validation["false_hold_by_age"])]
+            bracket = unknown if age is None else "over 50" if age > 50 else "50 and under"
+            tables = [("age", bracket, validation["false_hold_by_age"])]
             measure, label = "False-hold rate among genuine applicants", validation["label"]
         else:
             return []
@@ -283,6 +375,8 @@ class Service:
                      "rate": v["false_flag_rate"] if v["n"] >= 30 else None,
                      "ci95": wilson(v["false_flag_rate"] * v["n"], v["n"]) if v["n"] >= 30 else None}
                     for g, v in table.items()]
+            if mine not in table:  # a group the data does not record, so nothing was measured for it
+                rows.append({"group": mine, "n": 0, "sufficient": False, "rate": None, "ci95": None})
             out.append({"attribute": attribute, "your_group": mine, "measure": measure, "data_label": label,
                         "rows": rows, "note": "A disparity to investigate, not proof."})
         return out
@@ -345,10 +439,10 @@ class Service:
             paths.append({"type": "record_dispute", "label": text("This record is wrong"),
                           "target_ids": [r["record_id"] for r in inputs["records"]],
                           "fields": ["status", "bill", "paid"]})
-        if d["decision_type"] == "risk":
+        if d["decision_type"] == "risk" and not self.tier_reviewed(conn, decision_id):
             paths.append({"type": "tier_review", "label": text("Ask a person to review my tier"),
                           "target_ids": [decision_id], "fields": []})
-        if d["decision_type"] == "fraud" and result["outcome"] == "Hold":
+        if self.still_held(conn, d):
             paths.append({"type": "identity_claim", "label": text("This was me"), "target_ids": [decision_id],
                           "fields": []})
         contests = conn.execute("SELECT * FROM contest WHERE case_id = ? ORDER BY created_at", (d["case_id"],))
@@ -383,6 +477,14 @@ class Service:
                 "claim": json.loads(c["claim_json"]), "evidence_refs": json.loads(c["evidence_json"]),
                 "rationale": c["rationale"], "from_alert_id": c["from_alert_id"]}
 
+    def tier_reviewed(self, conn, decision_id):
+        return conn.execute("SELECT 1 FROM contest WHERE decision_id = ? AND type = 'tier_review' AND "
+                            "status = 'Reviewed'", (decision_id,)).fetchone()
+
+    def open_contests(self, conn, case_id, kind):
+        return conn.execute(f"SELECT * FROM contest WHERE case_id = ? AND type = ? AND status IN {OPEN}",
+                            (case_id, kind)).fetchall()
+
     def move(self, conn, contest_id, status, **columns):
         sets = "".join(f", {k} = ?" for k in columns)
         conn.execute(f"UPDATE contest SET status = ?, version = version + 1{sets} WHERE contest_id = ?",
@@ -400,8 +502,7 @@ class Service:
             if d["case_id"] != case_id:
                 raise ApiError(404, "decision not found")
             kind, claim = body["type"], body["claim"]
-            allowed = {"credit": ["record_dispute"], "risk": ["record_dispute", "tier_review"],
-                       "fraud": ["identity_claim"], "recs": []}[d["decision_type"]]
+            allowed = self.engine.adapters[d["decision_type"]]["contest_paths"]
             if kind not in allowed or d["kind"] != "model":
                 raise ApiError(400, "this contest type does not apply to this decision")
             if d["seq"] != self.current(conn, case_id, d["decision_type"])["seq"]:
@@ -425,8 +526,13 @@ class Service:
                     raise ApiError(400, "target_id must be the decision id")
                 if kind == "identity_claim" and json.loads(d["result_json"])["outcome"] != "Hold":
                     raise ApiError(400, "only a Hold can be claimed")
-            if conn.execute(f"SELECT 1 FROM contest WHERE case_id = ? AND target_id = ? AND status IN {OPEN}",
-                            (case_id, body["target_id"])).fetchone():
+                if kind == "identity_claim" and not self.still_held(conn, d):
+                    raise ApiError(409, "this application is no longer on hold")
+                if kind == "tier_review" and self.tier_reviewed(conn, d["decision_id"]):
+                    raise ApiError(409, "a person has already reviewed this tier")
+            # a claim or tier review is about the case, so rescoring does not make room for a second one
+            if any(kind != "record_dispute" or c["target_id"] == body["target_id"]
+                   for c in self.open_contests(conn, case_id, kind)):
                 raise ApiError(409, "a contest is already open for this target")
             if body["from_alert_id"]:
                 alert = self.row(conn, "alert", "alert_id", body["from_alert_id"], "alert")
@@ -461,6 +567,8 @@ class Service:
         return [self.summary(c) for c in rows]
 
     def verification(self, conn, contest_id, actor):
+        if self.contest(conn, contest_id)["type"] == "tier_review":
+            raise ApiError(400, "a tier review goes to an officer")
         with db.transaction(conn):
             if self.contest(conn, contest_id)["status"] == "Submitted":
                 self.move(conn, contest_id, "UnderReview")
@@ -521,7 +629,7 @@ class Service:
         if record["version"] != c["target_version"]:
             raise ApiError(409, "record changed, refresh")
         changed = with_change(inputs["records"], c["target_id"], {claim["field"]: claim["value"]})
-        return proof(self.run(inputs), self.run({**inputs, "records": changed}), record["month"])
+        return proof(self.run(inputs), self.run({**inputs, "records": changed}), [record["month"]])
 
     def impact(self, conn, contest_id):
         c = self.contest(conn, contest_id)
@@ -568,7 +676,7 @@ class Service:
         results, bundle, ids = self.scorer.score(inputs), new_id("b"), []
         for d in affected:
             result, before = results[d["decision_type"]], json.loads(d["result_json"])
-            if (result["model_sha256"], result["policy_sha256"]) != (before["model_sha256"], before["policy_sha256"]):
+            if result["dependencies"] != before.get("dependencies"):
                 raise ApiError(409, "model or policy changed since the original decision")
             ids.append(self.record_decision(conn, c["case_id"], result, inputs, bundle, d["decision_id"]))
             if self.fault:
@@ -597,7 +705,7 @@ class Service:
                 "reviewer": c["reviewer"], "confirmation_ref": c["confirmation_ref"],
                 "old_decisions": [link(d["decision_id"]) for d in affected],
                 "new_decisions": [link(i) for i in new_ids],
-                "proof": proof(before, after, old_record["month"]) if complete else None,
+                "proof": proof(before, after, [old_record["month"]]) if complete else None,
                 "alert_prediction": prediction, "issued_at": now()}
         signed = canonical(body)
         conn.execute("INSERT INTO receipt VALUES (?,?,?,?,?)",
@@ -609,11 +717,14 @@ class Service:
         return r and {"body": json.loads(r["body_json"]), "body_canonical": r["body_canonical"],
                       "signature": r["signature"], "issuer_key_fp": r["issuer_key_fp"]}
 
-    def receipt_for(self, conn, new_decision_id):
-        for c in conn.execute("SELECT contest_id, new_decisions_json FROM contest "
-                              "WHERE status = 'Redecided'").fetchall():
-            if new_decision_id in json.loads(c["new_decisions_json"]):
-                return self.receipt(conn, c["contest_id"])
+    def receipt_between(self, conn, case_id, old_id, new_id):
+        """The signed proof of the one correction that turned the old decision into the new one, if there was one."""
+        for c in conn.execute("SELECT contest_id FROM contest WHERE case_id = ? AND status = 'Redecided'",
+                              (case_id,)).fetchall():
+            receipt = self.receipt(conn, c["contest_id"])
+            if receipt and all(i in [d["decision_id"] for d in receipt["body"][k]]
+                               for i, k in ((old_id, "old_decisions"), (new_id, "new_decisions"))):
+                return receipt
         return None
 
     def human_decision(self, conn, parent, outcome, record):
@@ -627,6 +738,8 @@ class Service:
 
     def commit_release(self, conn, c):
         hold = self.row(conn, "decision", "decision_id", c["decision_id"], "decision")
+        if not self.still_held(conn, hold):
+            raise ApiError(409, "this application is no longer on hold")
         return self.human_decision(conn, hold, RELEASED, {
             "contest_id": c["contest_id"], "reviewer": c["reviewer"], "rationale": c["rationale"],
             "confirmation_ref": c["confirmation_ref"], "at": now()})
@@ -637,8 +750,14 @@ class Service:
             d = self.row(conn, "decision", "decision_id", decision_id, "decision")
             if d["kind"] != "model" or d["seq"] != self.current(conn, d["case_id"], d["decision_type"])["seq"]:
                 raise ApiError(409, "act on the current model decision")
-            action, was = body["action"], json.loads(d["result_json"])["outcome"]
-            if conn.execute("SELECT 1 FROM decision WHERE parent_id = ? AND kind = 'human'", (decision_id,)).fetchone():
+            action, was, kind = body["action"], json.loads(d["result_json"])["outcome"], d["decision_type"]
+            if action == "tier_review" and kind != "risk":
+                raise ApiError(400, "only a risk tier has a tier review")
+            if kind == "fraud" and self.open_contests(conn, d["case_id"], "identity_claim"):
+                raise ApiError(409, "an identity claim is open: a reviewer decides it first")
+            # a request for a tier review reopens a tier that was already confirmed; any action answers it
+            asked = self.open_contests(conn, d["case_id"], "tier_review") if kind == "risk" else []
+            if self.human_on(conn, d) and not asked:
                 raise ApiError(409, "a person has already acted on this decision")
             if action == "override" and not body["outcome"]:
                 raise ApiError(400, "an override needs an outcome")
@@ -648,11 +767,16 @@ class Service:
                          "VALUES (?,?,?,?,?,?)", (decision_id, actor, action, body["reason"], outcome, now()))
             new = self.human_decision(conn, d, outcome, {"officer": actor, "action": action,
                                                          "rationale": body["reason"], "at": now()})
+            for c in asked:
+                self.move(conn, c["contest_id"], "Reviewed", reviewer=actor, rationale=body["reason"],
+                          new_decisions_json=json.dumps([new]))
+                self.event(conn, c["contest_id"], "reviewed", actor, outcome=outcome, new_decision_ids=[new])
+                self.update_packet(conn, c["contest_id"])
         return self.header(conn, self.row(conn, "decision", "decision_id", new, "decision"))
 
     def officer_queue(self, conn):
-        asked = {r[0] for r in conn.execute(
-            f"SELECT decision_id FROM contest WHERE type = 'tier_review' AND status IN {OPEN}")}
+        requests = {r[0] for r in conn.execute(
+            f"SELECT case_id FROM contest WHERE type = 'tier_review' AND status IN {OPEN}")}
         out = []
         for p in conn.execute("SELECT case_id FROM person").fetchall():
             for kind in ("credit", "risk", "fraud"):
@@ -660,10 +784,13 @@ class Service:
                 if not d:
                     continue
                 result, header = json.loads(d["result_json"]), self.header(conn, d)
-                if header["pending_human"] or d["decision_id"] in asked:
+                reasons = result["human_review_reasons"] if header["pending_human"] else []
+                if kind == "risk" and p["case_id"] in requests:
+                    reasons = reasons + ["tier_review_requested"]
+                if reasons:
                     out.append({"decision_id": d["decision_id"], "case_id": p["case_id"], "decision_type": kind,
                                 "outcome": result["outcome"], "flags": header["flags"],
-                                "reasons": result["human_review_reasons"] or ["tier_review_requested"]})
+                                "reasons": reasons})
         return out
 
     def feedback(self, conn, item, case_id, reason_code):
@@ -680,28 +807,29 @@ class Service:
 
     # ------------------------------------------------------------ verify, compare, packet
     def replay(self, d):
+        """Runs the stored inputs again. Everything the decision depended on must be loaded, and everything it
+        produced must come out the same; only where it was scored may differ."""
         stored, inputs = json.loads(d["result_json"]), json.loads(d["inputs_json"])
-        model = "fraud" if d["decision_type"] == "fraud" else "credit"
-        policy = "recs" if d["decision_type"] == "recs" else model
-        if (stored["model_sha256"] != self.engine.model_sha[model]
-                or stored["policy_sha256"] != self.engine.policy_sha[policy]):
-            return {"ok": None, "detail": "Replay unavailable: that model or policy version is not loaded."}
-        fresh = self.run(inputs)[d["decision_type"]]
-        same = (fresh["outcome"], fresh["rule_fired"]) == (stored["outcome"], stored["rule_fired"])
-        if stored["total_logit"] is not None:
-            same = same and abs(fresh["total_logit"] - stored["total_logit"]) <= 1e-9
-        if stored["risk"]:
-            same = same and abs(fresh["risk"]["el"] - stored["risk"]["el"]) <= 1e-6
-        if stored["recs"]:
-            same = same and shown_actions(fresh) == shown_actions(stored)
-        return {"ok": same, "detail": f"Model result: {stored['outcome']} "
-                                      f"({'replayed, match' if same else 'replay differs'})."}
+        was, loaded = stored.get("dependencies") or {}, self.engine.dependencies(d["decision_type"])
+        if was != loaded:
+            names = sorted(k for k in {*was, *loaded} if was.get(k) != loaded.get(k))
+            return {"ok": None, "detail": f"Replay unavailable: another version is loaded ({', '.join(names)})."}
+        fresh = json.loads(json.dumps(self.run(inputs)[d["decision_type"]]))
+        different = sorted(k for k in {*stored, *fresh} - {"scorer"} if k not in stored or k not in fresh
+                           or not same(stored[k], fresh[k]))
+        line = f"replay differs: {', '.join(different)}" if different else "replayed, match"
+        return {"ok": not different, "detail": f"Model result: {stored['outcome']} ({line})."}
 
     def chain(self, conn, case_id):
+        """Every decision of the case has its record, in order, linked and signed."""
+        decisions = [r[0] for r in conn.execute("SELECT decision_id FROM decision WHERE case_id = ? ORDER BY seq",
+                                                (case_id,))]
         rows = conn.execute("SELECT * FROM cdr WHERE case_id = ? ORDER BY seq", (case_id,)).fetchall()
         previous = None
-        for n, r in enumerate(rows, 1):
-            intact = (r["prev_hash"] == previous == json.loads(r["body_canonical"])["prev_hash"]
+        for n, (decision_id, r) in enumerate(zip_longest(decisions, rows), 1):
+            intact = (r is not None and decision_id == r["decision_id"]
+                      and json.loads(r["body_canonical"])["decision_id"] == decision_id
+                      and r["prev_hash"] == previous == json.loads(r["body_canonical"])["prev_hash"]
                       and self.signer.verify(r["body_canonical"].encode(), r["signature"]))
             if not intact:
                 return {"ok": False, "detail": f"Chain broken at record {n}."}
@@ -712,44 +840,78 @@ class Service:
         d = self.row(conn, "decision", "verify_code", code.upper(), "verify code")
         record = self.cdr(conn, d["decision_id"])
         body = record["body"]
-        signed = self.signer.verify(record["body_canonical"].encode(), record["signature"])
-        intact = (body["inputs_digest"] == digest(json.loads(d["inputs_json"]))
-                  and body["result_digest"] == digest(json.loads(d["result_json"])))
-        known = record["issuer_key_fp"] == self.signer.fingerprint
+        known = self.signer.fingerprint == record["issuer_key_fp"] == body.get("issuer_key_fp")
+        signed = known and self.signer.verify(record["body_canonical"].encode(), record["signature"])
+        intact = (body.get("inputs_digest") == digest(json.loads(d["inputs_json"]))
+                  and body.get("result_digest") == digest(json.loads(d["result_json"])))
         out = {"decision_id": d["decision_id"], "decision_type": d["decision_type"], "kind": d["kind"],
                "outcome": json.loads(d["result_json"])["outcome"], "chain": self.chain(conn, d["case_id"]),
                "cdr": record, "human_record": None}
+        failure = "Unknown issuer." if not known else "Signature invalid or stored data altered."
         if d["kind"] == "human":
-            out["signature"] = {"ok": signed, "detail": "Signature valid." if signed else
-                                ("Signature invalid." if known else "Unknown issuer.")}
+            out["signature"] = {"ok": signed, "detail": "Signature valid." if signed else failure}
             out["human_record"] = {"ok": signed and intact, "detail": "Human action: record intact."
                                    if signed and intact else "Human action: stored record was altered."}
             out["replay"] = self.replay(self.row(conn, "decision", "decision_id", d["parent_id"], "decision"))
         else:
             ok = signed and intact
             out["signature"] = {"ok": ok, "detail": f"Signature valid for issuer key {self.signer.fingerprint}."
-                                if ok else "Signature invalid or stored data altered."}
+                                if ok else failure}
             out["replay"] = self.replay(d)
         return out
 
-    def bundle(self, conn, bundle_id):
-        rows = conn.execute("SELECT decision_type, result_json, inputs_json FROM decision WHERE bundle_id = ?",
-                            (bundle_id,)).fetchall()
-        return {r["decision_type"]: json.loads(r["result_json"]) for r in rows}, json.loads(rows[0]["inputs_json"])
+    def credit_state(self, conn, d):
+        """The credit, risk and suggestion decisions standing once d was written. A rescore may have stored only
+        some of them, so the others come from earlier bundles."""
+        last = conn.execute("SELECT MAX(seq) FROM decision WHERE bundle_id = ?", (d["bundle_id"],)).fetchone()[0]
+        return [conn.execute("SELECT * FROM decision WHERE case_id = ? AND decision_type = ? AND kind = 'model' AND "
+                             "seq <= ? ORDER BY seq DESC LIMIT 1", (d["case_id"], t, last)).fetchone()
+                for t in CREDIT_TYPES]
+
+    def credit_bundle(self, rows):
+        """(results by type, records) of one version's three decisions, if they share their records."""
+        if [r and r["decision_type"] for r in rows] != CREDIT_TYPES:
+            raise ApiError(409, "comparison needs the credit, risk and suggestion decisions of both versions")
+        results = {r["decision_type"]: json.loads(r["result_json"]) for r in rows}
+        inputs = [json.loads(r["inputs_json"]) for r in rows]
+        if any(i != inputs[0] for i in inputs) or not results["risk"]["risk"]:
+            raise ApiError(409, "these decisions do not share one complete set of records")
+        return results, inputs[0]["records"]
+
+    def require_one_version(self, results):
+        """Only the facts may differ in a comparison, so every model, calibration and policy must be the same."""
+        used = {}
+        for result in results:
+            if not result.get("dependencies"):
+                raise ApiError(409, "comparison unavailable: the versions behind one decision were not recorded")
+            for name, value in result["dependencies"].items():
+                if used.setdefault(name, value) != value:
+                    raise ApiError(409, f"these decisions were made with different versions ({name})")
 
     def compare(self, conn, old_id, new_id_):
         old = self.row(conn, "decision", "decision_id", old_id, "decision")
         new = self.row(conn, "decision", "decision_id", new_id_, "decision")
         if old["case_id"] != new["case_id"]:
             raise ApiError(400, "decisions belong to different cases")
-        (before, inputs0), (after, inputs1) = self.bundle(conn, old["bundle_id"]), self.bundle(conn, new["bundle_id"])
-        if not set(CREDIT_TYPES) <= set(before) or not set(CREDIT_TYPES) <= set(after):
-            raise ApiError(409, "comparison needs the credit, risk and suggestion decisions of both versions")
-        changed = [r for r, s in zip(inputs1["records"], inputs0["records"]) if r != s]
+        if old["kind"] != "model" or new["kind"] != "model":
+            raise ApiError(400, "comparison is between two model decisions")
+        if old["seq"] > new["seq"]:
+            raise ApiError(409, "the first decision must be the earlier one")
+        receipt = self.receipt_between(conn, old["case_id"], old_id, new_id_)
+        if receipt:  # the decisions the proof was signed over
+            pick = lambda key: sorted((self.row(conn, "decision", "decision_id", d["decision_id"], "decision")
+                                       for d in receipt["body"][key]),
+                                      key=lambda r: CREDIT_TYPES.index(r["decision_type"]))
+            olds, news = pick("old_decisions"), pick("new_decisions")
+        else:
+            olds, news = self.credit_state(conn, old), self.credit_state(conn, new)
+        (before, records0), (after, records1) = self.credit_bundle(olds), self.credit_bundle(news)
+        self.require_one_version([*before.values(), *after.values()])
+        changed = [r["month"] for r, s in zip(records1, records0) if r != s]
         if not changed:
             raise ApiError(409, "no record differs between these decisions")
-        return {"old_decision_id": old_id, "new_decision_id": new_id_,
-                "proof": proof(before, after, changed[0]["month"]), "receipt": self.receipt_for(conn, new_id_)}
+        return {"old_decision_id": old_id, "new_decision_id": new_id_, "proof": proof(before, after, changed),
+                "receipt": receipt}
 
     def update_packet(self, conn, contest_id):
         c = self.contest(conn, contest_id)

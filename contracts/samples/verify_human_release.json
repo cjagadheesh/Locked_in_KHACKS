@@ -1,11 +1,11 @@
 {
-  "decision_id": "d_1081a5b22945",
+  "decision_id": "d_ce05e6974bd4",
   "decision_type": "fraud",
-  "kind": "model",
-  "outcome": "Hold",
+  "kind": "human",
+  "outcome": "Released after identity check",
   "signature": {
     "ok": true,
-    "detail": "Signature valid for issuer key 56d74ed2add13814."
+    "detail": "Signature valid."
   },
   "chain": {
     "ok": true,
@@ -15,59 +15,36 @@
     "ok": true,
     "detail": "Model result: Hold (replayed, match)."
   },
-  "human_record": null,
+  "human_record": {
+    "ok": true,
+    "detail": "Human action: record intact."
+  },
   "cdr": {
     "body": {
-      "bundle_id": "b_5b3ce1f4eb49",
+      "bundle_id": "b_5e7363063993",
       "case_id": "c_91d0c6",
       "cdr_version": "1",
-      "decision_id": "d_1081a5b22945",
+      "decision_id": "d_ce05e6974bd4",
       "decision_type": "fraud",
-      "fact_refs": [
-        "app-arjun.bank_branch_count_8w@1",
-        "app-arjun.bank_months_count@1",
-        "app-arjun.current_address_months_count@1",
-        "app-arjun.date_of_birth_distinct_emails_4w@1",
-        "app-arjun.days_since_request@1",
-        "app-arjun.device_distinct_emails_8w@1",
-        "app-arjun.device_os@1",
-        "app-arjun.email_is_free@1",
-        "app-arjun.foreign_request@1",
-        "app-arjun.has_other_cards@1",
-        "app-arjun.housing_status@1",
-        "app-arjun.intended_balcon_amount@1",
-        "app-arjun.keep_alive_session@1",
-        "app-arjun.name_email_similarity@1",
-        "app-arjun.payment_type@1",
-        "app-arjun.phone_home_valid@1",
-        "app-arjun.phone_mobile_valid@1",
-        "app-arjun.prev_address_months_count@1",
-        "app-arjun.proposed_credit_limit@1",
-        "app-arjun.session_length_in_minutes@1",
-        "app-arjun.source@1",
-        "app-arjun.velocity_24h@1",
-        "app-arjun.velocity_4w@1",
-        "app-arjun.velocity_6h@1",
-        "app-arjun.zip_count_4w@1"
-      ],
-      "inputs_digest": "81ff83ae749a0a5ee0eabb1f900b7ca683107c60dd8a9b8fb97f154b257f137a",
-      "issued_at": "2026-12-17T09:43:20+00:00",
-      "issuer_id": "sudhaar-demo-lender",
-      "issuer_key_fp": "56d74ed2add13814",
-      "kind": "model",
+      "fact_refs": [],
+      "inputs_digest": "911229959188da12835aaea0a18a6a8f07b84c53e492026917bdf894ece15484",
+      "issued_at": "2026-12-17T11:20:06+00:00",
+      "issuer_id": "retrace-demo-lender",
+      "issuer_key_fp": "4abf4ee7e48725e6",
+      "kind": "human",
       "model_sha256": "71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a",
-      "outcome": "Hold",
-      "parent_decision_id": null,
+      "outcome": "Released after identity check",
+      "parent_decision_id": "d_3f323a73a566",
       "policy_sha256": "a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952",
       "policy_version": "v1",
-      "prev_hash": null,
-      "result_digest": "4a4ccb992992f136ab21ab96ea5ee1141001247c8bc73b3e29f6bb011b59dc34",
-      "rule_fired": "X3",
-      "schema_version": "1.0.0",
+      "prev_hash": "25d70278c79b91259c9b411bf9409b6ff086b059d8dce09062ddd2d50f9ad59a",
+      "result_digest": "961cf74a504b29f5e8dd2e4c32f7fc8ee01b86c86501c5b7d6b58e00a24871e3",
+      "rule_fired": "human",
+      "schema_version": "1.1.0",
       "scorer": "local"
     },
-    "body_canonical": "{\"bundle_id\":\"b_5b3ce1f4eb49\",\"case_id\":\"c_91d0c6\",\"cdr_version\":\"1\",\"decision_id\":\"d_1081a5b22945\",\"decision_type\":\"fraud\",\"fact_refs\":[\"app-arjun.bank_branch_count_8w@1\",\"app-arjun.bank_months_count@1\",\"app-arjun.current_address_months_count@1\",\"app-arjun.date_of_birth_distinct_emails_4w@1\",\"app-arjun.days_since_request@1\",\"app-arjun.device_distinct_emails_8w@1\",\"app-arjun.device_os@1\",\"app-arjun.email_is_free@1\",\"app-arjun.foreign_request@1\",\"app-arjun.has_other_cards@1\",\"app-arjun.housing_status@1\",\"app-arjun.intended_balcon_amount@1\",\"app-arjun.keep_alive_session@1\",\"app-arjun.name_email_similarity@1\",\"app-arjun.payment_type@1\",\"app-arjun.phone_home_valid@1\",\"app-arjun.phone_mobile_valid@1\",\"app-arjun.prev_address_months_count@1\",\"app-arjun.proposed_credit_limit@1\",\"app-arjun.session_length_in_minutes@1\",\"app-arjun.source@1\",\"app-arjun.velocity_24h@1\",\"app-arjun.velocity_4w@1\",\"app-arjun.velocity_6h@1\",\"app-arjun.zip_count_4w@1\"],\"inputs_digest\":\"81ff83ae749a0a5ee0eabb1f900b7ca683107c60dd8a9b8fb97f154b257f137a\",\"issued_at\":\"2026-12-17T09:43:20+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"56d74ed2add13814\",\"kind\":\"model\",\"model_sha256\":\"71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a\",\"outcome\":\"Hold\",\"parent_decision_id\":null,\"policy_sha256\":\"a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952\",\"policy_version\":\"v1\",\"prev_hash\":null,\"result_digest\":\"4a4ccb992992f136ab21ab96ea5ee1141001247c8bc73b3e29f6bb011b59dc34\",\"rule_fired\":\"X3\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"}",
-    "signature": "CtKCmTmHmn/zpNudVH8ExtB38qKCX/IgJCLPmPczncmkzp9kkeoUPKXeJ470WlVDcFqOjGdeUsRnqXNiChSMAA==",
-    "issuer_key_fp": "56d74ed2add13814"
+    "body_canonical": "{\"bundle_id\":\"b_5e7363063993\",\"case_id\":\"c_91d0c6\",\"cdr_version\":\"1\",\"decision_id\":\"d_ce05e6974bd4\",\"decision_type\":\"fraud\",\"fact_refs\":[],\"inputs_digest\":\"911229959188da12835aaea0a18a6a8f07b84c53e492026917bdf894ece15484\",\"issued_at\":\"2026-12-17T11:20:06+00:00\",\"issuer_id\":\"retrace-demo-lender\",\"issuer_key_fp\":\"4abf4ee7e48725e6\",\"kind\":\"human\",\"model_sha256\":\"71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a\",\"outcome\":\"Released after identity check\",\"parent_decision_id\":\"d_3f323a73a566\",\"policy_sha256\":\"a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952\",\"policy_version\":\"v1\",\"prev_hash\":\"25d70278c79b91259c9b411bf9409b6ff086b059d8dce09062ddd2d50f9ad59a\",\"result_digest\":\"961cf74a504b29f5e8dd2e4c32f7fc8ee01b86c86501c5b7d6b58e00a24871e3\",\"rule_fired\":\"human\",\"schema_version\":\"1.1.0\",\"scorer\":\"local\"}",
+    "signature": "iLjX2G2+ZN+xUxEa1g0HdcoI3iuUIQml62x0BXQVez1eMXI9GW8DvjcEPwsaEgCWwpmnvHkNZ3bJHuoAZxh3DA==",
+    "issuer_key_fp": "4abf4ee7e48725e6"
   }
 }

@@ -53,5 +53,5 @@ class Api:
 
 @pytest.fixture
 def api(tmp_path, engine):
-    app = create_app(str(tmp_path / "test.db"), str(tmp_path / "keys"), engine)
+    app = create_app(str(tmp_path / "test.db"), str(tmp_path / "keys"), engine, api_key=None)
     return Api(app, app.state.build())

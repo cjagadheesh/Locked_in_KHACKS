@@ -9,7 +9,7 @@ import os
 
 from core.engine import CORE_VERSION
 
-log = logging.getLogger("sudhaar.scorer")
+log = logging.getLogger("retrace.scorer")
 
 
 def boto_invoke(function, region="ap-south-1", qualifier="live", timeout=3):
@@ -33,7 +33,7 @@ class Scorer:
     def __init__(self, engine, invoke=None):
         self.engine, self.invoke = engine, invoke
         self.last = "local"
-        function = os.environ.get("SUDHAAR_LAMBDA_FUNCTION")
+        function = os.environ.get("RETRACE_LAMBDA_FUNCTION")
         if invoke is None and function:
             try:
                 self.invoke = boto_invoke(function)
@@ -53,6 +53,8 @@ class Scorer:
                 expected = {"core_version": CORE_VERSION, "model_sha": self.engine.model_sha,
                             "policy_sha": self.engine.policy_sha}
                 wrong = [k for k, v in expected.items() if reply.get(k) != v]
+                wrong += [f"{k} dependencies" for k, v in reply["results"].items()
+                          if v.get("dependencies") != self.engine.dependencies(k)]  # calibration among them
                 if wrong:
                     log.error("Lambda result rejected, different %s", ", ".join(wrong))
                 else:

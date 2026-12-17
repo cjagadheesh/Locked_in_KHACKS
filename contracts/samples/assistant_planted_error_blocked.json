@@ -22,7 +22,8 @@
       "tool": "explain_decision",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -33,7 +34,8 @@
       "tool": "show_records",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -44,7 +46,8 @@
       "tool": "check_errors",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -55,7 +58,8 @@
       "tool": "my_alerts",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -66,7 +70,8 @@
       "tool": "bias_check",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -77,7 +82,8 @@
       "tool": "policy_info",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -88,7 +94,8 @@
       "tool": "how_to_contest",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -99,7 +106,8 @@
       "tool": "suggest_actions",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     }
   ],
@@ -108,17 +116,18 @@
     "tool_call": {
       "tool": "explain_decision",
       "decision_type": "credit",
-      "month": null
+      "month": null,
+      "field": null
     },
     "facts": [
       {
-        "id": "d_e447bd11eb5c",
+        "id": "d_10ad9f012030",
         "kind": "outcome.credit",
         "value": "Decline",
         "values": {}
       },
       {
-        "id": "d_e447bd11eb5c.credit.payment_history",
+        "id": "d_10ad9f012030.credit.payment_history",
         "kind": "reason",
         "value": "raises",
         "values": {
@@ -126,7 +135,7 @@
         }
       },
       {
-        "id": "d_e447bd11eb5c.credit.credit_limit",
+        "id": "d_10ad9f012030.credit.credit_limit",
         "kind": "reason",
         "value": "raises",
         "values": {
@@ -134,7 +143,7 @@
         }
       },
       {
-        "id": "d_e447bd11eb5c.credit.balance_use",
+        "id": "d_10ad9f012030.credit.balance_use",
         "kind": "reason",
         "value": "lowers",
         "values": {
@@ -147,8 +156,9 @@
     ],
     "fill_check": {
       "ok": false,
-      "detail": "A filled value does not match d_e447bd11eb5c.credit.payment_history."
+      "detail": "A filled value does not match d_10ad9f012030.credit.payment_history."
     },
-    "note": "Chosen with a button."
+    "note": "Chosen with a button.",
+    "tier": 3
   }
 }

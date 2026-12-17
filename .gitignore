@@ -1,6 +1,6 @@
 data/
 keys/
-artifacts/*_parity.json
+artifacts/**/*_parity.json
 .venv/
 __pycache__/
 build/

@@ -25,7 +25,7 @@ def test_application_and_dashboard():
  login('officer'); assert client.post('/api/credit-applications',json={'customer_id':'MZ0001','amount':50000,'purpose':'Education','tenure':12,'consent':True}).status_code==200
  assert client.post('/api/credit-applications',json={'customer_id':'MZ0001','amount':-1,'purpose':'Education','tenure':12,'consent':True}).status_code==422
  d=client.get('/api/dashboard').json(); assert d['total_customers']==50 and len(d['monthly'])==6
- assert client.get('/api/integration/health').json()['status']=='Sudhaar not connected'
+ assert client.get('/api/integration/health').json()['status']=='ReTrace not connected'
 
 def test_demo_scenario_evidence_and_suspicious_applications():
  from backend.main import Evidence, AccountApplication, FraudSignal
@@ -49,7 +49,7 @@ def test_opening_and_blind_reviewer():
  assert 'incomplete' in client.get('/api/fraud-applications/'+str(response.json()['id'])+'/model-input').json()['contract_status']
  login('reviewer'); assert client.get('/api/customers').status_code==403
  assert client.get('/api/account-applications').status_code==403
- assert all(a['status']=='Under review' for a in client.get('/api/credit-applications').json())
+ assert client.get('/api/credit-applications').status_code==403
 
 def test_origin_protection():
  assert client.post('/api/auth/login',json={'username':'admin','password':'MintzsDemo123!'},headers={'origin':'https://example.com'}).status_code==403

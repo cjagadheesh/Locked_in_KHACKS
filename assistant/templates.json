@@ -15,6 +15,14 @@
   "en": "About your suggestions:",
   "ta": null
  },
+ "heading.field": {
+  "en": "About your {field} records:",
+  "ta": null
+ },
+ "heading.month_field": {
+  "en": "About your {month} {field}:",
+  "ta": null
+ },
  "heading.month": {
   "en": "About your {month} record:",
   "ta": null
@@ -49,6 +57,10 @@
  },
  "outcome.fraud.Hold": {
   "en": "Your application is on hold for a quick identity check. This is not an accusation.",
+  "ta": null
+ },
+ "outcome.fraud.WasHeld": {
+  "en": "Your application was held for a quick identity check. That was not an accusation.",
   "ta": null
  },
  "outcome.recs.listed": {

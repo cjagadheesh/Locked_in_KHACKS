@@ -1,4 +1,4 @@
-"""AWS Lambda `sudhaar-decide`: scoring only. No database, no signing key, no network calls."""
+"""AWS Lambda `retrace-decide`: scoring only. No database, no signing key, no network calls."""
 from core.engine import CORE_VERSION, Engine
 
 _engine = None

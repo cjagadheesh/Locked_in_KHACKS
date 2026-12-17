@@ -1,0 +1,15 @@
+{
+ "ccf": 0.5,
+ "decline_pd": 0.40270127158085955,
+ "lgd": 0.75,
+ "name": "credit-policy",
+ "pending": "repair hypotheses and materiality floor, then joint freeze with recs-catalogue",
+ "review_pd": 0.15796870077331668,
+ "status": "draft",
+ "tier_el_rate_cuts": [
+  0.0778157327967349,
+  0.16325642636832025,
+  0.43512743704318313
+ ],
+ "version": "v1"
+}

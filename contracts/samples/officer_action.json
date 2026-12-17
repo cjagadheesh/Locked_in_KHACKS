@@ -1,20 +1,22 @@
 {
-  "decision_id": "d_efb63ad945f1",
+  "decision_id": "d_e1e24edb4dc3",
   "case_id": "c_2b8e44",
   "decision_type": "credit",
   "kind": "human",
   "outcome": "Confirmed: Approve",
+  "effective_outcome": "Confirmed: Approve",
+  "human_action": null,
   "pending_human": false,
   "rule_fired": "human",
   "policy_version": "v1",
-  "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+  "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
   "scorer": {
     "source": "local",
     "request_id": null
   },
-  "verify_code": "3F6269D950",
+  "verify_code": "0522D5E30D",
   "signature_valid": true,
-  "issued_at": "2026-12-17T09:43:21+00:00",
+  "issued_at": "2026-12-17T11:20:06+00:00",
   "current": true,
   "flags": []
 }

@@ -10,24 +10,19 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 
+from core import adapters
+from core.adapters import IntegrityError, check_features  # noqa: F401
 from core.features import (CREDIT_FEATURES, FRAUD_CATEGORICAL, FRAUD_INPUTS, _MINUS_ONE_IS_MISSING,
                            features_credit, features_fraud)
 from core.multiplicity import CREDIT_GROUPS, compare_models, credit_band
 from core.reasons import FRAUD_GROUPS, top_reason_ids
 from core.recs import recommend
 
-CORE_VERSION = "1.0.0"
-SCHEMA_VERSION = "1.0.0"
+CORE_VERSION = "1.1.0"
+SCHEMA_VERSION = "1.1.0"
 POINTS = 20 / math.log(2)
 ROOT = Path(__file__).resolve().parents[1]
-# never model inputs (plan §5.11 conformance 6)
-PROTECTED = {"sex", "age", "education", "marriage", "customer_age", "income", "employment_status",
-             "credit_risk_score"}
 ESSENTIAL_FRAUD = [f for f in FRAUD_INPUTS if f not in _MINUS_ONE_IS_MISSING | {"intended_balcon_amount"}]
-
-
-class IntegrityError(RuntimeError):
-    pass
 
 
 def sigmoid(z):
@@ -38,12 +33,9 @@ def _sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def check_features(key, declared, expected):
-    """Refuse a model at registration: protected inputs, or a schema the core does not produce."""
-    if {n.lower() for n in declared} & PROTECTED:
-        raise IntegrityError(f"{key} model is not deployable: it uses protected attributes")
-    if list(declared) != list(expected):
-        raise IntegrityError(f"{key} model expects different features from the decision core")
+def _sha_obj(obj):
+    """As training/common.py computes it for the manifests' policy_sha256."""
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 class Engine:
@@ -72,12 +64,18 @@ class Engine:
                  "recs": "recs-catalogue-v1.json"}
         self.policy = {k: read(Path(policies) / v) for k, v in paths.items()}
         self.policy_sha = {k: _sha(Path(policies) / v) for k, v in paths.items()}
+        for kind, users in (("credit", ("credit", "xgb")), ("fraud", ("fraud",))):
+            sha = _sha_obj(read(art / f"{kind}_policy.json"))
+            for user in users:
+                if self.manifest[user]["policy_sha256"] != sha:
+                    raise IntegrityError(f"the {user} manifest was computed under another {kind} policy")
         trained = read(art / "credit_policy.json")
         for key in ("review_pd", "decline_pd", "ccf", "lgd", "tier_el_rate_cuts"):
             assert self.policy["credit"][key] == trained[key], f"credit policy differs from training: {key}"
         trained = read(art / "fraud_policy.json")
         for key in ("verify_p", "hold_p"):
             assert self.policy["fraud"][key] == trained[key], f"fraud policy differs from training: {key}"
+        self.adapters = adapters.build(self.manifest, self.model_sha, self.policy)
 
     # ------------------------------------------------------------ shared
     def _explain(self, kind, X):
@@ -91,10 +89,25 @@ class Engine:
         start = cal["a"] * intercept + cal["b"]
         return start, terms, start + sum(terms.values())
 
+    def dependencies(self, decision_type):
+        """Everything besides the inputs that this decision depends on. Stored and signed with it, so replay can
+        tell "the same bundle is loaded" from "another one is"."""
+        models = {"credit": ("credit", "xgb"), "fraud": ("fraud",)}.get(decision_type, ("credit",))
+        policies = {"fraud": ("fraud",), "recs": ("credit", "recs")}.get(decision_type, ("credit",))
+        out = {"decision core": CORE_VERSION, "result schema": SCHEMA_VERSION}
+        for name in models:
+            calibration = self.manifest[name]["calibration"]
+            out[f"{name} model"] = self.model_sha[name]
+            out[f"{name} calibration"] = _sha_obj(calibration if name == "xgb" else calibration["ebm"])
+        if "xgb" in models:
+            out["xgb in use"] = "yes" if self.manifest["xgb"]["competing_models"] else "no"
+        return out | {f"{name} policy": self.policy_sha[name] for name in policies}
+
     def _base(self, decision_type, model, policy, **extra):
         return {"decision_type": decision_type, "kind": "model", "decision_core_version": CORE_VERSION,
                 "schema_version": SCHEMA_VERSION, "model_id": f"{model}-ebm", "model_sha256": self.model_sha[model],
                 "policy_version": self.policy[policy]["version"], "policy_sha256": self.policy_sha[policy],
+                "dependencies": self.dependencies(decision_type),
                 "inputs": [], "start_points": None, "intercept_logit": None, "terms": [], "total_logit": None,
                 "probability": None, "reason_ids": [], "requires_human": False, "human_review_reasons": [],
                 "second_opinion": None, "risk": None, "recs": None, "scorer": {"source": "local", "request_id": None},

@@ -5,6 +5,8 @@ from contextlib import contextmanager
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS person(case_id TEXT PRIMARY KEY, username TEXT UNIQUE, display_name TEXT,
   persona_label TEXT, dataset TEXT, attributes_json TEXT, account_id TEXT, credit_limit REAL);
+CREATE TABLE IF NOT EXISTS case_import(idempotency_key TEXT PRIMARY KEY, request_hash TEXT, case_id TEXT,
+  actor TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS credit_record(record_id TEXT, version INTEGER, case_id TEXT, month TEXT,
   status INTEGER, bill REAL, paid REAL, is_current INTEGER, created_at TEXT, PRIMARY KEY(record_id, version));
 CREATE UNIQUE INDEX IF NOT EXISTS one_current_record ON credit_record(record_id) WHERE is_current = 1;
@@ -42,7 +44,7 @@ CREATE TABLE IF NOT EXISTS audit_event(id INTEGER PRIMARY KEY AUTOINCREMENT, con
   actor TEXT, at TEXT, detail_json TEXT, signature TEXT);
 """
 
-_INSERT_ONLY = ["decision", "cdr", "fact_use", "review", "packet", "audit_event", "receipt"]
+_INSERT_ONLY = ["decision", "cdr", "fact_use", "review", "packet", "audit_event", "receipt", "case_import"]
 _FROZEN_COLUMNS = {"credit_record": "record_id, version, case_id, month, status, bill, paid",
                    "fraud_application": "application_id, version, case_id, fields_json"}
 

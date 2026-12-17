@@ -467,6 +467,14 @@
       "title": "Policy Sha256",
       "type": "string"
     },
+    "dependencies": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Versions and hashes of everything this decision depends on.",
+      "title": "Dependencies",
+      "type": "object"
+    },
     "inputs": {
       "items": {
         "$ref": "#/$defs/Input"
@@ -605,6 +613,7 @@
     "model_sha256",
     "policy_version",
     "policy_sha256",
+    "dependencies",
     "inputs",
     "outcome",
     "rule_fired",

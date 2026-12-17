@@ -19,7 +19,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-BOOT = int(os.environ.get("SUDHAAR_BOOT", "1000"))
+BOOT = int(os.environ.get("RETRACE_BOOT", "1000"))
 
 
 def recall_at_fpr(y, p, fpr=0.05):
@@ -172,6 +172,7 @@ def fraud():
     va_i, ca_i = df.index[df.month == 4], df.index[df.month == 5]
 
     def build(index):
+        guard_months(df.loc[index])
         columns = {c: [] for c in FRAUD_INPUTS}
         for row in df.loc[index, FRAUD_INPUTS].to_dict("records"):
             for name, (value, _) in features_fraud(row).items():
