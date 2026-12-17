@@ -4,9 +4,11 @@ Mintzs owns sign-in, customer profiles and banking records. ReTrace owns AI deci
 disputes; nothing it decides is copied here. The portal keeps the customer-to-case link and copies accepted
 corrections back as new record versions. Application challenges (customer_portal.py) stay a separate, manual process.
 
-Role, actor and case always come from the session. Response bodies are ReTrace's own (see ../contracts).
+Role, actor and case always come from the session. Response bodies are ReTrace's own; `upstream` names the ReTrace
+operation behind each route, and scripts/export_contract.py turns that into contracts/retrace-openapi.json.
 """
 import json
+import re
 import secrets
 from datetime import date
 from typing import Annotated, Literal, Optional, Union
@@ -20,8 +22,8 @@ from sqlalchemy.orm import Session
 
 from backend import retrace_client
 from backend.customer_portal import customer_auth
-from backend.main import (Account, Audit, Base, Consent, CreditRecord, Customer, Version, app, engine, getdb, latest,
-                          log, now, roles)
+from backend.main import (Account, Audit, Base, Consent, CreditRecord, Customer, Evidence, Version, app, engine, getdb,
+                          latest, log, now, roles)
 from backend.retrace_client import SYSTEM, Actor, RetraceError
 
 READERS = ("officer", "auditor", "admin")
@@ -80,6 +82,15 @@ def send(method, path, actor, **kw):
     return Response(r.content, media_type=r.headers.get("content-type", "application/json"))
 
 
+def upstream(operation, **adds):
+    """For the API contract: the ReTrace operation whose answer this route returns, plus fields added here."""
+    return {"x-retrace": operation, "x-adds": adds}
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
 # ---------------------------------------------------------------- import
 def import_body(db, customer, account, account_ref):
     records = sorted((r for r in latest(db) if r.account_id == account.id), key=lambda r: r.month)[-6:]
@@ -101,7 +112,13 @@ class ImportRequest(BaseModel):
     consent: bool
 
 
-@staff.post("/customers/{cid}/import")
+class Imported(Strict):
+    customer_id: str
+    case_id: str
+    created: bool
+
+
+@staff.post("/customers/{cid}/import", response_model=Imported)
 def import_customer(cid: str, body: ImportRequest, db: Session = Depends(getdb), u=Depends(roles("admin"))):
     """Creates the customer's case and its first scored, signed decisions. Safe to repeat."""
     customer = db.get(Customer, cid)
@@ -192,7 +209,12 @@ def catch_up(db, link):
         try_sync(db, link)
 
 
-@staff.post("/sync")
+class SyncState(Strict):
+    customer_id: str
+    status: Literal["synchronized", "pending", "conflict"]
+
+
+@staff.post("/sync", response_model=list[SyncState])
 def sync_all(db: Session = Depends(getdb), u=Depends(roles("admin"))):
     links = db.query(RetraceLink).filter(RetraceLink.case_id.isnot(None)).all()
     out = [{"customer_id": link.customer_id, "status": try_sync(db, link)} for link in links]
@@ -201,14 +223,22 @@ def sync_all(db: Session = Depends(getdb), u=Depends(roles("admin"))):
 
 
 # ---------------------------------------------------------------- staff: reading and officer actions
-@staff.get("/cases")
+class CaseRow(Strict):
+    customer_id: str
+    case_id: Optional[str]
+    state: Literal["linked", "import pending"]
+    records: Literal["synchronized", "pending"]
+    created_at: str
+
+
+@staff.get("/cases", response_model=list[CaseRow])
 def cases(db: Session = Depends(getdb), u=Depends(roles(*READERS))):
     return [{"customer_id": x.customer_id, "case_id": x.case_id, "state": "linked" if x.case_id else "import pending",
              "records": "pending" if x.sync_pending else "synchronized", "created_at": x.created_at}
             for x in db.query(RetraceLink).order_by(RetraceLink.customer_id)]
 
 
-@staff.get("/customers/{cid}/inbox")
+@staff.get("/customers/{cid}/inbox", openapi_extra=upstream("GET /cases/{case_id}/inbox"))
 def customer_inbox(cid: str, db: Session = Depends(getdb), u=Depends(roles(*READERS))):
     link = linked(db, cid)
     catch_up(db, link)
@@ -220,7 +250,7 @@ class DecideRequest(BaseModel):
     types: list[Literal["credit", "risk", "recs"]] = Field(min_length=1)
 
 
-@staff.post("/customers/{cid}/decide")
+@staff.post("/customers/{cid}/decide", openapi_extra=upstream("POST /cases/{case_id}/decide"))
 def decide(cid: str, body: DecideRequest, db: Session = Depends(getdb), u=Depends(roles("officer"))):
     link = linked(db, cid)
     out = send("POST", f"/cases/{link.case_id}/decide", employee_actor(u), json=body.model_dump())
@@ -235,15 +265,20 @@ def safe(value):
     return value
 
 
-@staff.get("/decisions/{decision_id}")
+@staff.get("/decisions/{decision_id}", openapi_extra=upstream("GET /statements/{decision_id}"))
 def decision(decision_id: str, db: Session = Depends(getdb), u=Depends(roles(*READERS))):
     log(db, u, "ReTrace decision accessed", "decision", decision_id)
     return send("GET", f"/statements/{safe(decision_id)}", employee_actor(u))
 
 
-@staff.get("/decisions/{decision_id}/lineage/{term}")
+@staff.get("/decisions/{decision_id}/lineage/{term}", openapi_extra=upstream("GET /statements/{decision_id}/lineage/{term}"))
 def decision_lineage(decision_id: str, term: str, u=Depends(roles(*READERS))):
     return send("GET", f"/statements/{safe(decision_id)}/lineage/{safe(term)}", employee_actor(u))
+
+
+@staff.get("/alerts/{alert_id}", openapi_extra=upstream("GET /alerts/{alert_id}"))
+def alert(alert_id: str, u=Depends(roles(*READERS))):
+    return send("GET", f"/alerts/{safe(alert_id)}", employee_actor(u))
 
 
 class OfficerAction(BaseModel):
@@ -252,14 +287,14 @@ class OfficerAction(BaseModel):
     outcome: Optional[str] = Field(None, max_length=100)
 
 
-@staff.post("/decisions/{decision_id}/action")
+@staff.post("/decisions/{decision_id}/action", openapi_extra=upstream("POST /decisions/{decision_id}/officer-action"))
 def officer_action(decision_id: str, body: OfficerAction, db: Session = Depends(getdb), u=Depends(roles("officer"))):
     out = send("POST", f"/decisions/{safe(decision_id)}/officer-action", employee_actor(u), json=body.model_dump())
     log(db, u, "ReTrace officer action", "decision", decision_id, body.action)
     return out
 
 
-@staff.get("/officer/queue")
+@staff.get("/officer/queue", openapi_extra=upstream("GET /officer/queue", customer_id="string|null"))
 def officer_queue(db: Session = Depends(getdb), u=Depends(roles(*READERS))):
     customers = {x.case_id: x.customer_id for x in db.query(RetraceLink)}
     rows = retrace_client.client().call("GET", "/officer/queue", employee_actor(u)).json()
@@ -268,15 +303,75 @@ def officer_queue(db: Session = Depends(getdb), u=Depends(roles(*READERS))):
 
 # ---------------------------------------------------------------- staff: blind dispute review
 # A reviewer gets ReTrace's blind answers and nothing the portal knows about the customer.
-@staff.get("/disputes")
+@staff.get("/disputes", openapi_extra=upstream("GET /contests"))
 def dispute_queue(u=Depends(roles("reviewer"))):
     return send("GET", "/contests", employee_actor(u))
 
 
-@staff.get("/disputes/{dispute_id}/verification")
+@staff.get("/disputes/{dispute_id}/verification", openapi_extra=upstream("GET /contests/{contest_id}/verification"))
 def verification(dispute_id: str, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
     log(db, u, "ReTrace dispute opened", "dispute", dispute_id)
     return send("GET", f"/contests/{safe(dispute_id)}/verification", employee_actor(u))
+
+
+FIELDS = {"status": "repayment_status", "bill": "bill", "paid": "payment"}  # ReTrace's names: ours
+STATEMENT = re.compile(r"Simulated independent statement for account (\S+), (\d{4}-\d{2}), "
+                       r"(repayment_status|bill|payment)\. Original bank value: -?[\d.]+\. *")
+
+
+class RecordVersion(Strict):
+    version: int
+    status: int
+    bill: float
+    paid: float
+    source: str
+    recorded_at: str
+
+
+class BankStatement(Strict):
+    reference: str = Field(description="Can be quoted as the verdict's confirmation_ref.")
+    kind: Literal["Simulated independent statement"]
+    shows: float
+
+
+class BankEvidence(Strict):
+    """The bank's file on the one disputed value. Nothing about who the customer is, what a model said or what a
+    correction would change."""
+    dispute_id: str
+    month: str
+    field: Literal["status", "bill", "paid"]
+    record_versions: list[RecordVersion] = Field(description="The disputed month, oldest first.")
+    previous_month_bill: Optional[float] = Field(description="A month's payment covers the previous month's bill.")
+    statements: list[BankStatement] = Field(description="Only statements about this month and field. May be empty.")
+
+
+@staff.get("/disputes/{dispute_id}/bank-evidence", response_model=BankEvidence)
+def bank_evidence(dispute_id: str, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
+    """For the reviewer of an open record dispute. Fields are listed one by one above; free text from the bank's file
+    (correction reasons, evidence descriptions) is never passed on, because it can name the customer."""
+    api = retrace_client.client()
+    contest = api.call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
+    link = db.query(RetraceLink).filter_by(case_id=contest["case_id"]).first()
+    if not link or contest["type"] != "record_dispute":
+        raise HTTPException(404, "There is no bank evidence for this dispute")
+    if contest["status"] not in ("Submitted", "UnderReview", "NeedsEvidence", "Accepted"):
+        raise HTTPException(409, "This dispute is closed")
+    # Asked as the reviewer, so ReTrace applies its own rules and logs who opened the dispute.
+    facts = api.call("GET", f"/contests/{dispute_id}/verification", employee_actor(u)).json()
+    month, field = facts["facts"]["month"], facts["field"]
+    versions = db.query(CreditRecord).filter_by(account_id=link.account_id, month=month).order_by(CreditRecord.version)
+    earlier = [r for r in latest(db) if r.account_id == link.account_id and r.month < month]
+    statements = []
+    for e in db.query(Evidence).filter_by(customer_id=link.customer_id).order_by(Evidence.id):
+        found = STATEMENT.fullmatch(e.description or "")
+        if found and found.groups() == (link.account_id, month, FIELDS[field]):
+            statements.append({"reference": f"EV-{e.id}", "kind": "Simulated independent statement",
+                               "shows": float(e.correct_value)})
+    log(db, u, "Bank evidence accessed", "dispute", dispute_id)
+    return {"dispute_id": dispute_id, "month": month, "field": field, "statements": statements,
+            "previous_month_bill": max(earlier, key=lambda r: r.month).bill if earlier else None,
+            "record_versions": [{"version": r.version, "status": r.repayment_status, "bill": r.bill, "paid": r.payment,
+                                 "source": r.source, "recorded_at": r.created_at} for r in versions]}
 
 
 class Verdict(BaseModel):
@@ -286,7 +381,7 @@ class Verdict(BaseModel):
     confirmation_ref: Optional[str] = Field(None, max_length=80)
 
 
-@staff.post("/disputes/{dispute_id}/verdict")
+@staff.post("/disputes/{dispute_id}/verdict", openapi_extra=upstream("POST /contests/{contest_id}/verdict"))
 def verdict(dispute_id: str, body: Verdict, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
     out = send("POST", f"/contests/{safe(dispute_id)}/verdict", employee_actor(u),
                json=body.model_dump(exclude={"version"}), headers={"If-Match": str(body.version)})
@@ -294,7 +389,7 @@ def verdict(dispute_id: str, body: Verdict, db: Session = Depends(getdb), u=Depe
     return out
 
 
-@staff.get("/disputes/{dispute_id}/impact")
+@staff.get("/disputes/{dispute_id}/impact", openapi_extra=upstream("GET /contests/{contest_id}/impact"))
 def impact(dispute_id: str, u=Depends(roles("reviewer"))):
     """ReTrace answers only between an accepting verdict and the commit."""
     return send("GET", f"/contests/{safe(dispute_id)}/impact", employee_actor(u))
@@ -304,7 +399,8 @@ class Commit(BaseModel):
     version: int
 
 
-@staff.post("/disputes/{dispute_id}/commit")
+@staff.post("/disputes/{dispute_id}/commit",
+            openapi_extra=upstream("POST /contests/{contest_id}/commit", bank_records="synchronized|pending|conflict"))
 def commit(dispute_id: str, body: Commit, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
     """ReTrace corrects the record and decides again; then the correction is copied into the bank's records."""
     api = retrace_client.client()
@@ -321,46 +417,94 @@ def commit(dispute_id: str, body: Commit, db: Session = Depends(getdb), u=Depend
     return {**done, "bank_records": state}
 
 
-@staff.get("/disputes/{dispute_id}")
+@staff.get("/disputes/{dispute_id}", openapi_extra=upstream("GET /contests/{contest_id}"))
 def dispute(dispute_id: str, u=Depends(roles(*READERS))):
     return send("GET", f"/contests/{safe(dispute_id)}", employee_actor(u))
 
 
-@staff.get("/disputes/{dispute_id}/packet")
+@staff.get("/disputes/{dispute_id}/packet", openapi_extra=upstream("GET /contests/{contest_id}/packet"))
 def packet(dispute_id: str, format: Literal["json", "print"] = "json", u=Depends(roles(*READERS))):
     return send("GET", f"/contests/{safe(dispute_id)}/packet", employee_actor(u), params={"format": format})
 
 
-@staff.get("/compare")
+@staff.get("/compare", openapi_extra=upstream("GET /compare"))
 def compare(old: str, new: str, u=Depends(roles("reviewer", *READERS))):
     """A reviewer gets this only for decisions that followed from their own verdict (ReTrace checks)."""
     return send("GET", "/compare", employee_actor(u), params={"old": old, "new": new})
 
 
-@staff.get("/verify/{code}")
+@staff.get("/verify/{code}", openapi_extra=upstream("GET /verify/{code}"))
 def verify(code: str, u=Depends(roles(*READERS))):
     return send("GET", f"/verify/{safe(code)}", employee_actor(u))
 
 
+@staff.get("/issuer-key", openapi_extra=upstream("GET /keys/issuer"))
+def issuer_key(u=Depends(roles(*READERS))):
+    """The public key that checks every signature. Public by design."""
+    return send("GET", "/keys/issuer", None)
+
+
 # ---------------------------------------------------------------- customer: only their own case
-@person.get("/inbox")
+@person.get("/inbox", openapi_extra=upstream("GET /cases/{case_id}/inbox"))
 def my_inbox(db: Session = Depends(getdb), link=Depends(customer_link)):
     catch_up(db, link)
     return send("GET", f"/cases/{link.case_id}/inbox", as_customer(link))
 
 
-@person.get("/decisions/{decision_id}")
+@person.get("/decisions/{decision_id}", openapi_extra=upstream("GET /statements/{decision_id}"))
 def my_decision(decision_id: str, link=Depends(customer_link)):
     return send("GET", f"/statements/{safe(decision_id)}", as_customer(link))
 
 
-@person.get("/decisions/{decision_id}/lineage/{term}")
+@person.get("/decisions/{decision_id}/lineage/{term}", openapi_extra=upstream("GET /statements/{decision_id}/lineage/{term}"))
 def my_lineage(decision_id: str, term: str, link=Depends(customer_link)):
     return send("GET", f"/statements/{safe(decision_id)}/lineage/{safe(term)}", as_customer(link))
 
 
-class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+@person.get("/alerts/{alert_id}", openapi_extra=upstream("GET /alerts/{alert_id}"))
+def my_alert(alert_id: str, link=Depends(customer_link)):
+    return send("GET", f"/alerts/{safe(alert_id)}", as_customer(link))
+
+
+class Feedback(Strict):
+    reason_code: Literal["not_affordable", "already_doing", "not_relevant", "other"]
+
+
+@person.post("/alerts/{alert_id}/dismiss", openapi_extra=upstream("POST /alerts/{alert_id}/dismiss"))
+def dismiss_alert(alert_id: str, body: Feedback, link=Depends(customer_link)):
+    return send("POST", f"/alerts/{safe(alert_id)}/dismiss", as_customer(link), json=body.model_dump())
+
+
+@person.post("/decisions/{decision_id}/recommendations/{action_id}/feedback",
+             openapi_extra=upstream("POST /recommendations/{item}/feedback"))
+def not_suitable(decision_id: str, action_id: str, body: Feedback, link=Depends(customer_link)):
+    """Hides one suggestion and shows the next. Returns the remaining suggestions; no decision changes."""
+    return send("POST", f"/recommendations/{safe(decision_id)}:{safe(action_id)}/feedback", as_customer(link),
+                json=body.model_dump())
+
+
+class Question(Strict):
+    """Send a question or a chip. Chips come from the previous answer, so start without a model with explain_decision."""
+    question: Optional[str] = Field(None, max_length=300)
+    chip: Optional[dict] = Field(None, description="{tool, decision_type, args} from an answer's chips.")
+    plant_error: bool = Field(False, description="The labelled test button: corrupts one value to show the block.")
+
+
+@person.post("/ask", openapi_extra=upstream("POST /assistant/ask"))
+def ask(body: Question, link=Depends(customer_link)):
+    """Ask ReTrace about this customer's own case. Read-only."""
+    return send("POST", "/assistant/ask", as_customer(link), json=body.model_dump())
+
+
+@person.get("/assistant", openapi_extra=upstream("GET /health/assistant"))
+def assistant(link=Depends(customer_link)):
+    """Whether the local language model is running. Without it, Ask ReTrace still answers through chips."""
+    return send("GET", "/health/assistant", None)
+
+
+@person.get("/issuer-key", openapi_extra=upstream("GET /keys/issuer"))
+def my_issuer_key(link=Depends(customer_link)):
+    return send("GET", "/keys/issuer", None)
 
 
 class Claim(Strict):
@@ -380,7 +524,7 @@ class DisputeCreate(Strict):
     from_alert_id: Optional[str] = None
 
 
-@person.post("/disputes")
+@person.post("/disputes", openapi_extra=upstream("POST /contests"))
 def open_dispute(body: DisputeCreate, db: Session = Depends(getdb), link=Depends(customer_link)):
     out = send("POST", "/contests", as_customer(link), json=body.model_dump(exclude={"request_id"}),
                headers={"Idempotency-Key": body.request_id})
@@ -390,7 +534,7 @@ def open_dispute(body: DisputeCreate, db: Session = Depends(getdb), link=Depends
     return out
 
 
-@person.get("/disputes/{dispute_id}")
+@person.get("/disputes/{dispute_id}", openapi_extra=upstream("GET /contests/{contest_id}"))
 def my_dispute(dispute_id: str, link=Depends(customer_link)):
     return send("GET", f"/contests/{safe(dispute_id)}", as_customer(link))
 
@@ -399,27 +543,27 @@ class EvidenceAdd(Strict):
     reference: str = Field(min_length=3, max_length=80)
 
 
-@person.post("/disputes/{dispute_id}/evidence")
+@person.post("/disputes/{dispute_id}/evidence", openapi_extra=upstream("POST /contests/{contest_id}/evidence"))
 def add_evidence(dispute_id: str, body: EvidenceAdd, link=Depends(customer_link)):
     return send("POST", f"/contests/{safe(dispute_id)}/evidence", as_customer(link), json=body.model_dump())
 
 
-@person.post("/disputes/{dispute_id}/preview")
+@person.post("/disputes/{dispute_id}/preview", openapi_extra=upstream("POST /contests/{contest_id}/preview"))
 def preview(dispute_id: str, link=Depends(customer_link)):
     return send("POST", f"/contests/{safe(dispute_id)}/preview", as_customer(link))
 
 
-@person.get("/disputes/{dispute_id}/packet")
+@person.get("/disputes/{dispute_id}/packet", openapi_extra=upstream("GET /contests/{contest_id}/packet"))
 def my_packet(dispute_id: str, format: Literal["json", "print"] = "json", link=Depends(customer_link)):
     return send("GET", f"/contests/{safe(dispute_id)}/packet", as_customer(link), params={"format": format})
 
 
-@person.get("/compare")
+@person.get("/compare", openapi_extra=upstream("GET /compare"))
 def my_compare(old: str, new: str, link=Depends(customer_link)):
     return send("GET", "/compare", as_customer(link), params={"old": old, "new": new})
 
 
-@person.get("/verify/{code}")
+@person.get("/verify/{code}", openapi_extra=upstream("GET /verify/{code}"))
 def my_verify(code: str, link=Depends(customer_link)):
     r = retrace_client.client().call("GET", f"/verify/{safe(code)}", as_customer(link))
     if r.json()["cdr"]["body"]["case_id"] != link.case_id:
