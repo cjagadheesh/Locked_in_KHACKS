@@ -1,0 +1,13 @@
+# Implementation checklist
+- [x] Project structure, SQLite WAL database, and reproducible initial 50-customer seed
+- [x] Synthetic scenario evidence and suspicious account-opening records for the intended customer groups
+- [x] Authentication, initial role policy, access audit events, login throttling, and browser origin checks
+- [x] Customer directory, repayment filter, financial history and versioned corrections
+- [x] Application creation, account-opening details and simulated bureau
+- [x] Dashboard totals and requested chart categories
+- [x] Deferred, documented placeholders for eight future Sudhaar operations
+- [ ] Complete full account-opening schema and agree BAF encodings with the model team
+- [ ] Complete live Sudhaar client and agreed request/response contracts
+- [ ] Full customer/account editing, streamlined correction forms, and end-to-end review workflow
+- [ ] Modularize backend, add database migrations and enforce concurrency-safe versioning
+- [ ] Comprehensive automated/browser tests and production security hardening
