@@ -1,4 +1,6 @@
 """The whole workflow with both backends running, over HTTP, with the real models. See live.py."""
+import subprocess
+import sys
 from pathlib import Path
 
 import httpx
@@ -67,9 +69,15 @@ def test_whole_workflow(servers):
                  "ca00021", f'"{before["credit"]["outcome"].lower()}"'):
         assert word not in shown, word
     officer("POST", f"{STAFF}/disputes/{dispute}/commit", {"version": facts["version"]}, status=403)
-    accepted = reviewer("POST", f"{STAFF}/disputes/{dispute}/verdict", {
-        "version": facts["version"], "verdict": "accept", "rationale": "The slip matches the ledger.",
-        "confirmation_ref": "LEDGER-77"})
+    verdict = {"version": facts["version"], "verdict": "accept", "rationale": "The slip matches the ledger."}
+    reviewer("POST", f"{STAFF}/disputes/{dispute}/verdict", {**verdict, "confirmation_ref": "LEDGER-77"}, status=409)
+    subprocess.run([sys.executable, "-c", "from backend.main import Evidence, SessionLocal\n"
+                    "with SessionLocal() as db:\n db.add(Evidence(customer_id='MZ0021', correct_value='0', description="
+                    "'Simulated independent statement for account CA00021, 2026-10, repayment_status. "
+                    "Original bank value: 2. '))\n db.commit()"],
+                   cwd=portal.cwd, env=portal.env, check=True, capture_output=True)
+    (shown,) = reviewer("GET", f"{STAFF}/disputes/{dispute}/bank-evidence")["statements"]
+    accepted = reviewer("POST", f"{STAFF}/disputes/{dispute}/verdict", {**verdict, "confirmation_ref": shown["reference"]})
     assert accepted["status"] == "Accepted" and accepted["from_alert_id"] is None
     reviewer("POST", f"{STAFF}/disputes/{dispute}/commit", {"version": 1}, status=409)
     done = reviewer("POST", f"{STAFF}/disputes/{dispute}/commit", {"version": accepted["version"]})

@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend import retrace_client
-from backend.main import Audit, CreditRecord, Evidence, SessionLocal, app
+from backend.main import Account, Audit, CreditRecord, Employee, Evidence, SessionLocal, app
 from backend.retrace import RetraceLink
 
 KEY = "unit-test-service-key-000001"
@@ -84,9 +84,21 @@ def employee(user):
     return c
 
 
-def accept_fake_dispute(dispute_id):
+def add_statement(cid, shows, month="2026-11", field="repayment_status"):
+    """The bank's simulated independent statement. Returns its reference."""
+    with SessionLocal() as db:
+        account = db.query(Account).filter_by(customer_id=cid).one().id
+        e = Evidence(customer_id=cid, correct_value=str(shows), description=(
+            f"Simulated independent statement for account {account}, {month}, {field}. Original bank value: 0. "))
+        db.add(e)
+        db.commit()
+        return f"EV-{e.id}"
+
+
+def accept_fake_dispute(dispute_id, cid):
+    reference = add_statement(cid, 1)
     response = employee("reviewer").post(f"/api/retrace/disputes/{dispute_id}/verdict", json={
-        "version": 1, "verdict": "accept", "rationale": "Evidence verified", "confirmation_ref": "test-evidence"})
+        "version": 1, "verdict": "accept", "rationale": "Evidence verified", "confirmation_ref": reference})
     assert response.status_code == 200
 
 
@@ -190,8 +202,8 @@ def test_identity_comes_from_the_session_only(fake):
 
 
 def test_every_route_needs_the_right_session(fake):
-    accept_fake_dispute("ct_1")
     bring_in("MZ0016")
+    accept_fake_dispute("ct_1", "MZ0016")
     allowed = {  # (method, path): staff roles
         ("post", "/customers/MZ0016/import"): {"admin"}, ("post", "/sync"): {"admin"},
         ("get", "/cases"): {"admin", "officer", "auditor"},
@@ -310,8 +322,8 @@ def test_application_challenges_stay_manual(fake):
 
 
 def test_commit_copies_the_correction_once(fake):
-    accept_fake_dispute("ct_1")
     bring_in("MZ0023")
+    accept_fake_dispute("ct_1", "MZ0023")
     change(fake, "c_1", 1)
     r = employee("reviewer").post("/api/retrace/disputes/ct_1/commit", json={"version": 3})
     assert r.status_code == 200 and r.json()["bank_records"] == "synchronized"
@@ -325,8 +337,8 @@ def test_commit_copies_the_correction_once(fake):
 
 
 def test_failed_copy_is_retried_on_the_next_read(fake):
-    accept_fake_dispute("ct_1")
     bring_in("MZ0024")
+    accept_fake_dispute("ct_1", "MZ0024")
     change(fake, "c_1", 1)
     fake.fail["GET /cases/c_1/records"] = timeout
     r = employee("reviewer").post("/api/retrace/disputes/ct_1/commit", json={"version": 3})
@@ -340,8 +352,8 @@ def test_failed_copy_is_retried_on_the_next_read(fake):
 
 
 def test_lost_commit_answer_is_still_copied(fake):
-    accept_fake_dispute("ct_1")
     bring_in("MZ0025")
+    accept_fake_dispute("ct_1", "MZ0025")
     change(fake, "c_1", 1)                          # ReTrace did commit
     fake.fail["POST /contests"] = timeout
     assert employee("reviewer").post("/api/retrace/disputes/ct_1/commit", json={"version": 3}).status_code == 502
@@ -358,7 +370,11 @@ def test_conflicting_records_are_reported_not_overwritten(fake):
 
 
 def test_dispute_of_an_unknown_case_is_not_committed(fake):
-    accept_fake_dispute("ct_9")
+    with SessionLocal() as db:
+        reviewer = db.query(Employee).filter_by(username="reviewer").one().id
+        db.add(Audit(employee_id=reviewer, action="ReTrace dispute verdict", entity="dispute", entity_id="ct_9",
+                     details="accept", created_at="2026-01-01T00:00:00Z"))
+        db.commit()
     assert employee("reviewer").post("/api/retrace/disputes/ct_9/commit", json={"version": 1}).status_code == 404
     assert not any(c["path"].endswith("/commit") for c in fake.calls)
 
@@ -412,6 +428,28 @@ def test_bank_evidence_only_for_open_record_disputes(fake, change, status):
     assert employee("reviewer").get("/api/retrace/disputes/ct_9/bank-evidence").status_code in (404, 409)
 
 
+def test_accepting_needs_a_bank_statement_that_shows_the_claim(fake):
+    bring_in("MZ0038")                              # the claim: November status is 1
+    good, other_value = add_statement("MZ0038", 1), add_statement("MZ0038", 2)
+    other_month, other_field = add_statement("MZ0038", 1, "2026-10"), add_statement("MZ0038", 1, field="payment")
+    other_customer = add_statement("MZ0039", 1)
+    reviewer = employee("reviewer")
+
+    def verdict(reference, kind="accept", dispute="ct_1"):
+        return reviewer.post(f"/api/retrace/disputes/{dispute}/verdict", json={
+            "version": 1, "verdict": kind, "rationale": "Looked at the file", "confirmation_ref": reference}).status_code
+
+    for made_up in (None, "", "EV-check", "EV-999999", good.lower(), other_value, other_month, other_field,
+                    other_customer):
+        assert verdict(made_up) == 409, made_up
+    assert verdict(good, dispute="ct_9") == 404     # no customer of this bank
+    assert not any(c["path"].endswith("/verdict") for c in fake.calls)
+    fake.type = "identity_claim"
+    assert verdict(good) == 404
+    fake.type = "record_dispute"
+    assert verdict(good) == 200 and verdict(None, "reject") == 200 and verdict(None, "request_evidence") == 200
+
+
 # ---------------------------------------------------------------- alerts, suggestions, Ask ReTrace
 def test_customer_actions_reach_the_right_operation(fake):
     bring_in("MZ0037")
@@ -452,7 +490,7 @@ def test_contract_file_is_current():
 
 def test_demo_customers_can_be_added_twice():
     from backend import demo_customers
-    from backend.main import Account, Customer
+    from backend.main import Customer
     demo_customers.main(), demo_customers.main()
     with SessionLocal() as db:
         for cid, c in demo_customers.CUSTOMERS.items():

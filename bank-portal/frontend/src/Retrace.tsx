@@ -1,4 +1,205 @@
-import React,{useEffect,useState} from 'react';
-type Data=Record<string,any>;const call=async(path:string,options:RequestInit={})=>{const r=await fetch('/api/retrace'+path,{credentials:'include',headers:{'Content-Type':'application/json'},...options});let data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof data.detail==='string'?data.detail:'ReTrace request failed');return data};const post=(p:string,data:any)=>call(p,{method:'POST',body:JSON.stringify(data)});const text=(v:any)=>v?.en??v??'';
-export default function Retrace({user}:{user:Data}){const[tab,setTab]=useState(user.role==='reviewer'?'blind':user.role==='admin'?'import':'officer'),[cases,setCases]=useState<Data[]>([]),[customers,setCustomers]=useState<Data[]>([]),[queue,setQueue]=useState<Data[]>([]),[selected,setSelected]=useState(''),[consent,setConsent]=useState(false),[detail,setDetail]=useState<Data|null>(null),[err,setErr]=useState(''),[message,setMessage]=useState(''),[rationale,setRationale]=useState(''),[verdict,setVerdict]=useState('request_evidence'),[confirmation,setConfirmation]=useState(''),[action,setAction]=useState('confirm'),[outcome,setOutcome]=useState(''),[code,setCode]=useState(''),[proof,setProof]=useState<Data|null>(null),[accepted,setAccepted]=useState<Data|null>(null);const load=async()=>{setErr('');try{if(user.role==='reviewer'){setQueue(await call('/disputes'));return}const [links,officer]=await Promise.all([call('/cases'),call('/officer/queue')]);setCases(links);setQueue(officer);if(user.role==='admin'){const r=await fetch('/api/customers',{credentials:'include'});if(r.ok)setCustomers(await r.json())}}catch(e:any){setErr(e.message)}};useEffect(()=>{void load()},[user.role]);const run=async(fn:()=>Promise<any>,success?:string)=>{setErr('');setMessage('');try{const x=await fn();if(success)setMessage(success);return x}catch(e:any){setErr(e.message);return null}};return <><div className="heading"><div><div className="eyebrow">ACCOUNTABILITY WORKSPACE</div><h1>ReTrace</h1><p>Review assessments and record disputes through the bank backend.</p></div></div>{err&&<div className="error" role="alert">{err}</div>}{message&&<div className="notice" role="status">{message}</div>}<div className="tabs">{(user.role==='reviewer'?[['blind','Blind review']]:[...(user.role==='admin'?[['import','Customer import']]:[]),['officer','Officer queue'],['cases','Linked customers'],['verify','Verify decision']]).map(([id,label])=><button key={id} className={tab===id?'selected':''} onClick={()=>{setTab(id);setDetail(null);setProof(null);setErr('')}}>{label}</button>)}</div>{tab==='import'&&<div className="card detail-card"><h2>Import a customer</h2><p>With consent, share the latest six credit records with ReTrace. Imported records can only be corrected through a ReTrace dispute.</p><div className="detail-list"><label>Customer <select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Choose a customer</option>{customers.map(c=><option value={c.id} key={c.id}>{c.id} · {c.name}</option>)}</select></label><label className="checkbox"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Customer consent has been obtained for this assessment</label></div><button className="primary" disabled={!selected||!consent} onClick={async()=>{let x=await run(()=>post(`/customers/${encodeURIComponent(selected)}/import`,{consent:true}),'Customer imported into ReTrace.');if(x){setConsent(false);await load()}}}>Import with consent</button></div>}{tab==='cases'&&<div className="card detail-card"><h2>Linked customers</h2>{cases.length?cases.map(c=><div className="detail-list" key={c.customer_id}><div><span>{c.customer_id} · {c.state} · records {c.records}</span><button className="outline" onClick={async()=>setDetail(await run(()=>call(`/customers/${encodeURIComponent(c.customer_id)}/inbox`)))}>View decisions</button></div></div>):<p>No imported customers yet.</p>}{detail?.decisions&&<div className="detail-list">{detail.decisions.map((d:Data)=><div key={d.decision_id}><span>{d.decision_type} · {d.effective_outcome} {d.pending_human?'· awaiting officer':''}</span><button className="outline" onClick={async()=>setProof(await run(()=>call('/decisions/'+encodeURIComponent(d.decision_id))))}>View explanation</button></div>)}</div>}{proof&&<Statement data={proof}/>}</div>}{tab==='officer'&&<div className="card detail-card"><h2>Officer review queue</h2><p>These are model recommendations. Bank officers make the final action.</p>{queue.length?queue.map(q=><div className="detail-list" key={q.decision_id}><div><span>{q.customer_id||'Unlinked case'} · {q.decision_type} · {q.outcome} · {(q.reasons||[]).join(', ')}</span><button className="outline" onClick={async()=>setDetail(await run(()=>call('/decisions/'+encodeURIComponent(q.decision_id))))}>Review</button></div></div>):<p>No cases currently need review.</p>}{detail?.header&&<><Statement data={detail}/>{user.role==='officer'&&<form onSubmit={async e=>{e.preventDefault();let result=await run(()=>post('/decisions/'+encodeURIComponent(detail.header.decision_id)+'/action',{action,reason:rationale,outcome:action==='override'?outcome:null}),'Officer action recorded.');if(result){setDetail(null);setRationale('');await load()}}}><label>Action <select value={action} onChange={e=>setAction(e.target.value)}><option value="confirm">Confirm</option><option value="override">Override</option><option value="tier_review">Request tier review</option></select></label>{action==='override'&&<label>Outcome <input required value={outcome} onChange={e=>setOutcome(e.target.value)}/></label>}<label>Reason <input required minLength={3} value={rationale} onChange={e=>setRationale(e.target.value)}/></label><button className="primary">Record action</button></form>}</>}</div>}{tab==='blind'&&<div className="card detail-card"><h2>Blind review queue</h2><p>Customer identity, AI decisions and predicted impact are withheld before verdict.</p>{queue.length?queue.map(q=><div className="detail-list" key={q.contest_id}><div><span>Dispute {q.contest_id} · {q.type} · {q.status}</span><button className="outline" onClick={async()=>{setDetail(await run(()=>call('/disputes/'+encodeURIComponent(q.contest_id)+'/verification')));setRationale('')}}>Open</button></div></div>):<p>No disputes waiting for review.</p>}{detail?.contest_id&&<><h2>Recorded facts</h2><div className="detail-list"><div><span>Field</span><strong>{detail.field||'Not available'}</strong></div><div><span>Recorded value</span><strong>{String(detail.recorded_value??'—')}</strong></div><div><span>Claimed value</span><strong>{String(detail.claimed_value??'—')}</strong></div>{Object.entries(detail.facts||{}).map(([k,v])=><div key={k}><span>{k.replaceAll('_',' ')}</span><strong>{String(v)}</strong></div>)}</div><p className="notice">The record facts above are anonymized. Supporting evidence content is not available here; verify it through an approved channel before accepting. References on file: {detail.evidence_count}.</p><form onSubmit={async e=>{e.preventDefault();let x=await run(()=>post('/disputes/'+encodeURIComponent(detail.contest_id)+'/verdict',{version:detail.version,verdict,rationale,confirmation_ref:verdict==='accept'?confirmation:null}),'Verdict recorded.');if(x){setDetail(null);if(x.status==='Accepted')setAccepted(x);await load()}}}><label>Verdict <select value={verdict} onChange={e=>setVerdict(e.target.value)}><option value="request_evidence">Request evidence</option><option value="reject">Reject claim</option><option value="accept">Accept claim</option></select></label>{verdict==='accept'&&<label>Verification reference <input required minLength={1} value={confirmation} onChange={e=>setConfirmation(e.target.value)} placeholder="Reference for independently verified evidence"/></label>}<label>Reason <input minLength={3} required value={rationale} onChange={e=>setRationale(e.target.value)}/></label><button className="primary">Submit verdict</button></form></>}{accepted&&<section className="detail-card"><h2>After your verdict</h2><p>The claim has been accepted. Review the correction impact before committing the record change.</p><button className="outline" onClick={async()=>setProof(await run(()=>call('/disputes/'+encodeURIComponent(accepted.contest_id)+'/impact')))}>View correction impact</button>{proof&&<><p>{text(proof.proof?.sentence)||'No impact proof available.'}</p><button className="primary" onClick={async()=>{let r=await run(()=>post('/disputes/'+encodeURIComponent(accepted.contest_id)+'/commit',{version:accepted.version}),'Correction committed.');if(r){setAccepted(null);setProof(null);await load()}}}>Commit accepted correction</button></>}</section>}</div>}{tab==='verify'&&<div className="card detail-card"><h2>Verify a decision</h2><p>Enter the verification code from a signed decision.</p><form onSubmit={async e=>{e.preventDefault();setDetail(await run(()=>call('/verify/'+encodeURIComponent(code))))}}><input required value={code} onChange={e=>setCode(e.target.value)} placeholder="Verification code"/><button className="primary">Verify</button></form>{detail&&<div className="detail-list">{['signature','chain','replay'].map(k=><div key={k}><span>{k}</span><strong>{detail[k]?.detail||'Not available'}</strong></div>)}</div>}</div>}</>}
-function Statement({data}:{data:Data}){return <section className="detail-card"><h2>{data.header?.decision_type} assessment</h2><p>{text(data.why?.policy_line)}</p>{data.header?.pending_human&&<p>Awaiting human review.</p>}{(data.why?.reasons||[]).map((r:Data)=><p key={r.reason_id}><strong>{r.group}:</strong> {text(r.text)}</p>)}{(data.why?.bars||[]).map((b:Data)=><p key={b.group}>{b.group}: {Number(b.points).toFixed(1)} points</p>)}{data.why?.risk&&<p>Illustrative risk tier: {data.why.risk.tier}. Assumptions: {(data.why.risk.assumed||[]).join(', ')||'none stated'}.</p>}{(data.why?.actions||[]).map((a:Data)=><p key={a.id}>{text(a.title)} — {text(a.suitability)} {a.estimate_label||''}</p>)}<p>{text(data.why?.disclaimer)}</p>{data.header?.verify_code&&<p>Verification code: {data.header.verify_code}</p>}</section>}
+import React, {useCallback, useEffect, useState} from 'react';
+import {CheckCircle2, XCircle} from 'lucide-react';
+
+type Data = Record<string, any>;
+
+async function call(path: string, options: RequestInit = {}) {
+  const response = await fetch('/api/retrace' + path, {credentials: 'include', headers: {'Content-Type': 'application/json'}, ...options});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check your input and try again');
+  return data;
+}
+const post = (path: string, data: Data) => call(path, {method: 'POST', body: JSON.stringify(data)});
+const id = encodeURIComponent;
+
+/** One action at a time, with its error shown next to the button that caused it. */
+function useAction() {
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const run = useCallback(async (work: () => Promise<any>) => {
+    setBusy(true); setError('');
+    try { return await work(); } catch (e: any) { setError(e.message); return null; } finally { setBusy(false); }
+  }, []);
+  return {busy, error, run};
+}
+
+// ---------------------------------------------------------------- words for codes
+const text = (v: any) => v?.en ?? v ?? '';
+const money = (n: number) => 'NT$ ' + Number(n || 0).toLocaleString('en-US', {maximumFractionDigits: 0});
+const points = (n: number) => `${n > 0 ? '+' : ''}${Number(n).toFixed(1)}`;
+const monthName = (m: string) => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1)
+  .toLocaleDateString('en-US', {month: 'long', year: 'numeric'});
+const TYPES: Record<string, string> = {credit: 'Credit', risk: 'Risk level', recs: 'Suggestions', fraud: 'Fraud'};
+const FIELDS: Record<string, string> = {status: 'Repayment status', bill: 'Bill amount', paid: 'Repayment amount'};
+const DISPUTE: Record<string, string> = {Submitted: 'New', UnderReview: 'Under review', NeedsEvidence: 'Waiting for evidence', Accepted: 'Accepted, not committed yet'};
+const WHY: Record<string, string> = {models_disagree: 'The two models disagree', review_band: 'The result is in the Review band', decline_needs_officer: 'A Decline needs an officer',
+  tier_review: 'The risk level is High or Very high', tier_review_requested: 'The customer asked for a review', missing_record: 'A record is missing', hold_needs_identity_check: 'A Hold needs an identity check'};
+const OUTCOMES: Record<string, string[]> = {credit: ['Approve', 'Review', 'Decline'], risk: ['Low', 'Medium', 'High', 'Very high']};
+const statusName = (s: number) => s === -2 ? 'No balance to pay' : s === -1 ? 'Paid in full' : s === 0 ? 'Not late, balance carried over'
+  : `${s} month${s === 1 ? '' : 's'} late`;
+const valueName = (field: string, v: any) => v == null ? '—' : field === 'status' ? `${statusName(Number(v))} (${v})` : money(v);
+/** The list of decisions carries suggestion codes; their titles are in the explanation. */
+const outcomeName = (d: Data) => d.decision_type !== 'recs' ? d.effective_outcome
+  : d.effective_outcome === 'none' ? 'None right now' : `${d.effective_outcome.split(',').length} for this customer`;
+
+function Problem({children}: {children: string}) {
+  return children ? <div className="error" role="alert">{children}</div> : null;
+}
+const Done = ({children}: {children: React.ReactNode}) => children ? <div className="notice" role="status"><CheckCircle2 size={17}/> {children}</div> : null;
+
+// ---------------------------------------------------------------- page
+export default function Retrace({user}: {user: Data}) {
+  const tabs = user.role === 'reviewer' ? [['blind', 'Blind review']]
+    : [...(user.role === 'admin' ? [['import', 'Customer import']] : []), ['officer', 'Officer queue'], ['cases', 'Linked customers'], ['verify', 'Verify decision']];
+  const [tab, setTab] = useState(tabs[0][0]);
+  return <div className="retrace"><div className="heading"><div><div className="eyebrow">ACCOUNTABILITY WORKSPACE</div><h1>ReTrace</h1><p>Review assessments and record disputes.</p></div></div>
+    <div className="tabs">{tabs.map(([key, label]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{label}</button>)}</div>
+    {tab === 'import' && <Import/>}{tab === 'officer' && <OfficerQueue canAct={user.role === 'officer'}/>}{tab === 'cases' && <Cases/>}
+    {tab === 'verify' && <VerifyTab/>}{tab === 'blind' && <BlindReview/>}</div>;
+}
+
+// ---------------------------------------------------------------- admin
+function Import() {
+  const [customers, setCustomers] = useState<Data[]>([]), [selected, setSelected] = useState(''), [consent, setConsent] = useState(false), [message, setMessage] = useState('');
+  const {busy, error, run} = useAction();
+  useEffect(() => { void run(async () => {
+    const response = await fetch('/api/customers', {credentials: 'include'});
+    if (!response.ok) throw new Error('Customers could not be loaded');
+    setCustomers(await response.json());
+  }); }, [run]);
+  return <div className="card detail-card"><h2>Import a customer</h2><p>Share the latest six credit records with ReTrace. After that, these records can only be corrected through a ReTrace dispute.</p>
+    <Problem>{error}</Problem><Done>{message}</Done>
+    <form onSubmit={async e => {
+      e.preventDefault(); setMessage('');
+      const done = await run(() => post(`/customers/${id(selected)}/import`, {consent}));
+      if (done) { setConsent(false); setMessage(done.created ? 'Customer imported into ReTrace.' : 'This customer was already imported.'); }
+    }}><div className="form-grid"><label>Customer<select required value={selected} onChange={e => { setSelected(e.target.value); setConsent(false); }}><option value="">Choose a customer</option>
+      {customers.map(c => <option value={c.id} key={c.id}>{c.id} · {c.name}</option>)}</select></label></div>
+      <label className="checkbox"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)}/> The customer has given consent for this assessment</label>
+      <div className="actions"><button className="primary" disabled={busy || !selected || !consent}>{busy ? 'Please wait…' : 'Import with consent'}</button></div></form></div>;
+}
+
+// ---------------------------------------------------------------- officer
+function OfficerQueue({canAct}: {canAct: boolean}) {
+  const [queue, setQueue] = useState<Data[] | null>(null), [detail, setDetail] = useState<Data | null>(null), [message, setMessage] = useState('');
+  const [action, setAction] = useState('confirm'), [outcome, setOutcome] = useState(''), [reason, setReason] = useState(''), {busy, error, run} = useAction();
+  const load = useCallback(() => run(async () => setQueue(await call('/officer/queue'))), [run]);
+  useEffect(() => { void load(); }, [load]);
+  const kind = detail?.header.decision_type;
+  return <div className="card detail-card"><h2>Officer review queue</h2><p>The models recommend. A bank officer makes the final decision.</p><Problem>{error}</Problem><Done>{message}</Done>
+    {queue?.length === 0 && <p className="empty">No cases need a review right now.</p>}
+    <div className="detail-list">{(queue || []).map(q => <div key={q.decision_id} className={detail?.header.decision_id === q.decision_id ? 'row-open' : ''}>
+      <div><strong>{q.customer_id || 'Unlinked case'} · {TYPES[q.decision_type]}: {q.outcome}</strong><small>{q.reasons.map((r: string) => WHY[r] || r).join(' · ')}</small></div>
+      <button className="outline" disabled={busy} onClick={async () => { setMessage(''); setAction('confirm'); setOutcome(''); setReason(''); setDetail(await run(() => call('/decisions/' + id(q.decision_id)))); }}>Review</button></div>)}</div>
+    {detail && <><Statement data={detail}/>{canAct && <form onSubmit={async e => {
+      e.preventDefault();
+      if (await run(() => post(`/decisions/${id(detail.header.decision_id)}/action`, {action, reason, outcome: action === 'override' ? outcome : null}))) {
+        setDetail(null); setMessage('Officer action recorded.'); await load();
+      }
+    }}><h2>Your decision</h2><div className="form-grid"><label>Action<select value={action} onChange={e => setAction(e.target.value)}><option value="confirm">Confirm {detail.header.outcome}</option>
+      <option value="override">Override</option>{kind === 'risk' && <option value="tier_review">Record a risk level review</option>}</select></label>
+      {action === 'override' && <label>New outcome<select required value={outcome} onChange={e => setOutcome(e.target.value)}><option value="">Choose an outcome</option>
+        {(OUTCOMES[kind] || []).filter(o => o !== detail.header.outcome).map(o => <option key={o}>{o}</option>)}</select></label>}
+      <label className="wide-field">Reason<textarea required minLength={3} maxLength={500} rows={2} value={reason} onChange={e => setReason(e.target.value)} placeholder="Kept in the signed record"/></label></div>
+      <div className="actions"><button className="primary" disabled={busy}>Record action</button></div></form>}</>}</div>;
+}
+
+function Cases() {
+  const [cases, setCases] = useState<Data[] | null>(null), [customer, setCustomer] = useState(''), [inbox, setInbox] = useState<Data | null>(null), [detail, setDetail] = useState<Data | null>(null);
+  const {busy, error, run} = useAction();
+  useEffect(() => { void run(async () => setCases(await call('/cases'))); }, [run]);
+  return <div className="card detail-card"><h2>Linked customers</h2><p>Customers whose records were imported with consent.</p><Problem>{error}</Problem>
+    {cases?.length === 0 && <p className="empty">No imported customers yet.</p>}
+    <div className="detail-list">{(cases || []).map(c => <div key={c.customer_id} className={customer === c.customer_id ? 'row-open' : ''}><div><strong>{c.customer_id}</strong>
+      <small>{c.state === 'linked' ? 'Linked' : 'Import not finished'} · records {c.records}</small></div><button className="outline" disabled={busy || c.state !== 'linked'} onClick={async () => {
+        setDetail(null); setCustomer(c.customer_id); setInbox(await run(() => call(`/customers/${id(c.customer_id)}/inbox`))); }}>View decisions</button></div>)}</div>
+    {inbox && <><h2 className="spaced">Decisions for {customer}</h2><div className="detail-list">{inbox.decisions.map((d: Data) => <div key={d.decision_id}><div><strong>{TYPES[d.decision_type]}: {outcomeName(d)}</strong>
+      {d.pending_human && <small>Waiting for an officer</small>}</div><button className="outline" disabled={busy} onClick={async () => setDetail(await run(() => call('/decisions/' + id(d.decision_id))))}>View explanation</button></div>)}</div></>}
+    {detail && <Statement data={detail}/>}</div>;
+}
+
+// ---------------------------------------------------------------- explanation for staff
+function Statement({data}: {data: Data}) {
+  const {header, why, checks} = data, second = checks?.second_opinion;
+  return <section className="statement-box"><h2>{TYPES[header.decision_type]}{header.decision_type !== 'recs' && `: ${header.effective_outcome}`}</h2><p>{text(why.policy_line)}</p>
+    {header.pending_human && <p><strong>Waiting for an officer.</strong></p>}
+    {second && <div className={second.robust ? 'opinion' : 'opinion differs'}>{second.robust ? <p><CheckCircle2 size={15}/> The second model agrees: {second.band}.</p> : <>
+      <p><strong>The two models disagree.</strong> The main model says {header.outcome}; a second model, trained separately on the same data, says {second.band}. Neither is assumed to be right, so an officer decides.</p>
+      {second.group_differences && <div className="table-scroll"><table><thead><tr><th>POINTS FROM</th><th>MAIN MODEL</th><th>SECOND MODEL</th><th>DIFFERENCE</th></tr></thead><tbody>
+        {second.group_differences.map((g: Data) => <tr key={g.group}><td><strong>{g.group}</strong></td><td>{points(g.primary)}</td><td>{points(g.second)}</td><td>{points(g.second - g.primary)}</td></tr>)}</tbody></table></div>}
+      <p className="muted">More points count against approval. The largest difference is first.</p></>}</div>}
+    {(why.reasons || []).map((r: Data) => <p key={r.reason_id}><strong>{r.group}:</strong> {text(r.text)}</p>)}
+    {why.bars?.length > 0 && <><div className="point-list">{why.bars.map((b: Data) => <div key={b.group}><span>{b.group}</span><strong>{points(b.points)}</strong></div>)}</div><p className="muted">{text(why.disclaimer)}</p></>}
+    {why.risk && <p className="muted">The share of money lost and the use of the remaining limit are assumptions.</p>}
+    {(why.actions || []).map((a: Data) => <p key={a.id}><strong>{text(a.title)}.</strong> {text(a.suitability)} {a.estimate_label || ''}</p>)}
+    {header.decision_type === 'recs' && !why.actions?.length && <p>No suggestions right now.</p>}
+    <p className="muted">Verification code: <span className="mono">{header.verify_code}</span></p></section>;
+}
+
+function VerifyTab() {
+  const [code, setCode] = useState(''), [result, setResult] = useState<Data | null>(null), {busy, error, run} = useAction();
+  const lines: [string, string][] = [['signature', 'Signature'], ['chain', 'Order of records'], ['replay', 'Calculation repeated']];
+  return <div className="card detail-card"><h2>Verify a decision</h2><p>Enter the verification code of a signed decision.</p>
+    <form onSubmit={async e => { e.preventDefault(); setResult(null); setResult(await run(() => call('/verify/' + id(code.trim())))); }}>
+      <div className="form-grid"><label>Verification code<input required value={code} onChange={e => setCode(e.target.value)}/></label></div><div className="actions"><button className="primary" disabled={busy}>Verify</button></div></form>
+    <Problem>{error}</Problem>{result && <div className="detail-list">{lines.map(([key, name]) => <div key={key}><span>{name}</span><strong className={result[key].ok ? 'good' : result[key].ok === false ? 'bad' : ''}>
+      {result[key].ok ? <CheckCircle2 size={15}/> : <XCircle size={15}/>} {result[key].detail}</strong></div>)}</div>}</div>;
+}
+
+// ---------------------------------------------------------------- reviewer: facts and evidence, never a result before the verdict
+function BlindReview() {
+  const [queue, setQueue] = useState<Data[] | null>(null), [open, setOpen] = useState<Data | null>(null), [accepted, setAccepted] = useState<Data | null>(null), [message, setMessage] = useState('');
+  const {busy, error, run} = useAction();
+  const load = useCallback(() => run(async () => setQueue(await call('/disputes'))), [run]);
+  useEffect(() => { void load(); }, [load]);
+  const look = (q: Data) => run(async () => {
+    setMessage(''); setOpen(null); setAccepted(null);
+    if (q.status === 'Accepted') { setAccepted(q); return; }
+    const facts = await call(`/disputes/${id(q.contest_id)}/verification`);
+    setOpen({facts, evidence: facts.type === 'record_dispute' ? await call(`/disputes/${id(q.contest_id)}/bank-evidence`) : null});
+  });
+  return <div className="card detail-card"><h2>Blind review queue</h2><p>Customer identity, AI decisions and the effect of a correction stay hidden until you give a verdict.</p><Problem>{error}</Problem><Done>{message}</Done>
+    {queue?.length === 0 && <p className="empty">No disputes are waiting for review.</p>}
+    <div className="detail-list">{(queue || []).map(q => <div key={q.contest_id} className={(open?.facts || accepted)?.contest_id === q.contest_id ? 'row-open' : ''}><div><strong>{DISPUTE[q.status] || q.status}</strong>
+      <small>Dispute {q.contest_id} · day {q.day}</small></div><button className="outline" disabled={busy} onClick={() => look(q)}>{q.status === 'Accepted' ? 'Continue' : 'Open'}</button></div>)}</div>
+    {open && <Verdict key={open.facts.contest_id} facts={open.facts} evidence={open.evidence} onDone={async result => {
+      setOpen(null); setMessage('Verdict recorded.'); if (result.status === 'Accepted') setAccepted(result); await load(); }}/>}
+    {accepted && <Correction key={accepted.contest_id} dispute={accepted} onDone={async state => {
+      setAccepted(null); await load(); setMessage(state === 'synchronized' ? 'Correction committed, and the bank’s record is updated.' : 'Correction committed. The bank’s own record will be updated later.'); }}/>}</div>;
+}
+
+function Verdict({facts, evidence, onDone}: {facts: Data; evidence: Data | null; onDone: (result: Data) => void}) {
+  const statements: Data[] = evidence?.statements || [], matching = statements.filter(s => s.shows === facts.claimed_value);
+  const [verdict, setVerdict] = useState(''), [reference, setReference] = useState(''), [rationale, setRationale] = useState(''), {busy, error, run} = useAction();
+  const blocked = facts.evidence_count === 0 ? 'You cannot accept yet: the customer has not given an evidence reference. Request evidence first.'
+    : matching.length === 0 ? 'You cannot accept: no bank statement shows the claimed value.' : '';
+  const waiting = facts.status === 'NeedsEvidence', field = facts.field;
+  return <section className="statement-box"><h2>Recorded facts</h2>
+    <div className="detail-list"><div><span>Month</span><strong>{facts.facts.month ? monthName(facts.facts.month) : '—'}</strong></div><div><span>Disputed value</span><strong>{FIELDS[field] || field || '—'}</strong></div>
+      <div><span>The bank recorded</span><strong>{valueName(field, facts.recorded_value)}</strong></div><div><span>The customer says</span><strong>{valueName(field, facts.claimed_value)}</strong></div>
+      <div><span>Evidence references from the customer</span><strong>{facts.evidence_count}</strong></div></div>
+    {evidence && <><h2 className="spaced">Evidence in the bank’s file</h2>
+      <div className="table-scroll"><table><thead><tr><th>VERSION</th><th>REPAYMENT STATUS</th><th>BILL</th><th>PAID</th><th>SOURCE</th><th>RECORDED</th></tr></thead><tbody>{evidence.record_versions.map((r: Data) =>
+        <tr key={r.version}><td>{r.version}</td><td>{valueName('status', r.status)}</td><td>{money(r.bill)}</td><td>{money(r.paid)}</td><td>{r.source}</td><td>{r.recorded_at.slice(0, 10)}</td></tr>)}</tbody></table></div>
+      {evidence.previous_month_bill != null && <p>The previous month’s bill was <strong>{money(evidence.previous_month_bill)}</strong>. A month’s payment covers the previous month’s bill.</p>}
+      {statements.length === 0 ? <p>The bank has no statement about this month and value.</p> : statements.map(s => <div className="evidence" key={s.reference}><div><strong>{s.reference} · {s.kind}</strong>
+        <small>Shows {valueName(field, s.shows)}</small></div><span className={s.shows === facts.claimed_value ? 'badge green' : 'badge gray'}>{s.shows === facts.claimed_value ? 'Same as the customer says' : 'Not what the customer says'}</span></div>)}</>}
+    {waiting ? <p className="notice">Waiting for the customer to add evidence. You can give a verdict after that.</p> : <form onSubmit={async e => {
+      e.preventDefault();
+      const result = await run(() => post(`/disputes/${id(facts.contest_id)}/verdict`, {version: facts.version, verdict, rationale, confirmation_ref: verdict === 'accept' ? reference : null}));
+      if (result) onDone(result);
+    }}><h2 className="spaced">Your verdict</h2>{blocked && <p className="notice">{blocked}</p>}<Problem>{error}</Problem>
+      <div className="form-grid"><label>Verdict<select required value={verdict} onChange={e => setVerdict(e.target.value)}><option value="">Choose a verdict</option><option value="accept" disabled={!!blocked}>Accept the claim</option>
+        <option value="reject">Reject the claim</option><option value="request_evidence">Request evidence</option></select></label>
+        {verdict === 'accept' && <label>Bank statement that proves it<select required value={reference} onChange={e => setReference(e.target.value)}><option value="">Choose a statement</option>
+          {matching.map(s => <option key={s.reference} value={s.reference}>{s.reference}: {valueName(field, s.shows)}</option>)}</select></label>}
+        <label className="wide-field">Reason<textarea required minLength={3} maxLength={500} rows={2} value={rationale} onChange={e => setRationale(e.target.value)} placeholder="The customer will read this"/></label></div>
+      <div className="actions"><button className="primary" disabled={busy}>Submit verdict</button></div></form>}</section>;
+}
+
+function Correction({dispute, onDone}: {dispute: Data; onDone: (bankRecords: string) => void}) {
+  const [impact, setImpact] = useState<Data | null>(null), {busy, error, run} = useAction(), path = '/disputes/' + id(dispute.contest_id);
+  useEffect(() => { void run(async () => setImpact(await call(path + '/impact'))); }, [path, run]);
+  return <section className="statement-box"><h2>After your verdict</h2><p>You accepted this claim. Nothing changes until you commit the correction.</p><Problem>{error}</Problem>
+    {impact && <><div className="opinion"><p><strong>What the correction does:</strong> {text(impact.proof?.sentence) || 'No comparison is available.'}</p></div>
+      <div className="actions"><button className="primary" disabled={busy} onClick={async () => { const done = await run(() => post(path + '/commit', {version: dispute.version})); if (done) onDone(done.bank_records); }}>Commit the correction</button></div></>}</section>;
+}

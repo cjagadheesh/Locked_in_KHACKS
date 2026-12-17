@@ -1,3 +1,274 @@
-import React,{useEffect,useState} from 'react';
-type Data=Record<string,any>;const call=async(path:string,options:RequestInit={})=>{let r=await fetch('/api/customer-portal/retrace'+path,{credentials:'include',headers:{'Content-Type':'application/json'},...options});let d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'ReTrace request failed');return d};const post=(path:string,data:any)=>call(path,{method:'POST',body:JSON.stringify(data)});const t=(v:any)=>v?.en??v??'';
-export default function Retrace(){const[inbox,setInbox]=useState<Data|null>(null),[statement,setStatement]=useState<Data|null>(null),[dispute,setDispute]=useState<Data|null>(null),[preview,setPreview]=useState<Data|null>(null),[verification,setVerification]=useState<Data|null>(null),[comparison,setComparison]=useState<Data|null>(null),[err,setErr]=useState(''),[message,setMessage]=useState(''),[record,setRecord]=useState(''),[field,setField]=useState('status'),[value,setValue]=useState(''),[evidence,setEvidence]=useState(''),[ref,setRef]=useState(''),[code,setCode]=useState(''),[oldId,setOldId]=useState(''),[newId,setNewId]=useState(''),[busy,setBusy]=useState(false),[requestId,setRequestId]=useState(()=>crypto.randomUUID());const run=async(fn:()=>Promise<any>,success?:string)=>{setErr('');setMessage('');try{let result=await fn();if(success)setMessage(success);return result}catch(e:any){setErr(e.message);return null}};const load=async()=>setInbox(await run(()=>call('/inbox')));useEffect(()=>{void load()},[]);const records=statement?.your_data?.records||[];return <><div className="page-title"><div><span className="overline">YOUR DECISION, EXPLAINED</span><h1>ReTrace assessment<span>.</span></h1><p>See what informed your assessment, check your records and request a review.</p></div></div>{err&&<div className="error" role="alert">{err}</div>}{message&&<div className="success" role="status">{message}</div>}{!inbox?<div className="card table-card"><div className="table-header"><div><h2>No assessment available</h2><p>Once the bank imports your records with consent, your assessment will appear here.</p></div><button className="outline" onClick={load}>Try again</button></div></div>:<><div className="notice">AI results are recommendations; the bank makes the final decision. Estimates are not guarantees.</div><div className="card table-card"><div className="table-header"><div><h2>Your decisions</h2><p>Credit, risk and recommendations from the bank’s ReTrace integration.</p></div></div><div className="table-scroll"><table><thead><tr><th>TYPE</th><th>RECOMMENDATION</th><th>BANK REVIEW</th><th></th></tr></thead><tbody>{(inbox.decisions||[]).map((d:Data)=><tr key={d.decision_id}><td>{d.decision_type}</td><td>{d.effective_outcome}</td><td>{d.pending_human?'Awaiting review':'See details'}</td><td><button className="text-button" onClick={async()=>{setStatement(await run(()=>call('/decisions/'+encodeURIComponent(d.decision_id))));setDispute(null);setPreview(null)}}>View explanation</button></td></tr>)}</tbody></table></div></div>{statement&&<section className="card table-card" style={{marginTop:18,padding:24}}><span className="overline">DECISION DETAILS</span><h2>{statement.header.decision_type} · {statement.header.effective_outcome}</h2><p>{t(statement.why?.policy_line)}</p>{(statement.why?.reasons||[]).map((r:Data)=><p key={r.reason_id}><strong>{r.group}:</strong> {t(r.text)}</p>)}{(statement.why?.bars||[]).length>0&&<><h3>Contributing factors</h3>{statement.why.bars.map((b:Data)=><p key={b.group}>{b.group}: {Number(b.points).toFixed(1)} points</p>)}</>}{statement.why?.risk&&<p>Illustrative risk tier: {statement.why.risk.tier}; assumed inputs: {(statement.why.risk.assumed||[]).join(', ')}.</p>}{(statement.why?.actions||[]).map((a:Data)=><p key={a.id}><strong>{t(a.title)}</strong> — {t(a.suitability)} {a.estimate_label||''}</p>)}<p>{t(statement.why?.disclaimer)}</p><p>Verification code: <strong>{statement.header.verify_code}</strong></p>{records.length>0&&<form onSubmit={async e=>{e.preventDefault();let r=records.find((x:Data)=>x.record_id===record);if(!r){setErr('Select a statement record');return}setBusy(true);let result=await run(()=>post('/disputes',{request_id:requestId,decision_id:statement.header.decision_id,type:'record_dispute',target_id:r.record_id,target_version:r.version,claim:{field,value:Number(value)},evidence_refs:evidence.trim()?[evidence.trim()]:[]}),'Record dispute submitted.');setBusy(false);if(result){setDispute(result);setRequestId(crypto.randomUUID())}}}><h3>Dispute a record</h3><p>This is separate from a challenge to your loan application.</p><label>Record <select required value={record} onChange={e=>setRecord(e.target.value)}><option value="">Select month</option>{records.map((r:Data)=><option key={r.record_id} value={r.record_id}>{r.month} · status {r.status} · bill NT$ {r.bill} · paid NT$ {r.paid}</option>)}</select></label><label>Field <select value={field} onChange={e=>setField(e.target.value)}><option value="status">Repayment status</option><option value="bill">Bill amount</option><option value="paid">Repayment amount</option></select></label><label>Claimed correct value <input type="number" step="any" required value={value} onChange={e=>setValue(e.target.value)}/></label><label>Evidence reference (optional) <input value={evidence} maxLength={80} onChange={e=>setEvidence(e.target.value)} placeholder="Reference only, not personal details"/></label><button className="primary" disabled={busy}>{busy?'Submitting…':'Submit record dispute'}</button></form>}{(statement.contest?.contests||[]).length>0&&<><h3>Existing record disputes</h3>{statement.contest.contests.map((c:Data)=><p key={c.contest_id}>{c.status} <button className="outline" onClick={async()=>setDispute(await run(()=>call('/disputes/'+encodeURIComponent(c.contest_id))))}>View</button></p>)}</>}</section>}{dispute&&<section className="card table-card" style={{marginTop:18,padding:24}}><span className="overline">RECORD DISPUTE</span><h2>{dispute.status}</h2><p>Reference {dispute.contest_id} · version {dispute.version}</p><p>Bank review and verification are required before any correction is made.</p><button className="outline" onClick={async()=>setDispute(await run(()=>call('/disputes/'+encodeURIComponent(dispute.contest_id))))}>Refresh status</button> <button className="outline" onClick={async()=>setPreview(await run(()=>post('/disputes/'+encodeURIComponent(dispute.contest_id)+'/preview',{})))}>Preview correction</button>{preview&&<div className="notice"><strong>Hypothetical only: </strong> {t(preview.sentence)} No record has been changed.</div>}<form onSubmit={async e=>{e.preventDefault();let x=await run(()=>post('/disputes/'+encodeURIComponent(dispute.contest_id)+'/evidence',{reference:ref}),'Evidence reference added.');if(x){setDispute(x);setRef('')}}}><label>Add evidence reference <input required minLength={3} maxLength={80} value={ref} onChange={e=>setRef(e.target.value)}/></label><button className="outline">Add reference</button></form></section>}<section className="card table-card" style={{marginTop:18,padding:24}}><span className="overline">INDEPENDENT VERIFICATION</span><h2>Verify a decision</h2><form onSubmit={async e=>{e.preventDefault();setVerification(await run(()=>call('/verify/'+encodeURIComponent(code))))}}><label>Verification code <input required value={code} onChange={e=>setCode(e.target.value)}/></label><button className="outline">Verify</button></form>{verification&&<div>{['signature','chain','replay'].map(k=><p key={k}><strong>{k}:</strong> {verification[k]?.detail||'Not available'}</p>)}</div>}<h2>Before and after</h2><p>Enter the old and new decision IDs after a correction has been committed.</p><form onSubmit={async e=>{e.preventDefault();setComparison(await run(()=>call('/compare?old='+encodeURIComponent(oldId)+'&new='+encodeURIComponent(newId))))}}><label>Old decision ID <input required value={oldId} onChange={e=>setOldId(e.target.value)}/></label><label>New decision ID <input required value={newId} onChange={e=>setNewId(e.target.value)}/></label><button className="outline">Compare</button></form>{comparison&&<><p>{t(comparison.proof?.sentence)||'Comparison available.'}</p>{comparison.receipt?<><p>Signed correction proof</p><p>Issuer fingerprint: {comparison.receipt.issuer_key_fp}</p><details><summary>Signed proof details</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(comparison.receipt,null,2)}</pre></details></>:<p>No signed correction proof is available for these decisions.</p>}</>}</section></>}</>}
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {AlertTriangle, CheckCircle2, Download, MessageCircle, Printer, ShieldCheck, XCircle} from 'lucide-react';
+
+type Data = Record<string, any>;
+const BASE = '/api/customer-portal/retrace';
+
+async function call(path: string, options: RequestInit = {}) {
+  const response = await fetch(BASE + path, {credentials: 'include', headers: {'Content-Type': 'application/json'}, ...options});
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check your input and try again');
+  return data;
+}
+const post = (path: string, data: Data) => call(path, {method: 'POST', body: JSON.stringify(data)});
+const id = encodeURIComponent;
+
+/** One action at a time, with its error shown next to the button that caused it. */
+function useAction() {
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const run = useCallback(async (work: () => Promise<any>) => {
+    setBusy(true); setError('');
+    try { return await work(); } catch (e: any) { setError(e.message); return null; } finally { setBusy(false); }
+  }, []);
+  return {busy, error, run};
+}
+
+// ---------------------------------------------------------------- words for codes
+const text = (v: any) => v?.en ?? v ?? '';
+const money = (n: number) => 'NT$ ' + Number(n || 0).toLocaleString('en-US', {maximumFractionDigits: 0});
+const points = (n: number) => `${n > 0 ? '+' : ''}${Number(n).toFixed(1)}`;
+const monthName = (m: string) => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1)
+  .toLocaleDateString('en-US', {month: 'long', year: 'numeric'});
+const TYPES: Record<string, string> = {credit: 'Credit', risk: 'Risk level', recs: 'Suggestions'};
+const FIELDS: Record<string, string> = {status: 'Repayment status', bill: 'Bill amount', paid: 'Repayment amount'};
+const DISPUTE: Record<string, string> = {Submitted: 'Submitted', UnderReview: 'Under review', NeedsEvidence: 'More evidence needed',
+  Accepted: 'Accepted, correction in progress', Rejected: 'Not accepted', Redecided: 'Corrected and decided again', Reviewed: 'Reviewed', Released: 'Released'};
+const statusName = (s: number) => s === -2 ? 'No balance to pay' : s === -1 ? 'Paid in full' : s === 0 ? 'Not late, balance carried over'
+  : `${s} month${s === 1 ? '' : 's'} late`;
+const valueName = (field: string, v: any) => field === 'status' ? `${statusName(Number(v))} (${v})` : money(v);
+
+function Problem({children}: {children: string}) {
+  return children ? <div className="error" role="alert">{children}</div> : null;
+}
+
+// ---------------------------------------------------------------- page
+export default function Retrace() {
+  const [inbox, setInbox] = useState<Data | null>(null), [statements, setStatements] = useState<Record<string, Data>>({});
+  const [open, setOpen] = useState(''), [loaded, setLoaded] = useState(false), [message, setMessage] = useState('');
+  const [alert, setAlert] = useState<Data | null>(null), [shownDispute, setShownDispute] = useState('');
+  const {error, run} = useAction();
+  const form = useRef<HTMLDivElement>(null), explanation = useRef<HTMLDivElement>(null), disputes = useRef<HTMLDivElement>(null);
+
+  const load = useCallback(() => run(async () => {
+    const box = await call('/inbox');
+    const all = await Promise.all(box.decisions.map((d: Data) => call('/decisions/' + id(d.decision_id))));
+    setInbox(box);
+    setStatements(Object.fromEntries(all.map(s => [s.header.decision_type, s])));
+  }).finally(() => setLoaded(true)), [run]);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') void load(); };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [load]);
+  useEffect(() => { if (open) explanation.current?.scrollIntoView({behavior: 'smooth', block: 'start'}); }, [open]);
+
+  const credit = statements.credit, records: Data[] = credit?.your_data?.records || [];
+  const contests: Data[] = [...(credit?.contest?.contests || [])].reverse();
+  const recommendation = (d: Data) => d.decision_type !== 'recs' ? d.effective_outcome
+    : (statements.recs?.why.actions || []).map((a: Data) => text(a.title)).join('; ') || 'None right now';
+
+  return <div className="retrace">
+    <div className="page-title"><div><span className="overline">YOUR DECISION, EXPLAINED</span><h1>AI assessment<span>.</span></h1>
+      <p>See what informed your assessment, check your records and ask for a correction.</p></div></div>
+    <Problem>{error}</Problem>
+    {message && <div className="success" role="status"><CheckCircle2 size={18}/>{message}</div>}
+    {!inbox ? <section className="card panel"><h2>{loaded ? 'No assessment available' : 'Loading your assessment…'}</h2>
+      {loaded && <><p>Once the bank imports your records with your consent, your assessment will appear here.</p>
+        <button className="outline" onClick={load}>Try again</button></>}</section> : <>
+
+      {inbox.alerts.map((a: Data) => <AlertCard key={a.alert_id} alert={a}
+        onDispute={() => { setAlert({...a}); setMessage(''); form.current?.scrollIntoView({behavior: 'smooth', block: 'start'}); }}
+        onDismissed={() => { if (alert?.alert_id === a.alert_id) setAlert(null); setMessage('Alert closed. Nothing in your records has changed.'); void load(); }}/>)}
+
+      <div className="notice"><ShieldCheck size={17}/> These results are recommendations by a model. The bank makes the final decision, and estimates are not guarantees.</div>
+      <section className="card table-card"><div className="table-header"><div><h2>Your decisions</h2><p>Credit, risk level and suggestions from your latest records.</p></div></div>
+        <div className="table-scroll"><table className="decisions"><thead><tr><th>TYPE</th><th>RECOMMENDATION</th><th>BANK OFFICER</th><th></th></tr></thead>
+          <tbody>{inbox.decisions.map((d: Data) => <tr key={d.decision_id}><td><strong>{TYPES[d.decision_type] || d.decision_type}</strong></td>
+            <td className="wrap-cell">{recommendation(d)}</td>
+            <td data-label="Bank officer">{d.human_action ? 'Reviewed by an officer' : d.pending_human ? 'Waiting for an officer' : 'Not needed'}</td>
+            <td><button className="text-button" onClick={() => setOpen(open === d.decision_type ? '' : d.decision_type)}>
+              {open === d.decision_type ? 'Hide explanation' : 'View explanation'}</button></td></tr>)}</tbody></table></div></section>
+
+      <div ref={explanation}>{open && statements[open] && <Explanation key={statements[open].header.decision_id} statement={statements[open]} reload={load}/>}</div>
+
+      <Ask key={credit?.header.decision_id}/>
+
+      <div ref={form}>{records.length > 0 && <DisputeForm key={alert?.alert_id || 'plain'} alert={alert} alerts={inbox.alerts} decisionId={credit.header.decision_id} records={records}
+        onCancelAlert={() => setAlert(null)}
+        onDone={async (d: Data) => { setAlert(null); setShownDispute(d.contest_id); setMessage('Your dispute was sent to the bank.'); await load(); disputes.current?.scrollIntoView({behavior: 'smooth', block: 'start'}); }}/>}</div>
+
+      <div ref={disputes}>{contests.length > 0 && <section className="card panel"><span className="overline">YOUR DISPUTES</span><h2>Records you asked us to check</h2>
+        {contests.map(c => <Dispute key={c.contest_id} summary={c} records={records} open={shownDispute === c.contest_id}
+          toggle={() => setShownDispute(shownDispute === c.contest_id ? '' : c.contest_id)} reload={load}/>)}</section>}</div>
+
+      <section className="card panel"><span className="overline">INDEPENDENT VERIFICATION</span><h2>Verify a decision</h2>
+        <p>Every decision is signed. Enter a verification code to check that nothing was altered.</p><Verify/></section></>}
+  </div>;
+}
+
+// ---------------------------------------------------------------- alerts
+function AlertCard({alert, onDispute, onDismissed}: {alert: Data; onDispute: () => void; onDismissed: () => void}) {
+  const {busy, error, run} = useAction();
+  const effects = alert.effects.filter((e: Data) => e.decision_type !== 'recs' && e.old_outcome !== e.new_outcome);
+  return <section className="card panel alert-card" aria-label="Possible error in your records">
+    <div className="alert-icon"><AlertTriangle size={20}/></div>
+    <div className="alert-body"><span className="overline">WE CHECKED YOUR RECORDS</span><h2>{text(alert.title)}</h2><p>{text(alert.message)}</p>
+      {effects.length > 0 && <div className="chips">{effects.map((e: Data) => <span className="badge" key={e.decision_type}>
+        {TYPES[e.decision_type]} could change: {e.old_outcome} → {e.new_outcome}</span>)}</div>}
+      <Problem>{error}</Problem>
+      {alert.status === 'disputed' ? <p><strong>You have disputed this record.</strong> Follow it under “Records you asked us to check”.</p>
+        : <div className="actions"><button className="primary" onClick={onDispute}>Dispute this record</button>
+          <button className="outline" disabled={busy} onClick={async () => {
+            if (await run(() => post(`/alerts/${id(alert.alert_id)}/dismiss`, {reason_code: 'not_relevant'}))) onDismissed();
+          }}>The record is correct</button></div>}
+    </div></section>;
+}
+
+// ---------------------------------------------------------------- one decision
+function Explanation({statement, reload}: {statement: Data; reload: () => Promise<any>}) {
+  const {header, why, checks} = statement, second = checks?.second_opinion;
+  const largest = Math.max(1, ...(why.bars || []).map((b: Data) => Math.abs(b.points)));
+  return <section className="card panel"><span className="overline">DECISION DETAILS</span>
+    <h2>{TYPES[header.decision_type]}{header.decision_type !== 'recs' && `: ${header.effective_outcome}`}</h2>
+    <p>{text(why.policy_line)}</p>
+    {second && !second.robust && <div className="callout"><strong>Two models read your records differently.</strong> The main model says {header.outcome}.
+      A second model, trained separately, says {second.band}. {second.group_differences?.length > 0 && <>They differ most on {second.group_differences[0].group.toLowerCase()}. </>}
+      Neither is assumed to be right, so a bank officer {header.human_action ? `looked at it: ${header.human_action.outcome}.` : 'decides.'}</div>}
+    {(why.reasons || []).map((r: Data) => <p key={r.reason_id}><strong>{r.group}:</strong> {text(r.text)}</p>)}
+    {why.bars?.length > 0 && <><h3>What moved your result</h3><p className="muted">Points to the right count against approval; points to the left count for it.</p>
+      <div className="bars">{why.bars.map((b: Data) => <div className="bar-row" key={b.group}><span>{b.group}</span>
+        <div className="bar-track"><i className={b.points > 0 ? 'against' : 'for'} style={{width: `${Math.abs(b.points) / largest * 50}%`}}/></div>
+        <strong>{points(b.points)}</strong></div>)}</div><p className="muted">{text(why.disclaimer)}</p></>}
+    {why.risk && <p className="muted">The share of money lost and the use of the remaining limit are assumptions, not facts about you.</p>}
+    {header.decision_type === 'recs' && <Suggestions decisionId={header.decision_id} actions={why.actions} reload={reload}/>}
+    <h3>Signed record</h3><Verify code={header.verify_code}/></section>;
+}
+
+function Suggestions({decisionId, actions, reload}: {decisionId: string; actions: Data[]; reload: () => Promise<any>}) {
+  const [reasons, setReasons] = useState<Record<string, string>>({}), [hidden, setHidden] = useState(false), {busy, error, run} = useAction();
+  return <><Problem>{error}</Problem>{hidden && <p role="status"><strong>Thank you. That suggestion is hidden; your decision has not changed.</strong></p>}
+    {actions.length === 0 && <p>There are no suggestions for you right now.</p>}
+    {actions.map(a => <div className="suggestion" key={a.id}><div><strong>{text(a.title)}</strong><p>{text(a.suitability)}</p>
+      {a.estimated_points_change != null && <p className="muted">Estimated change: {points(a.estimated_points_change)} points{a.estimated_outcome_change && `, result ${a.estimated_outcome_change}`}. {a.estimate_label}</p>}</div>
+      <form className="inline-form" onSubmit={async e => {
+        e.preventDefault();
+        if (await run(() => post(`/decisions/${id(decisionId)}/recommendations/${id(a.id)}/feedback`, {reason_code: reasons[a.id]}))) { setHidden(true); await reload(); }
+      }}><label>Not for you?<select required value={reasons[a.id] || ''} onChange={e => setReasons({...reasons, [a.id]: e.target.value})}>
+        <option value="">Choose a reason</option><option value="not_affordable">I cannot afford it</option><option value="already_doing">I already do this</option>
+        <option value="not_relevant">It does not fit me</option><option value="other">Another reason</option></select></label>
+        <button className="outline" disabled={busy}>Hide it</button></form></div>)}</>;
+}
+
+// ---------------------------------------------------------------- Ask ReTrace
+function Ask() {
+  const [answer, setAnswer] = useState<Data | null>(null), [question, setQuestion] = useState(''), [model, setModel] = useState<boolean | null>(null);
+  const {busy, error, run} = useAction();
+  const ask = async (body: Data) => { const a = await run(() => post('/ask', body)); if (a) setAnswer(a); };
+  useEffect(() => {
+    void ask({chip: {tool: 'explain_decision', decision_type: 'credit', args: {}}});
+    call('/assistant').then(a => setModel(a.reachable)).catch(() => setModel(false));
+  }, []);
+  const used = answer?.drawer.tool_call, safe = answer?.drawer.fill_check.ok;
+  return <section className="card panel"><span className="overline">ASK RETRACE</span><h2><MessageCircle size={18}/> Questions about your assessment</h2>
+    <p>Answers use only your own records and decisions. Ask ReTrace can explain, but it cannot change anything.</p>
+    <Problem>{error}</Problem>
+    {answer && <div className="answer" aria-live="polite" aria-busy={busy}>{answer.drawer.question && <p className="muted">You asked: {answer.drawer.question}</p>}
+      {answer.heading && <strong>{text(answer.heading)}</strong>}{answer.sentences.map((s: Data, i: number) => <p key={i}>{text(s.text)}</p>)}
+      <details><summary>How this answer was made</summary><p>{answer.drawer.note}</p>
+        <p className={safe ? 'ok' : 'bad'}>{safe ? <CheckCircle2 size={15}/> : <XCircle size={15}/>} {safe ? 'Checked against your data: ' : 'Answer blocked: '}{answer.drawer.fill_check.detail}</p>
+        {used && <button className="text-button" disabled={busy} onClick={() => ask({plant_error: true, chip: {tool: used.tool, decision_type: used.decision_type, args: {month: used.month, field: used.field}}})}>
+          Test: put a wrong value in this answer</button>}</details></div>}
+    {answer && <div className="chips">{answer.chips.map((c: Data) => <button className="chip" key={c.tool} disabled={busy}
+      onClick={() => ask({chip: {tool: c.tool, decision_type: c.decision_type, args: c.args}})}>{text(c.label)}</button>)}</div>}
+    <form className="inline-form" onSubmit={async e => { e.preventDefault(); await ask({question: question.trim()}); }}>
+      <label className="grow">Your question<input required maxLength={300} value={question} onChange={e => setQuestion(e.target.value)} placeholder="For example: why was October counted as late?"/></label>
+      <button className="primary" disabled={busy || !question.trim()}>{busy ? 'Looking…' : 'Ask'}</button></form>
+    {model === false && <p className="muted">Typed questions are limited at the moment and may get a general answer. The buttons above always work.</p>}</section>;
+}
+
+// ---------------------------------------------------------------- disputes
+function DisputeForm({alert, alerts, decisionId, records, onDone, onCancelAlert}: {alert: Data | null; alerts: Data[]; decisionId: string; records: Data[]; onDone: (d: Data) => void; onCancelAlert: () => void}) {
+  const [field0, value0] = Object.entries(alert?.hypothesis || {})[0] || ['status', ''];
+  const [recordId, setRecordId] = useState(alert?.record_id || ''), [field, setField] = useState(field0), [value, setValue] = useState(String(value0));
+  const [evidence, setEvidence] = useState(''), [requestId, setRequestId] = useState(() => crypto.randomUUID()), {busy, error, run} = useAction();
+  const record = records.find(r => r.record_id === recordId);
+  // the same claim as an open alert answers that alert, also when it was typed by hand
+  const answers = alerts.find(a => a.status === 'open' && a.record_id === recordId && a.hypothesis?.[field] === Number(value));
+  return <section className="card panel"><span className="overline">SOMETHING WRONG?</span><h2>Dispute a record</h2>
+    <p>Tell us which value is wrong. A reviewer checks it without seeing your name or result. This is separate from challenging a loan application.</p>
+    {alert && <div className="callout">Filled in from the alert about {monthName(alert.month)}. Please check it before you send it. <button type="button" className="text-button" onClick={onCancelAlert}>Clear</button></div>}
+    <Problem>{error}</Problem>
+    <form className="form-grid" onSubmit={async e => {
+      e.preventDefault();
+      if (!record) return;
+      const result = await run(() => post('/disputes', {request_id: requestId, decision_id: decisionId, type: 'record_dispute', target_id: record.record_id,
+        target_version: record.version, claim: {field, value: Number(value)}, evidence_refs: evidence.trim() ? [evidence.trim()] : [],
+        from_alert_id: answers?.alert_id ?? null}));
+      setRequestId(crypto.randomUUID());
+      if (result) { setRecordId(''); setValue(''); setEvidence(''); onDone(result); }
+    }}>
+      <label>Month<select required value={recordId} onChange={e => setRecordId(e.target.value)}><option value="">Select a month</option>
+        {records.map(r => <option key={r.record_id} value={r.record_id}>{monthName(r.month)}</option>)}</select></label>
+      <label>What is wrong<select value={field} onChange={e => { setField(e.target.value); setValue(''); }}>{Object.entries(FIELDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      <label>Correct value{field === 'status' ? <select required value={value} onChange={e => setValue(e.target.value)}><option value="">Select the correct status</option>
+        {[-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8].map(s => <option key={s} value={s}>{statusName(s)}</option>)}</select>
+        : <input type="number" step="any" min={field === 'paid' ? 0 : undefined} required value={value} onChange={e => setValue(e.target.value)} placeholder="Amount in NT$"/>}</label>
+      <label>Your evidence reference<input value={evidence} minLength={3} maxLength={80} onChange={e => setEvidence(e.target.value)} placeholder="For example, a receipt number"/>
+        <small>You can add it later, but the bank cannot accept a dispute without one. Do not enter personal details.</small></label>
+      <div className="form-foot">{record && <span className="muted">The bank’s record now says: <strong>{valueName(field, record[field])}</strong></span>}
+        <button className="primary" disabled={busy}>{busy ? 'Sending…' : 'Send dispute'}</button></div></form></section>;
+}
+
+function Dispute({summary, records, open, toggle, reload}: {summary: Data; records: Data[]; open: boolean; toggle: () => void; reload: () => Promise<any>}) {
+  const [detail, setDetail] = useState<Data | null>(null), [packet, setPacket] = useState<Data | null>(null), [preview, setPreview] = useState<Data | null>(null), [reference, setReference] = useState('');
+  const {busy, error, run} = useAction(), path = '/disputes/' + id(summary.contest_id), pending = ['Submitted', 'UnderReview', 'NeedsEvidence'].includes(summary.status);
+  useEffect(() => {
+    if (!open) return;
+    void run(async () => { setDetail(await call(path)); setPacket(summary.status === 'Redecided' ? await call(path + '/packet') : null); });
+    if (!pending) setPreview(null);
+  }, [open, summary.status, summary.version]);
+  const month = detail && records.find(r => r.record_id === detail.target_id)?.month;
+  return <div className="dispute"><div className="dispute-head"><div><strong>{DISPUTE[summary.status] || summary.status}</strong><small>Reference {summary.contest_id} · day {summary.day}</small></div>
+    <button className="text-button" aria-expanded={open} onClick={toggle}>{open ? 'Hide' : 'View'}</button></div>
+    {open && <div className="dispute-body"><Problem>{error}</Problem>{detail && <>
+      {detail.claim && <p>You said {month ? monthName(month) : 'this record'}, {FIELDS[detail.claim.field]?.toLowerCase()}, should be <strong>{valueName(detail.claim.field, detail.claim.value)}</strong>.</p>}
+      {detail.rationale && <p>The reviewer wrote: “{detail.rationale}”</p>}
+      <p className="muted">Your evidence references: {detail.evidence_refs.join(', ') || 'none yet. The bank needs one before it can accept.'}</p>
+      {pending && <><div className="actions"><button className="outline" disabled={busy} onClick={async () => setPreview(await run(() => post(path + '/preview', {})))}>What would change?</button></div>
+        {preview && <div className="callout"><strong>If the bank agrees:</strong> {text(preview.sentence)}<br/>This is only a calculation. No record has been changed.</div>}
+        <form className="inline-form" onSubmit={async e => { e.preventDefault(); if (await run(() => post(path + '/evidence', {reference: reference.trim()}))) { setReference(''); await reload(); } }}>
+          <label className="grow">Add an evidence reference<input required minLength={3} maxLength={80} value={reference} onChange={e => setReference(e.target.value)}/></label>
+          <button className="outline" disabled={busy}>Add</button></form></>}
+      {packet?.receipt && <BeforeAfter receipt={packet.receipt}/>}
+      <div className="actions"><a className="outline" href={`${BASE}${path}/packet?format=print`} target="_blank" rel="noreferrer"><Printer size={15}/> Open printable packet</a>
+        <a className="outline" href={`${BASE}${path}/packet`} download={`retrace-${summary.contest_id}.json`}><Download size={15}/> Download signed packet</a></div></>}</div>}</div>;
+}
+
+/** Everything here comes from the signed proof of the correction. */
+function BeforeAfter({receipt}: {receipt: Data}) {
+  const {proof, month, field, old_value, new_value, alert_prediction} = receipt.body;
+  const groups: Record<string, number> = {};
+  for (const t of proof?.credit.terms || []) groups[t.group] = (groups[t.group] || 0) + t.delta;
+  const count = (codes: string[]) => codes.length ? `${codes.length} suggestion${codes.length === 1 ? '' : 's'}` : 'None';
+  const rows: [string, React.ReactNode, React.ReactNode][] = [[`${monthName(month)}, ${FIELDS[field].toLowerCase()}`, valueName(field, old_value), valueName(field, new_value)]];
+  if (proof) rows.push(['Credit recommendation', proof.credit.old_outcome, proof.credit.new_outcome], ['Total points', proof.credit.old_total_points.toFixed(1), proof.credit.new_total_points.toFixed(1)],
+    ['Risk level', proof.risk.old.tier, proof.risk.new.tier], ['Illustrative expected loss', money(proof.risk.old.el), money(proof.risk.new.el)], ['Suggestions', count(proof.recs.old), count(proof.recs.new)]);
+  return <div className="before-after"><h3>Before and after</h3>{proof && <p>{text(proof.sentence)}</p>}
+    <div className="table-scroll"><table><thead><tr><th></th><th>BEFORE</th><th>AFTER</th></tr></thead><tbody>{rows.map(([name, before, after]) =>
+      <tr key={name}><td>{name}</td><td>{before}</td><td><strong>{after}</strong></td></tr>)}</tbody></table></div>
+    {Object.entries(groups).filter(([, d]) => Math.abs(d) >= 0.05).map(([g, d]) => <p className="muted" key={g}>{g}: {points(d)} points. Fewer points are better.</p>)}
+    {alert_prediction && <p>{alert_prediction.match ? 'The result is exactly what the alert predicted.' : 'The result differs from what the alert predicted.'}</p>}
+    <p className="muted">Signed by the bank’s key {receipt.issuer_key_fp}.</p></div>;
+}
+
+// ---------------------------------------------------------------- verification
+function Verify({code}: {code?: string}) {
+  const [typed, setTyped] = useState(code || ''), [result, setResult] = useState<Data | null>(null), {busy, error, run} = useAction();
+  const lines: [string, string][] = [['signature', 'Signature'], ['chain', 'Order of records'], ['replay', 'Calculation repeated']];
+  return <><form className="inline-form" onSubmit={async e => { e.preventDefault(); setResult(null); setResult(await run(() => call('/verify/' + id(typed.trim())))); }}>
+    {code ? <p>Verification code: <strong className="code">{code}</strong></p> : <label>Verification code<input required value={typed} onChange={e => setTyped(e.target.value)}/></label>}
+    <button className="outline" disabled={busy}>{busy ? 'Checking…' : 'Verify'}</button></form><Problem>{error}</Problem>
+    {result && <ul className="checks">{lines.map(([key, name]) => <li key={key} className={result[key].ok ? 'ok' : result[key].ok === false ? 'bad' : ''}>
+      {result[key].ok ? <CheckCircle2 size={16}/> : <XCircle size={16}/>}<span><strong>{name}:</strong> {result[key].detail}</span></li>)}</ul>}</>;
+}

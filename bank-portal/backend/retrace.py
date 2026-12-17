@@ -361,10 +361,8 @@ class BankEvidence(Strict):
     statements: list[BankStatement] = Field(description="Only statements about this month and field. May be empty.")
 
 
-@staff.get("/disputes/{dispute_id}/bank-evidence", response_model=BankEvidence)
-def bank_evidence(dispute_id: str, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
-    """For the reviewer of an open record dispute. Fields are listed one by one above; free text from the bank's file
-    (correction reasons, evidence descriptions) is never passed on, because it can name the customer."""
+def evidence_for(db, dispute_id, u):
+    """(BankEvidence fields, claimed value) of an open record dispute, read as this reviewer."""
     api = retrace_client.client()
     contest = api.call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
     link = db.query(RetraceLink).filter_by(case_id=contest["case_id"]).first()
@@ -383,18 +381,28 @@ def bank_evidence(dispute_id: str, db: Session = Depends(getdb), u=Depends(roles
         if found and found.groups() == (link.account_id, month, FIELDS[field]):
             statements.append({"reference": f"EV-{e.id}", "kind": "Simulated independent statement",
                                "shows": float(e.correct_value)})
-    log(db, u, "Bank evidence accessed", "dispute", dispute_id)
     return {"dispute_id": dispute_id, "month": month, "field": field, "statements": statements,
             "previous_month_bill": max(earlier, key=lambda r: r.month).bill if earlier else None,
             "record_versions": [{"version": r.version, "status": r.repayment_status, "bill": r.bill, "paid": r.payment,
-                                 "source": r.source, "recorded_at": r.created_at} for r in versions]}
+                                 "source": r.source, "recorded_at": r.created_at} for r in versions]
+            }, facts["claimed_value"]
+
+
+@staff.get("/disputes/{dispute_id}/bank-evidence", response_model=BankEvidence)
+def bank_evidence(dispute_id: str, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
+    """For the reviewer of an open record dispute. Fields are listed one by one above; free text from the bank's file
+    (correction reasons, evidence descriptions) is never passed on, because it can name the customer."""
+    shown, _ = evidence_for(db, dispute_id, u)
+    log(db, u, "Bank evidence accessed", "dispute", dispute_id)
+    return shown
 
 
 class Verdict(BaseModel):
     version: int = Field(description="The dispute version the reviewer was looking at.")
     verdict: Literal["accept", "reject", "request_evidence"]
     rationale: str = Field(min_length=3, max_length=500)
-    confirmation_ref: Optional[str] = Field(None, max_length=80)
+    confirmation_ref: Optional[str] = Field(None, max_length=80, description="To accept: the reference of a bank "
+                                            "statement (bank-evidence) that shows the claimed value.")
 
 
 class BlindVerdict(Strict):
@@ -408,6 +416,11 @@ class BlindVerdict(Strict):
 
 @staff.post("/disputes/{dispute_id}/verdict", response_model=BlindVerdict)
 def verdict(dispute_id: str, body: Verdict, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
+    if body.verdict == "accept":  # ReTrace cannot see the bank's file, so the reference is checked here
+        evidence, claimed = evidence_for(db, dispute_id, u)
+        if body.confirmation_ref not in [x["reference"] for x in evidence["statements"] if x["shows"] == claimed]:
+            raise HTTPException(409, "Accepting needs a bank statement for this month and field that shows the claimed "
+                                     "value")
     out = retrace_client.client().call("POST", f"/contests/{safe(dispute_id)}/verdict", employee_actor(u),
                json=body.model_dump(exclude={"version"}), headers={"If-Match": str(body.version)}).json()
     log(db, u, "ReTrace dispute verdict", "dispute", dispute_id, body.verdict)

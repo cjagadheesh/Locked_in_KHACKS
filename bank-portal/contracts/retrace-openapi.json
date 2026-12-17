@@ -7978,7 +7978,8 @@
         "type": "null"
        }
       ],
-      "title": "Confirmation Ref"
+      "title": "Confirmation Ref",
+      "description": "To accept: the reference of a bank statement (bank-evidence) that shows the claimed value."
      }
     },
     "type": "object",
