@@ -5,7 +5,7 @@ Kaggle notebook: core/features.py + core/multiplicity.py + training/common.py + 
 import json, os, subprocess, sys
 
 XGB_PIN = "xgboost-cpu==3.1.3"
-if os.path.isdir("/kaggle/working"):
+if os.path.isdir("/kaggle/input"):  # only on Kaggle
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "--force-reinstall",
                     XGB_PIN], check=True)
 

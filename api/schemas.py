@@ -198,6 +198,7 @@ class FieldRow(Strict):
 
 
 class YourData(Strict):
+    note: Text | None = Field(None, description="Lineage only: why a value is missing.")
     credit_limit: float | None = None
     records: list[RecordRow] = []
     fields: list[FieldRow] = []
@@ -512,6 +513,7 @@ ToolName = Literal["explain_decision", "show_records", "check_errors", "my_alert
 
 class ToolArgs(Strict):
     month: str | None = None
+    field: Literal["status", "bill", "paid"] | None = None
 
 
 class Chip(Strict):
@@ -545,6 +547,7 @@ class Drawer(Strict):
     template_ids: list[str]
     fill_check: VerifyLine
     note: str
+    tier: int
 
 
 class Answer(Strict):

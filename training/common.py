@@ -3,7 +3,7 @@ import glob, hashlib, json, os, platform, subprocess, sys, time
 
 PINS = ["interpret-core==0.7.8", "scikit-learn==1.7.2", "numpy==2.2.6", "pandas==2.3.3",
         "scipy==1.16.3", "joblib==1.5.2"]
-if os.path.isdir("/kaggle/working"):
+if os.path.isdir("/kaggle/input"):  # only on Kaggle: a local /kaggle/working folder must not trigger installs
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", *PINS], check=True)
 
 import joblib, numpy as np, pandas as pd, sklearn, scipy, interpret
@@ -17,7 +17,8 @@ if "features_credit" not in globals():
 
 IN = os.environ.get("SUDHAAR_IN", "/kaggle/input")
 OUT = os.environ.get("SUDHAAR_OUT", "/kaggle/working")
-os.makedirs(OUT, exist_ok=True)
+if os.path.isdir("/kaggle/input") or "SUDHAAR_OUT" in os.environ:
+    os.makedirs(OUT, exist_ok=True)
 VERSIONS = {"python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
             "scipy": scipy.__version__, "scikit-learn": sklearn.__version__,
             "interpret-core": interpret.__version__, "joblib": joblib.__version__}
@@ -88,13 +89,26 @@ def split_credit(df):
     rest, cal = train_test_split(rest, test_size=2 / 17, stratify=y.loc[rest], random_state=2026)
     tr, va = train_test_split(rest, test_size=0.2, stratify=y.loc[rest], random_state=2026)
     splits = {"train": tr, "validation": va, "calibration": cal, "test_sealed": test}
+    df.attrs["sealed"] = frozenset(test)  # travels with every copy of df
     entries = {k: {"n": len(v), "ids_sha256": sha_obj(sorted(int(x) for x in df.loc[v, "ID"]))}
                for k, v in splits.items()}
     return splits, entries
 
 
-def credit_frame(df, index):
+class SealedDataError(RuntimeError):
+    pass
+
+
+def guard_months(df):
+    """Fraud months 6-7 are sealed (T41)."""
+    if (df["month"] > 5).any():
+        raise SealedDataError("fraud months 6-7 are sealed")
+
+
+def credit_frame(df, index, unsealed=False):
     """Model inputs, labels and raw records for the given rows, all via core features."""
+    if not unsealed and df.attrs.get("sealed", frozenset()) & set(index):
+        raise SealedDataError("the credit test fold is sealed; only training/evaluate.py may read it")
     raws, rows = [], []
     for row in df.loc[index].to_dict("records"):
         account, limit, records = uci_account(row)

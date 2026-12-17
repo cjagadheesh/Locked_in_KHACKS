@@ -1,6 +1,6 @@
 {
   "header": {
-    "decision_id": "d_1081a5b22945",
+    "decision_id": "d_ead79dc4dcc1",
     "case_id": "c_91d0c6",
     "decision_type": "fraud",
     "kind": "model",
@@ -13,9 +13,9 @@
       "source": "local",
       "request_id": null
     },
-    "verify_code": "D294741249",
+    "verify_code": "38140A30A6",
     "signature_valid": true,
-    "issued_at": "2026-12-17T09:43:20+00:00",
+    "issued_at": "2026-12-17T10:52:30+00:00",
     "current": true,
     "flags": []
   },
@@ -115,6 +115,7 @@
     }
   },
   "your_data": {
+    "note": null,
     "credit_limit": null,
     "records": [],
     "fields": [
@@ -430,7 +431,7 @@
           "ta": null
         },
         "target_ids": [
-          "d_1081a5b22945"
+          "d_ead79dc4dcc1"
         ],
         "fields": []
       }

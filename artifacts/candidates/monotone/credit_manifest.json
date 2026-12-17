@@ -1,0 +1,168 @@
+{
+ "artifacts": {
+  "credit_ebm.joblib": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
+  "credit_lr.joblib": "7339dff7474e046adf8ab2cd68cdcf74c0e31f028f920ea6206e497ca44e38dd"
+ },
+ "calibration": {
+  "ebm": {
+   "a": 0.9390378230402112,
+   "b": -0.1022816658996678
+  },
+  "lr": {
+   "a": 0.9637644064156519,
+   "b": -0.0649304074211416
+  }
+ },
+ "data_sha256": "a0f0ab49d6326671d6cd83be5c88dcf18007025fe9a53ecd699119c871176ca1",
+ "decision_type": "credit",
+ "derived_from": {
+  "additivity_max_residual": 1.3322676295501878e-15,
+  "credit_ebm.joblib": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+  "method": "monotonize(late_months_3m, max_delay_6m, delay_latest, increasing=True)",
+  "note": "selection and versions describe the source model; calibration, validation and policy are this one's",
+  "policy_sha256": "350014dd0d65d802d3675d973c89b714a3ac3b0ac503eb138c09c4e48c55492f",
+  "versions": {
+   "interpret-core": "0.7.8",
+   "joblib": "1.5.2",
+   "numpy": "2.2.6",
+   "pandas": "2.3.3",
+   "python": "3.12.16",
+   "scikit-learn": "1.7.2",
+   "scipy": "1.16.3"
+  }
+ },
+ "features": [
+  "credit_limit",
+  "late_months_6m",
+  "late_months_3m",
+  "max_delay_6m",
+  "delay_latest",
+  "util_latest",
+  "util_avg_6m",
+  "pay_to_bill_5m",
+  "no_use_months"
+ ],
+ "policy_sha256": "af3a74d6bbc56317d6f9780b5bd4c5e6a449d4514c9f5762d7deea986c2bf268",
+ "selection": {
+  "additivity_max_residual": 1.3322676295501878e-15,
+  "decision_model": "ebm",
+  "ebm": 0.7819415192940452,
+  "ebm_grid": [
+   {
+    "learning_rate": 0.015,
+    "outer_bags": 8,
+    "val_roc_auc": 0.7819415192940452
+   },
+   {
+    "learning_rate": 0.05,
+    "outer_bags": 8,
+    "val_roc_auc": 0.781807611524097
+   },
+   {
+    "learning_rate": 0.015,
+    "outer_bags": 14,
+    "val_roc_auc": 0.7819071104452362
+   },
+   {
+    "learning_rate": 0.05,
+    "outer_bags": 14,
+    "val_roc_auc": 0.7817534175872228
+   }
+  ],
+  "ebm_minus_lr_ci95": [
+   0.0063312174102730795,
+   0.02033076750091327
+  ],
+  "ebm_params": {
+   "learning_rate": 0.015,
+   "outer_bags": 8
+  },
+  "lr": 0.7687807081054345,
+  "metric": "val_roc_auc"
+ },
+ "split_seed": 2026,
+ "splits": {
+  "calibration": {
+   "ids_sha256": "7a4f84f5d030833190e06925ccce2ed40553c379c4beef78f7c63abd285fbfec",
+   "n": 3000
+  },
+  "test_sealed": {
+   "ids_sha256": "307bb393365cfea9d735806946ac65d2b8bab003639b48218c38626034a3de1e",
+   "n": 4500
+  },
+  "train": {
+   "ids_sha256": "4ef588f709597a9c6d1ca14fc403f6708789ad7f322ec8b1b0518a7bd8ed5487",
+   "n": 18000
+  },
+  "validation": {
+   "ids_sha256": "7bc0a34e86793231206b5520de679ccdf738bce91b6105ba4e3c515793b3b63c",
+   "n": 4500
+  }
+ },
+ "validation": {
+  "bands": {
+   "Approve": {
+    "default_rate": 0.1015625,
+    "share": 0.5973333333333334
+   },
+   "Decline": {
+    "default_rate": 0.6408227848101266,
+    "share": 0.14044444444444446
+   },
+   "Review": {
+    "default_rate": 0.26864406779661015,
+    "share": 0.26222222222222225
+   }
+  },
+  "base_rate": 0.22111111111111112,
+  "brier": 0.13498487262202777,
+  "decline": {
+   "fpr": 0.06476462196861626,
+   "precision": 0.6408227848101266,
+   "recall": 0.40703517587939697,
+   "share": 0.14044444444444446
+  },
+  "false_decline_by_age": {
+   "30-39": {
+    "false_flag_rate": 0.061074319352465045,
+    "n": 1359
+   },
+   "40-49": {
+    "false_flag_rate": 0.04495912806539509,
+    "n": 734
+   },
+   "50+": {
+    "false_flag_rate": 0.061371841155234655,
+    "n": 277
+   },
+   "<30": {
+    "false_flag_rate": 0.0828193832599119,
+    "n": 1135
+   }
+  },
+  "false_decline_by_sex": {
+   "female": {
+    "false_flag_rate": 0.060421545667447306,
+    "n": 2135
+   },
+   "male": {
+    "false_flag_rate": 0.07153284671532846,
+    "n": 1370
+   }
+  },
+  "label": "validation fold, not sealed test",
+  "max_reliability_gap": 0.041398454767238115,
+  "n": 4500,
+  "pr_auc": 0.5497045175229639,
+  "roc_auc": 0.7819079706664565
+ },
+ "versions": {
+  "interpret-core": "0.7.8",
+  "joblib": "1.5.2",
+  "numpy": "2.2.6",
+  "pandas": "2.3.3",
+  "python": "3.13.18",
+  "scikit-learn": "1.7.2",
+  "scipy": "1.16.3"
+ }
+}

@@ -33,7 +33,7 @@ p = {"ebm": prob(ebm.decision_function(X), manifest["calibration"]["ebm"]),
      "xgb": prob(booster.predict(xgb.DMatrix(X), output_margin=True).astype(float), second["calibration"])}
 band = {m: np.array([credit_band(v, policy) for v in p[m]]) for m in p}
 differ = band["ebm"] != band["xgb"]
-assert int(differ.sum()) == second["disagreement"]["count"], "does not reproduce the Kaggle run"
+assert int(differ.sum()) == second["disagreement"]["count"], "credit_xgb_manifest.json is stale"
 
 BANDS = ("Approve", "Review", "Decline")
 cells = []

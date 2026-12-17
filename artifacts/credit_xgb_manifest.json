@@ -13,32 +13,35 @@
   "trees": 46,
   "val_roc_auc": 0.7751912200087455
  },
+ "compared_with": {
+  "credit_ebm.joblib": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05"
+ },
  "competing_models": true,
  "decision_type": "credit",
  "disagreement": {
   "approve_vs_decline": 0,
-  "count": 409,
+  "count": 412,
   "ebm_by_xgb": {
    "Approve": {
-    "Approve": 2633,
+    "Approve": 2629,
     "Decline": 0,
-    "Review": 58
+    "Review": 59
    },
    "Decline": {
     "Approve": 0,
-    "Decline": 593,
-    "Review": 42
+    "Decline": 589,
+    "Review": 43
    },
    "Review": {
-    "Approve": 235,
-    "Decline": 74,
-    "Review": 865
+    "Approve": 239,
+    "Decline": 71,
+    "Review": 870
    }
   },
-  "involving_decline": 116,
+  "involving_decline": 114,
   "label": "validation fold, not sealed test",
   "n": 4500,
-  "rate": 0.0908888888888889
+  "rate": 0.09155555555555556
  },
  "features": [
   "credit_limit",
@@ -88,16 +91,16 @@
   "util_avg_6m": 1,
   "util_latest": 1
  },
- "policy_sha256": "350014dd0d65d802d3675d973c89b714a3ac3b0ac503eb138c09c4e48c55492f",
+ "policy_sha256": "af3a74d6bbc56317d6f9780b5bd4c5e6a449d4514c9f5762d7deea986c2bf268",
  "role": "second opinion, never decides alone",
  "validation": {
   "ebm": {
    "base_rate": 0.22111111111111112,
-   "brier": 0.1349394452347643,
-   "max_reliability_gap": 0.04162163365747012,
+   "brier": 0.13498487262202777,
+   "max_reliability_gap": 0.041398454767238115,
    "n": 4500,
-   "pr_auc": 0.5534816178523467,
-   "roc_auc": 0.7819415192940452
+   "pr_auc": 0.5497045175229639,
+   "roc_auc": 0.7819079706664565
   },
   "lr": {
    "base_rate": 0.22111111111111112,

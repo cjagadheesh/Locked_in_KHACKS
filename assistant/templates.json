@@ -15,6 +15,14 @@
   "en": "About your suggestions:",
   "ta": null
  },
+ "heading.field": {
+  "en": "About your {field} records:",
+  "ta": null
+ },
+ "heading.month_field": {
+  "en": "About your {month} {field}:",
+  "ta": null
+ },
  "heading.month": {
   "en": "About your {month} record:",
   "ta": null

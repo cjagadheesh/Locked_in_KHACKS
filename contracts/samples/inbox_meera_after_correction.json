@@ -8,7 +8,7 @@
   "alerts": [],
   "decisions": [
     {
-      "decision_id": "d_041d5b1ed699",
+      "decision_id": "d_aed370a010e0",
       "case_id": "c_7f3a19",
       "decision_type": "credit",
       "kind": "model",
@@ -16,19 +16,19 @@
       "pending_human": false,
       "rule_fired": "C1",
       "policy_version": "v1",
-      "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+      "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
       "scorer": {
         "source": "local",
         "request_id": null
       },
-      "verify_code": "ACE7BB2450",
+      "verify_code": "9838FA2D4E",
       "signature_valid": true,
-      "issued_at": "2026-12-17T09:43:21+00:00",
+      "issued_at": "2026-12-17T10:52:30+00:00",
       "current": true,
       "flags": []
     },
     {
-      "decision_id": "d_15c1b256de95",
+      "decision_id": "d_ef6857b1d9ef",
       "case_id": "c_7f3a19",
       "decision_type": "risk",
       "kind": "model",
@@ -36,19 +36,19 @@
       "pending_human": false,
       "rule_fired": "tier:Low",
       "policy_version": "v1",
-      "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+      "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
       "scorer": {
         "source": "local",
         "request_id": null
       },
-      "verify_code": "EDFA673729",
+      "verify_code": "18EBB5B369",
       "signature_valid": true,
-      "issued_at": "2026-12-17T09:43:21+00:00",
+      "issued_at": "2026-12-17T10:52:30+00:00",
       "current": true,
       "flags": []
     },
     {
-      "decision_id": "d_c7754db657d4",
+      "decision_id": "d_8bec0047e929",
       "case_id": "c_7f3a19",
       "decision_type": "recs",
       "kind": "model",
@@ -56,14 +56,14 @@
       "pending_human": false,
       "rule_fired": "recs-catalogue",
       "policy_version": "v1",
-      "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+      "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
       "scorer": {
         "source": "local",
         "request_id": null
       },
-      "verify_code": "35A0FA85D8",
+      "verify_code": "3B966DE102",
       "signature_valid": true,
-      "issued_at": "2026-12-17T09:43:21+00:00",
+      "issued_at": "2026-12-17T10:52:30+00:00",
       "current": true,
       "flags": []
     }

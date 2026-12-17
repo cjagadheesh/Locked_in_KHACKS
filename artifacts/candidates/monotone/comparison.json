@@ -1,0 +1,1129 @@
+{
+ "label": "validation fold, not sealed test",
+ "n": 4500,
+ "models": {
+  "original": {
+   "thresholds": {
+    "review_pd": 0.15796870077331668,
+    "decline_pd": 0.40270127158085955,
+    "tier_el_rate_cuts": [
+     0.0778157327967349,
+     0.16325642636832025,
+     0.43512743704318313
+    ]
+   },
+   "platt": {
+    "a": 0.9364483152576586,
+    "b": -0.10569866156136536
+   },
+   "metrics": {
+    "roc_auc": 0.7819415192940452,
+    "pr_auc": 0.5534816178523467,
+    "brier": 0.1349394452347643,
+    "ece": 0.01960270177082445,
+    "max_reliability_gap": 0.04162163365747012,
+    "validation_slope": 1.0867364433765359,
+    "validation_intercept": 0.1223071838986175
+   },
+   "bands": {
+    "Approve": {
+     "share": 0.598,
+     "default_rate": 0.10144927536231885
+    },
+    "Review": {
+     "share": 0.2608888888888889,
+     "default_rate": 0.2683134582623509
+    },
+    "Decline": {
+     "share": 0.1411111111111111,
+     "default_rate": 0.6409448818897637
+    }
+   },
+   "decline": {
+    "count": 635,
+    "precision": 0.6409448818897637,
+    "recall": 0.40904522613065325,
+    "false_decline_rate": 0.06504992867332382,
+    "false_declines": 228
+   },
+   "false_decline_by_sex": {
+    "female": {
+     "n": 2135,
+     "rate": 0.06088992974238876
+    },
+    "male": {
+     "n": 1370,
+     "rate": 0.07153284671532846
+    }
+   },
+   "false_decline_by_age": {
+    "30-39": {
+     "n": 1359,
+     "rate": 0.06181015452538632
+    },
+    "40-49": {
+     "n": 734,
+     "rate": 0.043596730245231606
+    },
+    "50+": {
+     "n": 277,
+     "rate": 0.061371841155234655
+    },
+    "<30": {
+     "n": 1135,
+     "rate": 0.08370044052863436
+    }
+   },
+   "approval_by_sex": {
+    "female": {
+     "n": 2710,
+     "rate": 0.6066420664206642
+    },
+    "male": {
+     "n": 1790,
+     "rate": 0.5849162011173185
+    }
+   },
+   "approval_by_age": {
+    "30-39": {
+     "n": 1706,
+     "rate": 0.6207502930832356
+    },
+    "40-49": {
+     "n": 945,
+     "rate": 0.6317460317460317
+    },
+    "50+": {
+     "n": 376,
+     "rate": 0.598404255319149
+    },
+    "<30": {
+     "n": 1473,
+     "rate": 0.5498981670061099
+    }
+   },
+   "xgb_disagreement": {
+    "count": 409,
+    "rate": 0.0908888888888889,
+    "approve_vs_decline": 0,
+    "cells": {
+     "Approve / XGB Review": 58,
+     "Decline / XGB Review": 42,
+     "Review / XGB Approve": 235,
+     "Review / XGB Decline": 74
+    }
+   },
+   "delay_reversals": {
+    "month 1": {
+     "comparisons": 800000,
+     "reversals": 62174,
+     "worst_logit_drop": -0.12752756782063035
+    },
+    "month 2": {
+     "comparisons": 800000,
+     "reversals": 62174,
+     "worst_logit_drop": -0.12752756782063035
+    },
+    "month 3": {
+     "comparisons": 800000,
+     "reversals": 62174,
+     "worst_logit_drop": -0.12752756782063035
+    },
+    "month 4": {
+     "comparisons": 800000,
+     "reversals": 62174,
+     "worst_logit_drop": -0.12752756782063035
+    },
+    "month 5": {
+     "comparisons": 800000,
+     "reversals": 62174,
+     "worst_logit_drop": -0.12752756782063035
+    },
+    "month 6": {
+     "comparisons": 800000,
+     "reversals": 326281,
+     "worst_logit_drop": -0.5606282717802309
+    }
+   },
+   "unused_to_late_reversals": 70008,
+   "term_reversals": [
+    "late_months_3m",
+    "max_delay_6m",
+    "delay_latest"
+   ],
+   "band_changes": {},
+   "max_abs_pd_change": 0.0,
+   "rows_with_any_pd_change_over_1_point": 0,
+   "xgb_still_competing": true
+  },
+  "candidate": {
+   "thresholds": {
+    "review_pd": 0.1577118754712105,
+    "decline_pd": 0.4073986718567894,
+    "tier_el_rate_cuts": [
+     0.07772337621993564,
+     0.16320162549623218,
+     0.437682193903697
+    ]
+   },
+   "platt": {
+    "a": 0.9390378230402112,
+    "b": -0.1022816658996678
+   },
+   "metrics": {
+    "roc_auc": 0.7819079706664565,
+    "pr_auc": 0.5497045175229639,
+    "brier": 0.13498487262202777,
+    "ece": 0.01900488926098375,
+    "max_reliability_gap": 0.041398454767238115,
+    "validation_slope": 1.0781322032097702,
+    "validation_intercept": 0.1089450366386184
+   },
+   "bands": {
+    "Approve": {
+     "share": 0.5973333333333334,
+     "default_rate": 0.1015625
+    },
+    "Review": {
+     "share": 0.26222222222222225,
+     "default_rate": 0.26864406779661015
+    },
+    "Decline": {
+     "share": 0.14044444444444446,
+     "default_rate": 0.6408227848101266
+    }
+   },
+   "decline": {
+    "count": 632,
+    "precision": 0.6408227848101266,
+    "recall": 0.40703517587939697,
+    "false_decline_rate": 0.06476462196861626,
+    "false_declines": 227
+   },
+   "false_decline_by_sex": {
+    "female": {
+     "n": 2135,
+     "rate": 0.060421545667447306
+    },
+    "male": {
+     "n": 1370,
+     "rate": 0.07153284671532846
+    }
+   },
+   "false_decline_by_age": {
+    "30-39": {
+     "n": 1359,
+     "rate": 0.061074319352465045
+    },
+    "40-49": {
+     "n": 734,
+     "rate": 0.04495912806539509
+    },
+    "50+": {
+     "n": 277,
+     "rate": 0.061371841155234655
+    },
+    "<30": {
+     "n": 1135,
+     "rate": 0.0828193832599119
+    }
+   },
+   "approval_by_sex": {
+    "female": {
+     "n": 2710,
+     "rate": 0.6066420664206642
+    },
+    "male": {
+     "n": 1790,
+     "rate": 0.5832402234636872
+    }
+   },
+   "approval_by_age": {
+    "30-39": {
+     "n": 1706,
+     "rate": 0.6201641266119577
+    },
+    "40-49": {
+     "n": 945,
+     "rate": 0.6317460317460317
+    },
+    "50+": {
+     "n": 376,
+     "rate": 0.5957446808510638
+    },
+    "<30": {
+     "n": 1473,
+     "rate": 0.5492192803801765
+    }
+   },
+   "xgb_disagreement": {
+    "count": 412,
+    "rate": 0.09155555555555556,
+    "approve_vs_decline": 0,
+    "cells": {
+     "Approve / XGB Review": 59,
+     "Decline / XGB Review": 43,
+     "Review / XGB Approve": 239,
+     "Review / XGB Decline": 71
+    }
+   },
+   "delay_reversals": {
+    "month 1": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 2": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 3": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 4": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 5": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 6": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    }
+   },
+   "unused_to_late_reversals": 0,
+   "term_reversals": [],
+   "band_changes": {
+    "Approve -> Review": 4,
+    "Decline -> Review": 7,
+    "Review -> Approve": 1,
+    "Review -> Decline": 4
+   },
+   "max_abs_pd_change": 0.2306466119754111,
+   "rows_with_any_pd_change_over_1_point": 173,
+   "xgb_still_competing": true,
+   "difference_ci95": {
+    "roc_auc": [
+     -0.0004214918781179383,
+     0.00029556168037989653
+    ],
+    "pr_auc": [
+     -0.009496079793972193,
+     0.0010671444908620532
+    ],
+    "brier": [
+     -0.00029913865934793477,
+     0.00044244380447179803
+    ]
+   }
+  },
+  "two_terms": {
+   "thresholds": {
+    "review_pd": 0.1579693186252087,
+    "decline_pd": 0.40520301203865344,
+    "tier_el_rate_cuts": [
+     0.07779073327159094,
+     0.16348834333106851,
+     0.43490735170752776
+    ]
+   },
+   "platt": {
+    "a": 0.9388786304815977,
+    "b": -0.10162539127381567
+   },
+   "metrics": {
+    "roc_auc": 0.7818205148424004,
+    "pr_auc": 0.549557245256968,
+    "brier": 0.13501350170025372,
+    "ece": 0.019095385593461092,
+    "max_reliability_gap": 0.04147368424587509,
+    "validation_slope": 1.0790426487912244,
+    "validation_intercept": 0.11011456802594048
+   },
+   "bands": {
+    "Approve": {
+     "share": 0.598,
+     "default_rate": 0.10144927536231885
+    },
+    "Review": {
+     "share": 0.2613333333333333,
+     "default_rate": 0.2695578231292517
+    },
+    "Decline": {
+     "share": 0.14066666666666666,
+     "default_rate": 0.6398104265402843
+    }
+   },
+   "decline": {
+    "count": 633,
+    "precision": 0.6398104265402843,
+    "recall": 0.40703517587939697,
+    "false_decline_rate": 0.06504992867332382,
+    "false_declines": 228
+   },
+   "false_decline_by_sex": {
+    "female": {
+     "n": 2135,
+     "rate": 0.06088992974238876
+    },
+    "male": {
+     "n": 1370,
+     "rate": 0.07153284671532846
+    }
+   },
+   "false_decline_by_age": {
+    "30-39": {
+     "n": 1359,
+     "rate": 0.06181015452538632
+    },
+    "40-49": {
+     "n": 734,
+     "rate": 0.043596730245231606
+    },
+    "50+": {
+     "n": 277,
+     "rate": 0.061371841155234655
+    },
+    "<30": {
+     "n": 1135,
+     "rate": 0.08370044052863436
+    }
+   },
+   "approval_by_sex": {
+    "female": {
+     "n": 2710,
+     "rate": 0.6066420664206642
+    },
+    "male": {
+     "n": 1790,
+     "rate": 0.5849162011173185
+    }
+   },
+   "approval_by_age": {
+    "30-39": {
+     "n": 1706,
+     "rate": 0.6207502930832356
+    },
+    "40-49": {
+     "n": 945,
+     "rate": 0.6317460317460317
+    },
+    "50+": {
+     "n": 376,
+     "rate": 0.598404255319149
+    },
+    "<30": {
+     "n": 1473,
+     "rate": 0.5498981670061099
+    }
+   },
+   "xgb_disagreement": {
+    "count": 410,
+    "rate": 0.09111111111111111,
+    "approve_vs_decline": 0,
+    "cells": {
+     "Approve / XGB Review": 58,
+     "Decline / XGB Review": 44,
+     "Review / XGB Approve": 235,
+     "Review / XGB Decline": 73
+    }
+   },
+   "delay_reversals": {
+    "month 1": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 2": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 3": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 4": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 5": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 6": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    }
+   },
+   "unused_to_late_reversals": 0,
+   "term_reversals": [
+    "late_months_3m"
+   ],
+   "band_changes": {
+    "Decline -> Review": 3,
+    "Review -> Decline": 1
+   },
+   "max_abs_pd_change": 0.23074977297937677,
+   "rows_with_any_pd_change_over_1_point": 102,
+   "xgb_still_competing": true,
+   "difference_ci95": {
+    "roc_auc": [
+     -0.0004943169375450834,
+     0.00020818666618340197
+    ],
+    "pr_auc": [
+     -0.009798920320418786,
+     0.0009168276138950184
+    ],
+    "brier": [
+     -0.00027190161082762054,
+     0.00045781984565006683
+    ]
+   }
+  },
+  "native_monotone": {
+   "thresholds": {
+    "review_pd": 0.1572984901439372,
+    "decline_pd": 0.4123840306788509,
+    "tier_el_rate_cuts": [
+     0.07721331376916996,
+     0.15876104487528522,
+     0.42921083121026793
+    ]
+   },
+   "platt": {
+    "a": 0.9089489077480802,
+    "b": -0.1368766029645219
+   },
+   "metrics": {
+    "roc_auc": 0.7799948386726787,
+    "pr_auc": 0.5453119810248005,
+    "brier": 0.13586997145334448,
+    "ece": 0.022286857773772754,
+    "max_reliability_gap": 0.045427755802941804,
+    "validation_slope": 1.0773322716159404,
+    "validation_intercept": 0.10899099086640986
+   },
+   "bands": {
+    "Approve": {
+     "share": 0.6006666666666667,
+     "default_rate": 0.10284868664446911
+    },
+    "Review": {
+     "share": 0.25933333333333336,
+     "default_rate": 0.27163667523564694
+    },
+    "Decline": {
+     "share": 0.14,
+     "default_rate": 0.6349206349206349
+    }
+   },
+   "decline": {
+    "count": 630,
+    "precision": 0.6349206349206349,
+    "recall": 0.4020100502512563,
+    "false_decline_rate": 0.06562054208273894,
+    "false_declines": 230
+   },
+   "false_decline_by_sex": {
+    "female": {
+     "n": 2135,
+     "rate": 0.06135831381733021
+    },
+    "male": {
+     "n": 1370,
+     "rate": 0.07226277372262774
+    }
+   },
+   "false_decline_by_age": {
+    "30-39": {
+     "n": 1359,
+     "rate": 0.06475349521707138
+    },
+    "40-49": {
+     "n": 734,
+     "rate": 0.04223433242506812
+    },
+    "50+": {
+     "n": 277,
+     "rate": 0.05776173285198556
+    },
+    "<30": {
+     "n": 1135,
+     "rate": 0.08370044052863436
+    }
+   },
+   "approval_by_sex": {
+    "female": {
+     "n": 2710,
+     "rate": 0.6099630996309963
+    },
+    "male": {
+     "n": 1790,
+     "rate": 0.5865921787709497
+    }
+   },
+   "approval_by_age": {
+    "30-39": {
+     "n": 1706,
+     "rate": 0.6260257913247362
+    },
+    "40-49": {
+     "n": 945,
+     "rate": 0.6328042328042328
+    },
+    "50+": {
+     "n": 376,
+     "rate": 0.598404255319149
+    },
+    "<30": {
+     "n": 1473,
+     "rate": 0.551255940257977
+    }
+   },
+   "xgb_disagreement": {
+    "count": 442,
+    "rate": 0.09822222222222222,
+    "approve_vs_decline": 0,
+    "cells": {
+     "Approve / XGB Review": 81,
+     "Decline / XGB Review": 47,
+     "Review / XGB Approve": 246,
+     "Review / XGB Decline": 68
+    }
+   },
+   "delay_reversals": {
+    "month 1": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 2": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 3": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 4": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 5": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    },
+    "month 6": {
+     "comparisons": 800000,
+     "reversals": 0,
+     "worst_logit_drop": 0.0
+    }
+   },
+   "unused_to_late_reversals": 0,
+   "term_reversals": [],
+   "band_changes": {
+    "Approve -> Review": 27,
+    "Decline -> Review": 32,
+    "Review -> Approve": 39,
+    "Review -> Decline": 27
+   },
+   "max_abs_pd_change": 0.25044286545513,
+   "rows_with_any_pd_change_over_1_point": 1195,
+   "xgb_still_competing": true,
+   "difference_ci95": {
+    "roc_auc": [
+     -0.0033456365839518525,
+     -0.0006058630786699825
+    ],
+    "pr_auc": [
+     -0.016564527154364593,
+     -0.00014016089771098087
+    ],
+    "brier": [
+     0.00033269703693346726,
+     0.0015423492829034872
+    ]
+   }
+  }
+ },
+ "serving": {
+  "original": {
+   "share_shown": {
+    "A1": 0.2262222222222222,
+    "A2": 0.1288888888888889,
+    "A3": 0.5588888888888889,
+    "A4": 0.19577777777777777,
+    "A5": 0.14955555555555555,
+    "A6": 0.4497777777777778,
+    "any": 0.9224444444444444,
+    "with_estimate": 0.626
+   },
+   "suitability_violations": {
+    "estimate under 2 points": 0,
+    "A1 while not late": 0,
+    "A6 without Approve and Low": 0
+   },
+   "human_review": {
+    "needs a person": 1867,
+    "models disagree": 409
+   },
+   "alerts": {
+    "S1 alerts": 278,
+    "material": 276,
+    "would leave Decline": 27,
+    "correction raises credit risk": 0,
+    "minor": 2
+   }
+  },
+  "candidate": {
+   "share_shown": {
+    "A1": 0.2262222222222222,
+    "A2": 0.12844444444444444,
+    "A3": 0.5588888888888889,
+    "A4": 0.19577777777777777,
+    "A5": 0.14933333333333335,
+    "A6": 0.4497777777777778,
+    "any": 0.922,
+    "with_estimate": 0.626
+   },
+   "suitability_violations": {
+    "estimate under 2 points": 0,
+    "A1 while not late": 0,
+    "A6 without Approve and Low": 0
+   },
+   "human_review": {
+    "needs a person": 1871,
+    "models disagree": 412
+   },
+   "alerts": {
+    "S1 alerts": 278,
+    "material": 278,
+    "would leave Decline": 27,
+    "correction raises credit risk": 0
+   }
+  },
+  "shown_actions_changed": 11,
+  "risk_tier_changed": 37
+ },
+ "personas": {
+  "original": {
+   "meera": {
+    "recorded_status": 2,
+    "by_september_status": {
+     "-1": {
+      "pd": 0.09937962806223136,
+      "outcome": "Approve",
+      "tier": "Low",
+      "xgb": "Approve",
+      "actions": [
+       "A6"
+      ]
+     },
+     "1": {
+      "pd": 0.16476330265730554,
+      "outcome": "Review",
+      "tier": "Medium",
+      "xgb": "Review",
+      "actions": [
+       "A1"
+      ]
+     },
+     "2": {
+      "pd": 0.4804491949391314,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "3": {
+      "pd": 0.5072561423032436,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "4": {
+      "pd": 0.3893100383877677,
+      "outcome": "Review",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "5": {
+      "pd": 0.2759077823911174,
+      "outcome": "Review",
+      "tier": "Medium",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "6": {
+      "pd": 0.28722589223292067,
+      "outcome": "Review",
+      "tier": "Medium",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "8": {
+      "pd": 0.2718084194013144,
+      "outcome": "Review",
+      "tier": "Medium",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     }
+    },
+    "outcome": "Decline",
+    "pd": 0.4804491949391314,
+    "tier": "High",
+    "human_review": [
+     "decline_needs_officer"
+    ],
+    "alerts": [
+     {
+      "class": "material",
+      "effects": [
+       "credit: Decline -> Approve",
+       "risk: High -> Low",
+       "recs: A5, A1 -> A6"
+      ]
+     }
+    ]
+   },
+   "ravi": {
+    "recorded_status": 1,
+    "by_september_status": {
+     "-1": {
+      "pd": 0.0902337837839157,
+      "outcome": "Approve",
+      "tier": "Low",
+      "xgb": "Approve",
+      "actions": [
+       "A6"
+      ]
+     },
+     "1": {
+      "pd": 0.15060647102883837,
+      "outcome": "Approve",
+      "tier": "Medium",
+      "xgb": "Review",
+      "actions": [
+       "A1"
+      ]
+     },
+     "2": {
+      "pd": 0.45390867814361313,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "3": {
+      "pd": 0.48060461957955486,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "4": {
+      "pd": 0.36427420420838164,
+      "outcome": "Review",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "5": {
+      "pd": 0.25511809273415503,
+      "outcome": "Review",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "6": {
+      "pd": 0.26589654899924187,
+      "outcome": "Review",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "8": {
+      "pd": 0.2512204501985119,
+      "outcome": "Review",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     }
+    },
+    "outcome": "Approve",
+    "pd": 0.15060647102883837,
+    "tier": "Medium",
+    "human_review": [
+     "models_disagree"
+    ],
+    "alerts": [
+     {
+      "class": "material",
+      "effects": [
+       "credit: Approve -> Approve",
+       "risk: Medium -> Low",
+       "recs: A1 -> A6"
+      ]
+     }
+    ]
+   }
+  },
+  "candidate": {
+   "meera": {
+    "recorded_status": 2,
+    "by_september_status": {
+     "-1": {
+      "pd": 0.09916630427001003,
+      "outcome": "Approve",
+      "tier": "Low",
+      "xgb": "Approve",
+      "actions": [
+       "A6"
+      ]
+     },
+     "1": {
+      "pd": 0.16255178583618196,
+      "outcome": "Review",
+      "tier": "Medium",
+      "xgb": "Review",
+      "actions": [
+       "A1"
+      ]
+     },
+     "2": {
+      "pd": 0.4718134084538275,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "3": {
+      "pd": 0.4823247876965636,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "4": {
+      "pd": 0.4823247876965636,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "5": {
+      "pd": 0.4823247876965636,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "6": {
+      "pd": 0.4823247876965636,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "8": {
+      "pd": 0.49212880708999923,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     }
+    },
+    "outcome": "Decline",
+    "pd": 0.4718134084538275,
+    "tier": "High",
+    "human_review": [
+     "decline_needs_officer"
+    ],
+    "alerts": [
+     {
+      "class": "material",
+      "effects": [
+       "credit: Decline -> Approve",
+       "risk: High -> Low",
+       "recs: A5, A1 -> A6"
+      ]
+     }
+    ]
+   },
+   "ravi": {
+    "recorded_status": 1,
+    "by_september_status": {
+     "-1": {
+      "pd": 0.09001397032980378,
+      "outcome": "Approve",
+      "tier": "Low",
+      "xgb": "Approve",
+      "actions": [
+       "A6"
+      ]
+     },
+     "1": {
+      "pd": 0.14851388007409008,
+      "outcome": "Approve",
+      "tier": "Medium",
+      "xgb": "Review",
+      "actions": [
+       "A1"
+      ]
+     },
+     "2": {
+      "pd": 0.445268186781717,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "3": {
+      "pd": 0.45569840347978496,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "4": {
+      "pd": 0.45569840347978496,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "5": {
+      "pd": 0.45569840347978496,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "6": {
+      "pd": 0.45569840347978496,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     },
+     "8": {
+      "pd": 0.4654478197167777,
+      "outcome": "Decline",
+      "tier": "High",
+      "xgb": "Decline",
+      "actions": [
+       "A5",
+       "A1"
+      ]
+     }
+    },
+    "outcome": "Approve",
+    "pd": 0.14851388007409008,
+    "tier": "Medium",
+    "human_review": [
+     "models_disagree"
+    ],
+    "alerts": [
+     {
+      "class": "material",
+      "effects": [
+       "credit: Approve -> Approve",
+       "risk: Medium -> Low",
+       "recs: A1 -> A6"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "material_regressions": []
+}

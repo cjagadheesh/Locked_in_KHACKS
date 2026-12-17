@@ -1,0 +1,21 @@
+{
+ "name": "credit-policy",
+ "version": "v1",
+ "review_pd": 0.15796870077331668,
+ "decline_pd": 0.40270127158085955,
+ "ccf": 0.5,
+ "lgd": 0.75,
+ "tier_el_rate_cuts": [
+  0.0778157327967349,
+  0.16325642636832025,
+  0.43512743704318313
+ ],
+ "status": "ready-to-freeze",
+ "repair_hypotheses": {
+  "S1": {
+   "status": -1
+  },
+  "S2": null
+ },
+ "materiality_points": 2.0
+}

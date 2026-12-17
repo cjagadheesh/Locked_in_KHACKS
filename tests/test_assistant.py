@@ -79,7 +79,7 @@ def test_t60_mismatched_calls_are_rejected(api):
     wrong_type = make(api, call("explain_decision", "risk")).ask(case, "why was my loan declined?")
     assert wrong_type["tier"] == 3
     right = make(api, call("show_records", month="2005-09")).ask(case, "what about my September payment?")
-    assert right["tier"] == 1 and right["heading"]["en"] == "About your September 2005 record:"
+    assert right["tier"] == 1 and right["heading"]["en"] == "About your September 2005 payment:"
     for outside in (call("drop_table"), call("show_records", month="2001-01"), call("explain_decision", "fraud")):
         assert make(api, outside).ask(case, "hello")["tier"] == 3
 

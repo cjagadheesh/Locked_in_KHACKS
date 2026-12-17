@@ -29,7 +29,8 @@
       "tool": "explain_decision",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -40,7 +41,8 @@
       "tool": "show_records",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -51,7 +53,8 @@
       "tool": "check_errors",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -62,7 +65,8 @@
       "tool": "my_alerts",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -73,7 +77,8 @@
       "tool": "bias_check",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -84,7 +89,8 @@
       "tool": "policy_info",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -95,7 +101,8 @@
       "tool": "how_to_contest",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -106,7 +113,8 @@
       "tool": "suggest_actions",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     }
   ],
@@ -115,7 +123,8 @@
     "tool_call": {
       "tool": "how_to_contest",
       "decision_type": "credit",
-      "month": null
+      "month": null,
+      "field": null
     },
     "facts": [
       {
@@ -125,7 +134,7 @@
         "values": {}
       },
       {
-        "id": "d_e447bd11eb5c",
+        "id": "d_ecfc395b716f",
         "kind": "contest",
         "value": "record",
         "values": {}
@@ -139,6 +148,7 @@
       "ok": true,
       "detail": "2 sentences match their facts."
     },
-    "note": "A request to act: the assistant is read-only."
+    "note": "A request to act: the assistant is read-only.",
+    "tier": 3
   }
 }

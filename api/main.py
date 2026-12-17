@@ -17,7 +17,7 @@ from api.service import ApiError, Service, day_count
 from api.signer import ISSUER_ID, Signer
 from assistant import router
 from assistant.answer import Assistant
-from core.engine import Engine
+from core.engine import Engine, IntegrityError
 
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = os.environ.get("SUDHAAR_DB", str(ROOT / "data" / "sudhaar.db"))
@@ -38,13 +38,14 @@ class User:
     case_id: str | None = None
 
 
-USERS = {"reviewer": User("reviewer", "reviewer"), "officer": User("officer", "officer"),
+USERS = {"reviewer": User("reviewer", "reviewer"), "reviewer2": User("reviewer2", "reviewer"),
+         "officer": User("officer", "officer"),
          **{n: User(n, "person", p["case_id"]) for n, p in {**seed.CREDIT, **seed.FRAUD}.items()}}
 
 
 def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
     app = FastAPI(title="Sudhaar API", version=s.SCHEMA_VERSION,
-                  description="Demo auth: send X-Demo-User: meera | ravi | arjun | reviewer | officer. "
+                  description="Demo auth: send X-Demo-User: meera | ravi | arjun | reviewer | reviewer2 | officer. "
                               "Writes on contests need If-Match (the contest version).")
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
@@ -98,6 +99,10 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
     @app.exception_handler(ApiError)
     def api_error(_: Request, e: ApiError):
         return JSONResponse({"detail": e.detail}, status_code=e.status)
+
+    @app.exception_handler(IntegrityError)
+    def integrity_error(_: Request, e: IntegrityError):  # nothing was stored
+        return JSONResponse({"detail": str(e)}, status_code=500)
 
     # ---- public
     @app.get("/cases", response_model=list[s.CaseSummary])

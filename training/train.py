@@ -172,6 +172,7 @@ def fraud():
     va_i, ca_i = df.index[df.month == 4], df.index[df.month == 5]
 
     def build(index):
+        guard_months(df.loc[index])
         columns = {c: [] for c in FRAUD_INPUTS}
         for row in df.loc[index, FRAUD_INPUTS].to_dict("records"):
             for name, (value, _) in features_fraud(row).items():

@@ -2,12 +2,12 @@
   "source": "local",
   "decision_core_version": "1.0.0",
   "models": {
-    "credit": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+    "credit": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
     "fraud": "71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a",
     "xgb": "213f50328ac799d7867ca737e489db5c7c1abbfdbe6efdc9f06cf114b8739106"
   },
   "policies": {
-    "credit": "71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2",
+    "credit": "124e076ce2a50ed3a5996663d75b5d1442b58f181782ef3159cde0a8bab82884",
     "fraud": "a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952",
     "recs": "449f7cef33161f0449196dee3648a599e2ae118d54520a4f49bbacdeaf4e51e8"
   }

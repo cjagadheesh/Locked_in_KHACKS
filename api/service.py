@@ -1,6 +1,7 @@
 """Business rules: decisions, signed records, fact graph, alerts, contests, verify, packets."""
 import json, math, secrets
 from datetime import date, datetime, timezone
+from itertools import zip_longest
 
 from api import db, seed
 from api.scorer import Scorer
@@ -259,7 +260,10 @@ class Service:
         d = self.row(conn, "decision", "decision_id", decision_id, "decision")
         for item in json.loads(d["result_json"])["inputs"]:
             if item["name"] == term:
-                return self.your_data(conn, d["case_id"], json.loads(d["inputs_json"]), set(item["source_ids"]))
+                data = self.your_data(conn, d["case_id"], json.loads(d["inputs_json"]), set(item["source_ids"]))
+                if term == "pay_to_bill_5m" and item["value"] is None:
+                    data["note"] = text("No prior bill: there is no earlier bill to compare your payments with.")
+                return data
         raise ApiError(404, "term not found")
 
     def bias(self, person, decision_type):
@@ -400,8 +404,7 @@ class Service:
             if d["case_id"] != case_id:
                 raise ApiError(404, "decision not found")
             kind, claim = body["type"], body["claim"]
-            allowed = {"credit": ["record_dispute"], "risk": ["record_dispute", "tier_review"],
-                       "fraud": ["identity_claim"], "recs": []}[d["decision_type"]]
+            allowed = self.engine.adapters[d["decision_type"]]["contest_paths"]
             if kind not in allowed or d["kind"] != "model":
                 raise ApiError(400, "this contest type does not apply to this decision")
             if d["seq"] != self.current(conn, case_id, d["decision_type"])["seq"]:
@@ -698,10 +701,15 @@ class Service:
                                       f"({'replayed, match' if same else 'replay differs'})."}
 
     def chain(self, conn, case_id):
+        """Every decision of the case has its record, in order, linked and signed."""
+        decisions = [r[0] for r in conn.execute("SELECT decision_id FROM decision WHERE case_id = ? ORDER BY seq",
+                                                (case_id,))]
         rows = conn.execute("SELECT * FROM cdr WHERE case_id = ? ORDER BY seq", (case_id,)).fetchall()
         previous = None
-        for n, r in enumerate(rows, 1):
-            intact = (r["prev_hash"] == previous == json.loads(r["body_canonical"])["prev_hash"]
+        for n, (decision_id, r) in enumerate(zip_longest(decisions, rows), 1):
+            intact = (r is not None and decision_id == r["decision_id"]
+                      and json.loads(r["body_canonical"])["decision_id"] == decision_id
+                      and r["prev_hash"] == previous == json.loads(r["body_canonical"])["prev_hash"]
                       and self.signer.verify(r["body_canonical"].encode(), r["signature"]))
             if not intact:
                 return {"ok": False, "detail": f"Chain broken at record {n}."}
@@ -712,23 +720,23 @@ class Service:
         d = self.row(conn, "decision", "verify_code", code.upper(), "verify code")
         record = self.cdr(conn, d["decision_id"])
         body = record["body"]
-        signed = self.signer.verify(record["body_canonical"].encode(), record["signature"])
-        intact = (body["inputs_digest"] == digest(json.loads(d["inputs_json"]))
-                  and body["result_digest"] == digest(json.loads(d["result_json"])))
-        known = record["issuer_key_fp"] == self.signer.fingerprint
+        known = self.signer.fingerprint == record["issuer_key_fp"] == body.get("issuer_key_fp")
+        signed = known and self.signer.verify(record["body_canonical"].encode(), record["signature"])
+        intact = (body.get("inputs_digest") == digest(json.loads(d["inputs_json"]))
+                  and body.get("result_digest") == digest(json.loads(d["result_json"])))
         out = {"decision_id": d["decision_id"], "decision_type": d["decision_type"], "kind": d["kind"],
                "outcome": json.loads(d["result_json"])["outcome"], "chain": self.chain(conn, d["case_id"]),
                "cdr": record, "human_record": None}
+        failure = "Unknown issuer." if not known else "Signature invalid or stored data altered."
         if d["kind"] == "human":
-            out["signature"] = {"ok": signed, "detail": "Signature valid." if signed else
-                                ("Signature invalid." if known else "Unknown issuer.")}
+            out["signature"] = {"ok": signed, "detail": "Signature valid." if signed else failure}
             out["human_record"] = {"ok": signed and intact, "detail": "Human action: record intact."
                                    if signed and intact else "Human action: stored record was altered."}
             out["replay"] = self.replay(self.row(conn, "decision", "decision_id", d["parent_id"], "decision"))
         else:
             ok = signed and intact
             out["signature"] = {"ok": ok, "detail": f"Signature valid for issuer key {self.signer.fingerprint}."
-                                if ok else "Signature invalid or stored data altered."}
+                                if ok else failure}
             out["replay"] = self.replay(d)
         return out
 

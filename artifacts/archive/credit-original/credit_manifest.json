@@ -1,0 +1,152 @@
+{
+ "artifacts": {
+  "credit_ebm.joblib": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
+  "credit_lr.joblib": "7339dff7474e046adf8ab2cd68cdcf74c0e31f028f920ea6206e497ca44e38dd"
+ },
+ "calibration": {
+  "ebm": {
+   "a": 0.9364483152576586,
+   "b": -0.10569866156136536
+  },
+  "lr": {
+   "a": 0.9637644064156519,
+   "b": -0.0649304074211416
+  }
+ },
+ "data_sha256": "a0f0ab49d6326671d6cd83be5c88dcf18007025fe9a53ecd699119c871176ca1",
+ "decision_type": "credit",
+ "features": [
+  "credit_limit",
+  "late_months_6m",
+  "late_months_3m",
+  "max_delay_6m",
+  "delay_latest",
+  "util_latest",
+  "util_avg_6m",
+  "pay_to_bill_5m",
+  "no_use_months"
+ ],
+ "policy_sha256": "350014dd0d65d802d3675d973c89b714a3ac3b0ac503eb138c09c4e48c55492f",
+ "selection": {
+  "additivity_max_residual": 1.3322676295501878e-15,
+  "decision_model": "ebm",
+  "ebm": 0.7819415192940452,
+  "ebm_grid": [
+   {
+    "learning_rate": 0.015,
+    "outer_bags": 8,
+    "val_roc_auc": 0.7819415192940452
+   },
+   {
+    "learning_rate": 0.05,
+    "outer_bags": 8,
+    "val_roc_auc": 0.781807611524097
+   },
+   {
+    "learning_rate": 0.015,
+    "outer_bags": 14,
+    "val_roc_auc": 0.7819071104452362
+   },
+   {
+    "learning_rate": 0.05,
+    "outer_bags": 14,
+    "val_roc_auc": 0.7817534175872228
+   }
+  ],
+  "ebm_minus_lr_ci95": [
+   0.0063312174102730795,
+   0.02033076750091327
+  ],
+  "ebm_params": {
+   "learning_rate": 0.015,
+   "outer_bags": 8
+  },
+  "lr": 0.7687807081054345,
+  "metric": "val_roc_auc"
+ },
+ "split_seed": 2026,
+ "splits": {
+  "calibration": {
+   "ids_sha256": "7a4f84f5d030833190e06925ccce2ed40553c379c4beef78f7c63abd285fbfec",
+   "n": 3000
+  },
+  "test_sealed": {
+   "ids_sha256": "307bb393365cfea9d735806946ac65d2b8bab003639b48218c38626034a3de1e",
+   "n": 4500
+  },
+  "train": {
+   "ids_sha256": "4ef588f709597a9c6d1ca14fc403f6708789ad7f322ec8b1b0518a7bd8ed5487",
+   "n": 18000
+  },
+  "validation": {
+   "ids_sha256": "7bc0a34e86793231206b5520de679ccdf738bce91b6105ba4e3c515793b3b63c",
+   "n": 4500
+  }
+ },
+ "validation": {
+  "bands": {
+   "Approve": {
+    "default_rate": 0.10144927536231885,
+    "share": 0.598
+   },
+   "Decline": {
+    "default_rate": 0.6409448818897637,
+    "share": 0.1411111111111111
+   },
+   "Review": {
+    "default_rate": 0.2683134582623509,
+    "share": 0.2608888888888889
+   }
+  },
+  "base_rate": 0.22111111111111112,
+  "brier": 0.1349394452347643,
+  "decline": {
+   "fpr": 0.06504992867332382,
+   "precision": 0.6409448818897637,
+   "recall": 0.40904522613065325,
+   "share": 0.1411111111111111
+  },
+  "false_decline_by_age": {
+   "30-39": {
+    "false_flag_rate": 0.06181015452538632,
+    "n": 1359
+   },
+   "40-49": {
+    "false_flag_rate": 0.043596730245231606,
+    "n": 734
+   },
+   "50+": {
+    "false_flag_rate": 0.061371841155234655,
+    "n": 277
+   },
+   "<30": {
+    "false_flag_rate": 0.08370044052863436,
+    "n": 1135
+   }
+  },
+  "false_decline_by_sex": {
+   "female": {
+    "false_flag_rate": 0.06088992974238876,
+    "n": 2135
+   },
+   "male": {
+    "false_flag_rate": 0.07153284671532846,
+    "n": 1370
+   }
+  },
+  "label": "validation fold, not sealed test",
+  "max_reliability_gap": 0.04162163365747012,
+  "n": 4500,
+  "pr_auc": 0.5534816178523467,
+  "roc_auc": 0.7819415192940452
+ },
+ "versions": {
+  "interpret-core": "0.7.8",
+  "joblib": "1.5.2",
+  "numpy": "2.2.6",
+  "pandas": "2.3.3",
+  "python": "3.13.18",
+  "scikit-learn": "1.7.2",
+  "scipy": "1.16.3"
+ }
+}

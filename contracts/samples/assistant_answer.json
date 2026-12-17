@@ -43,7 +43,8 @@
       "tool": "explain_decision",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -54,7 +55,8 @@
       "tool": "show_records",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -65,7 +67,8 @@
       "tool": "check_errors",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -76,7 +79,8 @@
       "tool": "my_alerts",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -87,7 +91,8 @@
       "tool": "bias_check",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -98,7 +103,8 @@
       "tool": "policy_info",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -109,7 +115,8 @@
       "tool": "how_to_contest",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     },
     {
@@ -120,7 +127,8 @@
       "tool": "suggest_actions",
       "decision_type": "credit",
       "args": {
-        "month": null
+        "month": null,
+        "field": null
       }
     }
   ],
@@ -129,17 +137,18 @@
     "tool_call": {
       "tool": "explain_decision",
       "decision_type": "credit",
-      "month": null
+      "month": null,
+      "field": null
     },
     "facts": [
       {
-        "id": "d_e447bd11eb5c",
+        "id": "d_ecfc395b716f",
         "kind": "outcome.credit",
         "value": "Decline",
         "values": {}
       },
       {
-        "id": "d_e447bd11eb5c.credit.payment_history",
+        "id": "d_ecfc395b716f.credit.payment_history",
         "kind": "reason",
         "value": "raises",
         "values": {
@@ -147,7 +156,7 @@
         }
       },
       {
-        "id": "d_e447bd11eb5c.credit.credit_limit",
+        "id": "d_ecfc395b716f.credit.credit_limit",
         "kind": "reason",
         "value": "raises",
         "values": {
@@ -155,7 +164,7 @@
         }
       },
       {
-        "id": "d_e447bd11eb5c.credit.balance_use",
+        "id": "d_ecfc395b716f.credit.balance_use",
         "kind": "reason",
         "value": "lowers",
         "values": {
@@ -173,6 +182,7 @@
       "ok": true,
       "detail": "4 sentences match their facts."
     },
-    "note": "Chosen with a button."
+    "note": "Chosen with a button.",
+    "tier": 3
   }
 }

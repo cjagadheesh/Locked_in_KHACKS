@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Sudhaar API",
-    "description": "Demo auth: send X-Demo-User: meera | ravi | arjun | reviewer | officer. Writes on contests need If-Match (the contest version).",
+    "description": "Demo auth: send X-Demo-User: meera | ravi | arjun | reviewer | reviewer2 | officer. Writes on contests need If-Match (the contest version).",
     "version": "1.0.0"
   },
   "paths": {
@@ -2572,6 +2572,10 @@
           "note": {
             "type": "string",
             "title": "Note"
+          },
+          "tier": {
+            "type": "integer",
+            "title": "Tier"
           }
         },
         "additionalProperties": false,
@@ -2582,7 +2586,8 @@
           "facts",
           "template_ids",
           "fill_check",
-          "note"
+          "note",
+          "tier"
         ],
         "title": "Drawer"
       },
@@ -3863,6 +3868,22 @@
               }
             ],
             "title": "Month"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "status",
+                  "bill",
+                  "paid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
           }
         },
         "additionalProperties": false,
@@ -4251,6 +4272,17 @@
       },
       "YourData": {
         "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lineage only: why a value is missing."
+          },
           "credit_limit": {
             "anyOf": [
               {

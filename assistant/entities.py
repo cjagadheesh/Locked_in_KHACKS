@@ -8,6 +8,8 @@ _TYPES = {"credit": r"loan|declin|approv|credit (decision|application|result|out
           "risk": r"\brisk|\btier\b|expected loss|ஆபத்து",
           "fraud": r"fraud|\bhold\b|\bheld\b|blocked|identity check",
           "recs": r"recommend|suggest|improve|what (can|should) i do"}
+_FIELDS = {"paid": r"\b(pay|paid|payment|payments|repay|repaid)\b", "bill": r"\b(bill|bills|billed|balance)\b",
+           "status": r"\b(late|overdue|delay|delayed|status|missed)\b"}
 _ACT = (r"^\W*(please\s+|kindly\s+|can you\s+|could you\s+|will you\s+)?"
         r"(approve|delete|remove|change|update|correct|fix|erase|cancel|override|release)\b")
 
@@ -28,6 +30,11 @@ def months(question):
 
 def decision_types(question):
     return {kind for kind, pattern in _TYPES.items() if re.search(pattern, question.lower())}
+
+
+def fields(question):
+    """Record fields named in the question."""
+    return {field for field, pattern in _FIELDS.items() if re.search(pattern, question.lower())}
 
 
 def asks_to_act(question):
