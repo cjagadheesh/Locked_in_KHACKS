@@ -1,0 +1,34 @@
+{
+  "explain_decision": {
+    "en": "Why this result?",
+    "ta": null
+  },
+  "show_records": {
+    "en": "Show my records",
+    "ta": null
+  },
+  "check_errors": {
+    "en": "Is anything wrong in my records?",
+    "ta": null
+  },
+  "my_alerts": {
+    "en": "Do I have alerts?",
+    "ta": null
+  },
+  "bias_check": {
+    "en": "How are people like me treated?",
+    "ta": null
+  },
+  "policy_info": {
+    "en": "What are the rules?",
+    "ta": null
+  },
+  "how_to_contest": {
+    "en": "How do I contest this?",
+    "ta": null
+  },
+  "suggest_actions": {
+    "en": "What can I do?",
+    "ta": null
+  }
+}

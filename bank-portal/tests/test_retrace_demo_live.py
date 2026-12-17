@@ -1,4 +1,4 @@
-"""The four demo customers (backend/demo_customers.py) scored by the real models, and every P0 feature that a person,
+"""The five demo customers (backend/demo_customers.py) scored by the real models, and every P0 feature that a person,
 reviewer or officer uses, walked through the bank backend. See live.py."""
 import re
 import subprocess
@@ -104,6 +104,9 @@ def test_proactive_alert(bank):
 def test_decline_to_approve(bank):
     """MZ9002: one wrong month decides everything; both models agree before and after."""
     me = customer(bank, "MZ9002")
+    actions = {a["id"]: a for a in statement(me, "recs")["why"]["actions"]}
+    assert actions["A1"]["estimated_points_change"] < -2 and len(actions["A1"]["scenario"]) == 3
+    assert actions["A5"]["estimated_points_change"] is None
     before = statement(me, "credit")
     assert before["header"]["outcome"] == "Decline" and before["checks"]["second_opinion"]["robust"]
     assert before["header"]["pending_human"]        # a Decline is never final without an officer
@@ -230,3 +233,27 @@ def test_dismissing_an_alert(bank, servers):
     assert {d["decision_id"] for d in after["decisions"]} == {d["decision_id"] for d in before["decisions"]}
     assert not any(KEY in text for _, _, text in Browser.seen)
     assert not re.search("MZ9|Varma", servers[0].log.read_text())
+
+
+def test_identity_application_release(bank):
+    me, reviewer = customer(bank, "MZ9005"), employee(bank, "reviewer")
+    initial = statement(me, "fraud")
+    assert initial["header"]["outcome"] == "Hold"
+    assert initial["checks"]["bias"][0]["attribute"] == "age"
+    key = initial["header"]["decision_id"]
+    dispute = me("POST", MINE + "/disputes", {
+        "type": "identity_claim", "request_id": "identity-claim-01", "decision_id": key,
+        "target_id": key, "target_version": 1, "evidence_refs": ["branch-slip-1"]})
+    path = STAFF + "/disputes/" + dispute["contest_id"]
+    facts = reviewer("GET", path + "/verification")
+    assert not any(x in str(facts) for x in ["MZ9005", "Hold", "Arjun", "branch-slip-1", "score"])
+    body = {"version": facts["version"], "verdict": "accept", "rationale": "Matched branch verification",
+            "confirmation_ref": "fake"}
+    reviewer("POST", path + "/verdict", body, status=409)
+    accepted = reviewer("POST", path + "/verdict", dict(body, confirmation_ref=facts["identity_reference"]))
+    assert reviewer("GET", path + "/impact")["release"]["from"] == "Hold"
+    assert reviewer("POST", path + "/commit", {"version": accepted["version"]})["status"] == "Released"
+    after = statement(me, "fraud")["header"]
+    assert after["effective_outcome"] == "Released after identity check" and after["outcome"] == "Hold"
+    proof = me("GET", MINE + "/verify/" + after["human_action"]["verify_code"])
+    assert proof["human_record"]["ok"] and proof["replay"]["ok"]

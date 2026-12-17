@@ -104,3 +104,24 @@ def test_t27_protected_inputs_are_refused():
         check_features("credit", CREDIT_FEATURES + ["SEX"], CREDIT_FEATURES)
     with pytest.raises(IntegrityError, match="different features"):
         check_features("credit", CREDIT_FEATURES[:-1], CREDIT_FEATURES)
+
+
+def test_reviewed_translation_keeps_fact_slots_and_is_checked(monkeypatch):
+    from assistant.answer import TEMPLATES
+    template = TEMPLATES["reason.raises"]
+    facts = [fact("d", "reason", "raises", text="fixture")]
+    monkeypatch.setitem(template, "ta", "test {other}")
+    assert sentence("reason.raises", text="fixture")["text"]["ta"] is None
+    monkeypatch.setitem(template, "ta", "test {text}")
+    result = sentence("reason.raises", text="fixture")
+    assert result["text"]["ta"] == "test fixture"
+    assert check([result], facts)[0]
+    result["text"]["ta"] = "test wrong"
+    assert not check([result], facts)[0]
+
+
+def test_reason_directions_are_specific_to_the_decision(api):
+    for person, kind, expected in (("meera", "credit", "pushes toward"), ("arjun", "fraud", "identity check")):
+        answer = make(api, call("explain_decision", kind)).ask(api.case(person), "tell me")
+        reasons = [s["text"]["en"] for s in answer["sentences"] if "reason." in s["template_id"]]
+        assert reasons and all(expected in reason for reason in reasons)

@@ -40,6 +40,8 @@ class AccountApplication(Base):
  __tablename__='account_opening_applications'; id=Column(Integer,primary_key=True); customer_id=Column(String,ForeignKey('customers.id')); applicant_name=Column(String); email=Column(String); status=Column(String); kyc_status=Column(String); created_at=Column(String); source=Column(String)
 class FraudSignal(Base):
  __tablename__='fraud_application_signals'; id=Column(Integer,primary_key=True); application_id=Column(Integer,ForeignKey('account_opening_applications.id'),unique=True); data=Column(Text)
+DEMO_CONTRACT = "complete synthetic demo"
+
 class OpeningDetails(Base):
  __tablename__='opening_details'; id=Column(Integer,primary_key=True); application_id=Column(Integer,ForeignKey('account_opening_applications.id'),unique=True,index=True); customer_provided=Column(Text,nullable=False); bank_signals=Column(Text,nullable=False); contract_status=Column(String,nullable=False)
 class SeedMigration(Base):
@@ -258,7 +260,11 @@ def update_opening(aid:int,b:Status,db:Session=Depends(getdb),u=Depends(roles('a
 def fraud(aid:int,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
  s=db.query(FraudSignal).filter_by(application_id=aid).first()
  if not s: raise HTTPException(404,'Signals not found')
- log(db,u,'Fraud model input accessed','application',aid); return {'signals':json.loads(s.data),'origin':'mixed; consult application details for provenance','contract_status':'incomplete; provisional; do not use for inference'}
+ detail=db.query(OpeningDetails).filter_by(application_id=aid).first()
+ complete=detail and detail.contract_status==DEMO_CONTRACT
+ log(db,u,'Fraud model input accessed','application',aid)
+ return {'signals':json.loads(s.data),'origin':'synthetic demo' if complete else 'mixed; consult application details for provenance',
+         'contract_status':DEMO_CONTRACT if complete else 'incomplete; provisional; do not use for inference'}
 @app.get('/api/bureau/{pan}')
 def bureau(pan:str,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
  c=db.query(Customer).filter_by(pan=pan).first(); log(db,u,'Simulated bureau lookup','customer',c.id if c else '', 'Fictional identifier lookup')
@@ -269,7 +275,7 @@ def audits(db:Session=Depends(getdb),u=Depends(roles('admin','auditor'))): retur
 @app.get('/api/integration/health')
 def integration(db:Session=Depends(getdb),u=Depends(current)):
  from backend import retrace_client
- try: retrace_client.client().call('GET','/health/scorer'); status,message='ReTrace connected','Credit, risk and recommendations are available. Fraud scoring is not connected.'
+ try: retrace_client.client().call('GET','/health/scorer'); status,message='ReTrace connected','Credit, risk and recommendations are available. Application checks are available for complete synthetic cases only.'
  except retrace_client.RetraceError as e: status,message='ReTrace not connected',e.detail
  db.add(IntegrationRequest(kind='health',status=status,created_at=now())); db.commit(); log(db,u,'Integration status checked','integration','retrace'); return {'status':status,'configured':retrace_client.configured(),'message':message}
 class CustomerCreate(BaseModel):

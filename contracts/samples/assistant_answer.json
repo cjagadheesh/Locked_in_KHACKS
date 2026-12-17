@@ -15,21 +15,21 @@
     {
       "template_id": "reason.raises",
       "text": {
-        "en": "This raises the result: 1 of your last 6 months was reported as paid late (September 2005).",
+        "en": "This pushes toward Decline. 1 of your last 6 months was reported as paid late (September 2005).",
         "ta": null
       }
     },
     {
       "template_id": "reason.raises",
       "text": {
-        "en": "This raises the result: Your credit limit is NT$ 80,000.",
+        "en": "This pushes toward Decline. Your credit limit is NT$ 80,000.",
         "ta": null
       }
     },
     {
       "template_id": "reason.lowers",
       "text": {
-        "en": "This lowers the result: Your latest bill used 40% of your credit limit (six-month average 38%).",
+        "en": "This pushes toward Approve. Your latest bill used 40% of your credit limit (six-month average 38%).",
         "ta": null
       }
     }

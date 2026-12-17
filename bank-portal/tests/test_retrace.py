@@ -514,6 +514,13 @@ def test_demo_customers_can_be_added_twice():
             assert db.get(Customer, cid).name == c["name"]
             assert db.query(Account).filter_by(customer_id=cid).count() == 1
             records = db.query(CreditRecord).filter_by(customer_id=cid).all()
+            if "application" in c:
+                from backend.main import AccountApplication, FraudSignal
+                application = db.query(AccountApplication).filter_by(customer_id=cid).one()
+                signals = db.query(FraudSignal).filter_by(application_id=application.id).one()
+                assert json.loads(signals.data) == c["application"] and not records
+                assert db.query(Evidence).filter_by(customer_id=cid).one().correct_value == "matched"
+                continue
             assert len(records) == 6 and {r.source for r in records} == {"synthetic demo"}
             assert db.query(Evidence).filter_by(customer_id=cid).count() == (1 if c["evidence"] else 0)
     assert customer("MZ9001").get("/api/customer-portal/me").status_code == 200

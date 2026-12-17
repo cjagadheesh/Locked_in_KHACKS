@@ -1,3 +1,4 @@
+import Checks from '../../../portal-shared/Checks';
 import React, {useCallback, useEffect, useState} from 'react';
 import {CheckCircle2, XCircle} from 'lucide-react';
 
@@ -66,7 +67,7 @@ function Import() {
     if (!response.ok) throw new Error('Customers could not be loaded');
     setCustomers(await response.json());
   }); }, [run]);
-  return <div className="card detail-card"><h2>Import a customer</h2><p>Share the latest six credit records with ReTrace. After that, these records can only be corrected through a ReTrace dispute.</p>
+  return <div className="card detail-card"><h2>Import a customer</h2><p>MZ9005 shares a synthetic application for an identity check. Other customers share six credit records. After that, these records can only be corrected through a ReTrace dispute.</p>
     <Problem>{error}</Problem><Done>{message}</Done>
     <form onSubmit={async e => {
       e.preventDefault(); setMessage('');
@@ -90,7 +91,7 @@ function OfficerQueue({canAct}: {canAct: boolean}) {
     setOpenKey(key); setDetails([]);
     setDetails(await run(() => Promise.all(items.map(q => call('/decisions/' + id(q.decision_id))))) || []);
   };
-  return <div className="card detail-card"><h2>Customers needing review</h2><p>View each customer’s credit and risk assessments together. Each recommendation requires its own officer action.</p><Problem>{error}</Problem><Done>{message}</Done>
+  return <div className="card detail-card"><h2>Customers needing review</h2><p>Record separate officer actions for credit and risk. A blind reviewer handles identity claims.</p><Problem>{error}</Problem><Done>{message}</Done>
     {queue?.length === 0 && <p className="empty">No customers need a review right now.</p>}
     <div className="detail-list">{Object.entries(groups).map(([key, items]) => <div key={key} className={openKey === key ? 'row-open' : ''}>
       <div><strong>{items[0].customer_id || 'Unlinked customer'} · {items.map(q => `${TYPES[q.decision_type]}: ${q.outcome}`).join(' · ')}</strong>
@@ -107,6 +108,7 @@ function OfficerQueue({canAct}: {canAct: boolean}) {
 function OfficerAction({header, onDone}: {header: Data; onDone: () => Promise<void>}) {
   const [open, setOpen] = useState(false), [action, setAction] = useState('confirm'), [outcome, setOutcome] = useState(''), [reason, setReason] = useState('');
   const {busy, error, run} = useAction(), kind = header.decision_type;
+  if (kind === "fraud") return <p>Identity claims go to a blind reviewer.</p>;
   if (!open) return <div className="actions"><button className="outline" onClick={() => setOpen(true)}>Make a decision on {TYPES[kind].toLowerCase()}</button></div>;
   return <form onSubmit={async e => {
     e.preventDefault();
@@ -130,7 +132,7 @@ function Cases() {
       <small>{c.state !== 'linked' ? 'Import not finished' : c.records === 'synchronized' ? 'Records ready' : 'Records being updated'}</small></div><button className="outline" disabled={busy || c.state !== 'linked'} onClick={async () => {
         setDetail(null); setCustomer(c.customer_id); setInbox(await run(() => call(`/customers/${id(c.customer_id)}/inbox`))); }}>View assessments</button></div>)}</div>
     {inbox && <><h2 className="spaced">Assessments for {customer}</h2><div className="detail-list">{inbox.decisions.map((d: Data) => <div key={d.decision_id}><div><strong>{TYPES[d.decision_type]}: {outcomeName(d)}</strong>
-      {d.pending_human && <small>Officer review needed</small>}</div><button className="outline" disabled={busy} onClick={async () => setDetail(await run(() => call('/decisions/' + id(d.decision_id))))}>View explanation</button></div>)}</div></>}
+      {d.pending_human && <small>{d.decision_type === 'fraud' ? 'Identity check needed' : 'Officer review needed'}</small>}</div><button className="outline" disabled={busy} onClick={async () => setDetail(await run(() => call('/decisions/' + id(d.decision_id))))}>View explanation</button></div>)}</div></>}
     {detail && <Statement data={detail}/>}</div>;
 }
 
@@ -138,7 +140,8 @@ function Cases() {
 function Statement({data}: {data: Data}) {
   const {header, why, checks} = data, second = checks?.second_opinion;
   return <section className="statement-box"><h2>{TYPES[header.decision_type]}{header.decision_type !== 'recs' && `: ${header.effective_outcome}`}</h2><p>{text(why.policy_line)}</p>
-    {header.pending_human && <p><strong>Waiting for an officer.</strong></p>}
+    {header.pending_human && <p><strong>{header.decision_type === 'fraud' ? 'Waiting for an identity check.' : 'Waiting for an officer.'}</strong></p>}
+    {checks && <Checks checks={checks} fraud={header.decision_type === 'fraud'}/> }
     {second && <div className={second.robust ? 'opinion' : 'opinion differs'}>{second.robust ? <p><CheckCircle2 size={15}/> The second model agrees: {second.band}.</p> : <>
       <p><strong>The two models disagree.</strong> The main model says {header.outcome}; a second model, trained separately on the same data, says {second.band}. Neither is assumed to be right, so an officer decides.</p>
       {second.group_differences && <div className="table-scroll"><table><thead><tr><th>POINTS FROM</th><th>MAIN MODEL</th><th>SECOND MODEL</th><th>DIFFERENCE</th></tr></thead><tbody>
@@ -147,8 +150,8 @@ function Statement({data}: {data: Data}) {
     {(why.reasons || []).map((r: Data) => <p key={r.reason_id}><strong>{r.group}:</strong> {text(r.text)}</p>)}
     {why.bars?.length > 0 && <><div className="point-list">{why.bars.map((b: Data) => <div key={b.group}><span>{b.group}</span><strong>{points(b.points)}</strong></div>)}</div><p className="muted">{text(why.disclaimer)}</p></>}
     {why.risk && <p className="muted">The share of money lost and the use of the remaining limit are assumptions.</p>}
-    {(why.actions || []).map((a: Data) => <p key={a.id}><strong>{text(a.title)}.</strong> {text(a.suitability)} {a.estimate_label || ''}</p>)}
-    {header.decision_type === 'recs' && !why.actions?.length && <p>No suggestions right now.</p>}
+    {(why.actions || []).map((a: Data) => <p key={a.id}><strong>{text(a.title)}.</strong> {text(a.suitability)} {a.estimated_points_change != null ? <>{points(a.estimated_points_change)} points. {a.estimate_label}</> : 'No modelled points estimate.'}</p>)}
+    {header.decision_type === 'recs' && !why.actions?.length && <p>No suitable actions to show. Modeled actions need at least two points of improvement.</p>}
     <p className="muted">Verification code: <span className="mono">{header.verify_code}</span></p></section>;
 }
 
@@ -181,19 +184,23 @@ function BlindReview() {
     {open && <Verdict key={open.facts.contest_id} facts={open.facts} evidence={open.evidence} onDone={async result => {
       setOpen(null); setMessage('Verdict recorded.'); if (result.status === 'Accepted') setAccepted(result); await load(); }}/>}
     {accepted && <Correction key={accepted.contest_id} dispute={accepted} onDone={async state => {
-      setAccepted(null); await load(); setMessage(state === 'synchronized' ? 'Correction committed, and the bank’s record is updated.' : 'Correction committed. The bank’s own record will be updated later.'); }}/>}</div>;
+      setAccepted(null); await load(); setMessage(accepted.type === 'identity_claim' ? 'Identity confirmed. Application released.' : state === 'synchronized' ? 'Correction committed, and the bank’s record is updated.' : 'Correction committed. The bank’s own record will be updated later.'); }}/>}</div>;
 }
 
 function Verdict({facts, evidence, onDone}: {facts: Data; evidence: Data | null; onDone: (result: Data) => void}) {
   const statements: Data[] = evidence?.statements || [], matching = statements.filter(s => s.shows === facts.claimed_value);
   const [verdict, setVerdict] = useState(''), [reference, setReference] = useState(''), [rationale, setRationale] = useState(''), {busy, error, run} = useAction();
+  const identity = facts.type === 'identity_claim';
   const blocked = facts.evidence_count === 0 ? 'You cannot accept yet: the customer has not given an evidence reference. Request evidence first.'
-    : matching.length === 0 ? 'You cannot accept: no bank statement shows the claimed value.' : '';
+    : identity ? (facts.identity_reference ? '' : 'No independent identity check available.') : matching.length === 0 ? 'You cannot accept: no bank statement shows the claimed value.' : '';
   const waiting = facts.status === 'NeedsEvidence', field = facts.field;
   return <section className="statement-box"><h2>Recorded facts</h2>
+    {identity ? <><h3>Identity verification</h3><p>Customer references submitted · {facts.evidence_count}</p>
+      <p>Mobile validation · {facts.facts.phone_mobile_valid ? 'Passed' : 'Not confirmed'}</p>
+      <p>{facts.identity_reference ? 'Simulated branch identity check matched.' : 'No matching branch check.'}</p></> :
     <div className="detail-list"><div><span>Month</span><strong>{facts.facts.month ? monthName(facts.facts.month) : '—'}</strong></div><div><span>Disputed value</span><strong>{FIELDS[field] || field || '—'}</strong></div>
       <div><span>The bank recorded</span><strong>{valueName(field, facts.recorded_value)}</strong></div><div><span>The customer says</span><strong>{valueName(field, facts.claimed_value)}</strong></div>
-      <div><span>Evidence references from the customer</span><strong>{facts.evidence_count}</strong></div></div>
+      <div><span>Evidence references from the customer</span><strong>{facts.evidence_count}</strong></div></div>}
     {evidence && <><h2 className="spaced">Evidence in the bank’s file</h2>
       <div className="table-scroll"><table><thead><tr><th>VERSION</th><th>REPAYMENT STATUS</th><th>BILL</th><th>PAID</th><th>SOURCE</th><th>RECORDED</th></tr></thead><tbody>{evidence.record_versions.map((r: Data) =>
         <tr key={r.version}><td>{r.version}</td><td>{valueName('status', r.status)}</td><td>{money(r.bill)}</td><td>{money(r.paid)}</td><td>{r.source}</td><td>{r.recorded_at.slice(0, 10)}</td></tr>)}</tbody></table></div>
@@ -207,7 +214,8 @@ function Verdict({facts, evidence, onDone}: {facts: Data; evidence: Data | null;
     }}><h2 className="spaced">Your verdict</h2>{blocked && <p className="notice">{blocked}</p>}<Problem>{error}</Problem>
       <div className="form-grid"><label>Verdict<select required value={verdict} onChange={e => setVerdict(e.target.value)}><option value="">Choose a verdict</option><option value="accept" disabled={!!blocked}>Accept the claim</option>
         <option value="reject">Reject the claim</option><option value="request_evidence">Request evidence</option></select></label>
-        {verdict === 'accept' && <label>Bank statement that proves it<select required value={reference} onChange={e => setReference(e.target.value)}><option value="">Choose a statement</option>
+        {verdict === 'accept' && identity && <label><input required type="checkbox" onChange={e => setReference(e.target.checked ? facts.identity_reference : '')}/> Confirm branch match {facts.identity_reference}</label>}
+        {verdict === 'accept' && !identity && <label>Bank statement that proves it<select required value={reference} onChange={e => setReference(e.target.value)}><option value="">Choose a statement</option>
           {matching.map(s => <option key={s.reference} value={s.reference}>{s.reference}: {valueName(field, s.shows)}</option>)}</select></label>}
         <label className="wide-field">Reason<textarea required minLength={3} maxLength={500} rows={2} value={rationale} onChange={e => setRationale(e.target.value)} placeholder="The customer will read this"/></label></div>
       <div className="actions"><button className="primary" disabled={busy}>Submit verdict</button></div></form>}</section>;
@@ -216,7 +224,7 @@ function Verdict({facts, evidence, onDone}: {facts: Data; evidence: Data | null;
 function Correction({dispute, onDone}: {dispute: Data; onDone: (bankRecords: string) => void}) {
   const [impact, setImpact] = useState<Data | null>(null), {busy, error, run} = useAction(), path = '/disputes/' + id(dispute.contest_id);
   useEffect(() => { void run(async () => setImpact(await call(path + '/impact'))); }, [path, run]);
-  return <section className="statement-box"><h2>After your verdict</h2><p>You accepted this claim. Nothing changes until you commit the correction.</p><Problem>{error}</Problem>
-    {impact && <><div className="opinion"><p><strong>What the correction does:</strong> {text(impact.proof?.sentence) || 'No comparison is available.'}</p></div>
-      <div className="actions"><button className="primary" disabled={busy} onClick={async () => { const done = await run(() => post(path + '/commit', {version: dispute.version})); if (done) onDone(done.bank_records); }}>Commit the correction</button></div></>}</section>;
+  return <section className="statement-box"><h2>After your verdict</h2><p>Confirm the change below to apply your verdict.</p><Problem>{error}</Problem>
+    {impact && <><div className="opinion"><p><strong>What the correction does:</strong> {impact.release ? impact.release.from + ' → ' + impact.release.to : text(impact.proof?.sentence)}</p></div>
+      <div className="actions"><button className="primary" disabled={busy} onClick={async () => { const done = await run(() => post(path + '/commit', {version: dispute.version})); if (done) onDone(done.bank_records); }}>{impact.release ? 'Release application' : 'Commit the correction'}</button></div></>}</section>;
 }

@@ -1,4 +1,4 @@
-"""ReTrace integration: credit, risk and recommendations (fraud waits for a complete input schema).
+"""ReTrace integration: credit, risk, recommendations and complete synthetic applications.
 
 Mintzs owns sign-in, customer profiles and banking records. ReTrace owns AI decisions, signed records and record
 disputes; nothing it decides is copied here. The portal keeps the customer-to-case link and copies accepted
@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from backend import retrace_client
 from backend.customer_portal import customer_auth
-from backend.main import (Account, Audit, Base, Consent, CreditRecord, Customer, Evidence, Version, app, engine, getdb,
+from backend.main import (DEMO_CONTRACT, AccountApplication, OpeningDetails, Account, Audit, Base, Consent, CreditRecord, Customer, Evidence, Version, app, engine, getdb,
                           latest, log, now, roles)
 from backend.retrace_client import SYSTEM, Actor, RetraceError
 
@@ -94,12 +94,18 @@ class Strict(BaseModel):
 
 # ---------------------------------------------------------------- import
 def import_body(db, customer, account, account_ref):
+    born, today = date.fromisoformat(customer.dob), date.today()
+    age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+    application = (db.query(OpeningDetails).join(AccountApplication, AccountApplication.id == OpeningDetails.application_id)
+                   .filter(AccountApplication.customer_id == customer.id, OpeningDetails.contract_status == DEMO_CONTRACT)
+                   .one_or_none())
+    if application:
+        return {"attributes": {"age": age if 18 <= age <= 120 else None},
+                "fraud": {"application_id": account_ref, "fields": json.loads(application.bank_signals)}}
     records = sorted((r for r in latest(db) if r.account_id == account.id), key=lambda r: r.month)[-6:]
     order = [int(r.month[:4]) * 12 + int(r.month[5:7]) for r in records]
     if len(records) != 6 or order != list(range(order[0], order[0] + 6)):
         raise HTTPException(422, "Six consecutive months of records are needed")
-    born, today = date.fromisoformat(customer.dob), date.today()
-    age = today.year - born.year - ((today.month, today.day) < (born.month, born.day))
     sex = (customer.gender or "").lower()
     return {  # sex and age are used only by ReTrace's bias check; no name, PAN, contact, income or employment
         "attributes": {"sex": sex if sex in ("female", "male", "non-binary") else "not stated",
@@ -141,8 +147,9 @@ def import_customer(cid: str, body: ImportRequest, db: Session = Depends(getdb),
         db.add(link)
         try:
             db.flush()  # takes the write lock, so no correction can slip in after the records are read
-            link.import_body = json.dumps(import_body(db, customer, accounts[0], link.account_ref))
-            db.add(Consent(customer_id=cid, purpose="ReTrace credit assessment", granted=1, created_at=now()))
+            payload = import_body(db, customer, accounts[0], link.account_ref)
+            link.import_body = json.dumps(payload)
+            db.add(Consent(customer_id=cid, purpose="ReTrace application check" if "fraud" in payload else "ReTrace credit assessment", granted=1, created_at=now()))
             db.commit()
         except IntegrityError:  # another request is importing the same customer
             db.rollback()
@@ -320,15 +327,33 @@ class BlindVerification(Strict):
     claimed_value: Optional[float | str]
     facts: dict[str, float | str | bool | None]
     evidence_count: int
+    identity_reference: Optional[str] = None
 
 
-@staff.get("/disputes/{dispute_id}/verification", response_model=BlindVerification)
+def identity_reference(db, contest):
+    link = db.query(RetraceLink).filter_by(case_id=contest["case_id"]).first()
+    if link:
+        evidence = db.query(Evidence).filter_by(customer_id=link.customer_id, correct_value="matched",
+                                                description="Simulated branch identity check").first()
+        if evidence:
+            return f"EV-{evidence.id}"
+    return None
+
+
+@staff.get("/disputes/{dispute_id}/verification", response_model=BlindVerification, response_model_exclude_unset=True)
 def verification(dispute_id: str, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
     log(db, u, "ReTrace dispute opened", "dispute", dispute_id)
     result = retrace_client.client().call("GET", f"/contests/{safe(dispute_id)}/verification", employee_actor(u)).json()
     # Target ids and evidence references may contain identity. Only disclose an explicit facts allowlist.
     allowed_facts = ("month", "status", "bill", "paid", "previous_month_bill", "phone_home_valid", "phone_mobile_valid", "email_is_free")
-    return {key: result.get(key) for key in ("contest_id", "type", "status", "version", "day", "field", "recorded_value", "claimed_value")} | {"facts": {key: result["facts"][key] for key in allowed_facts if key in result.get("facts", {})}, "evidence_count": len(result.get("evidence_refs") or [])}
+    fields = ("contest_id", "type", "status", "version", "day", "field", "recorded_value", "claimed_value")
+    public = {key: result.get(key) for key in fields}
+    public["facts"] = {key: result["facts"][key] for key in allowed_facts if key in result.get("facts", {})}
+    public["evidence_count"] = len(result.get("evidence_refs") or [])
+    if result["type"] == "identity_claim":
+        contest = retrace_client.client().call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
+        public["identity_reference"] = identity_reference(db, contest)
+    return public
 
 
 FIELDS = {"status": "repayment_status", "bill": "bill", "paid": "payment"}  # ReTrace's names: ours
@@ -362,10 +387,10 @@ class BankEvidence(Strict):
     statements: list[BankStatement] = Field(description="Only statements about this month and field. May be empty.")
 
 
-def evidence_for(db, dispute_id, u):
+def evidence_for(db, dispute_id, u, contest=None):
     """(BankEvidence fields, claimed value) of an open record dispute, read as this reviewer."""
     api = retrace_client.client()
-    contest = api.call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
+    contest = contest or api.call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
     link = db.query(RetraceLink).filter_by(case_id=contest["case_id"]).first()
     if not link or contest["type"] != "record_dispute":
         raise HTTPException(404, "There is no bank evidence for this dispute")
@@ -418,10 +443,19 @@ class BlindVerdict(Strict):
 @staff.post("/disputes/{dispute_id}/verdict", response_model=BlindVerdict)
 def verdict(dispute_id: str, body: Verdict, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
     if body.verdict == "accept":  # ReTrace cannot see the bank's file, so the reference is checked here
-        evidence, claimed = evidence_for(db, dispute_id, u)
-        if body.confirmation_ref not in [x["reference"] for x in evidence["statements"] if x["shows"] == claimed]:
-            raise HTTPException(409, "Accepting needs a bank statement for this month and field that shows the claimed "
-                                     "value")
+        contest = retrace_client.client().call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
+        if contest["type"] == "identity_claim":
+            ref = identity_reference(db, contest)
+            if not ref:
+                raise HTTPException(404, "No independent identity check")
+            if body.confirmation_ref != ref:
+                raise HTTPException(409, "Confirm the matching identity check")
+        else:
+            evidence, claimed = evidence_for(db, dispute_id, u, contest)
+            matching = {x["reference"] for x in evidence["statements"] if x["shows"] == claimed}
+            if body.confirmation_ref not in matching:
+                raise HTTPException(409, "Accepting needs a bank statement for this month and field that shows "
+                                         "the claimed value")
     out = retrace_client.client().call("POST", f"/contests/{safe(dispute_id)}/verdict", employee_actor(u),
                json=body.model_dump(exclude={"version"}), headers={"If-Match": str(body.version)}).json()
     log(db, u, "ReTrace dispute verdict", "dispute", dispute_id, body.verdict)
@@ -454,10 +488,16 @@ def commit(dispute_id: str, body: Commit, db: Session = Depends(getdb), u=Depend
     """ReTrace corrects the record and decides again; then the correction is copied into the bank's records."""
     require_own_acceptance(db, u, dispute_id)
     api = retrace_client.client()
-    case_id = api.call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()["case_id"]
+    contest = api.call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()
+    case_id = contest["case_id"]
     link = db.query(RetraceLink).filter_by(case_id=case_id).first()
     if not link:
         raise HTTPException(404, "This dispute does not belong to a customer of this bank")
+    if contest.get("type") == "identity_claim":
+        done = api.call("POST", f"/contests/{dispute_id}/commit", employee_actor(u),
+                        headers={"If-Match": str(body.version)}).json()
+        log(db, u, "ReTrace identity confirmed", "dispute", dispute_id)
+        return {**done, "bank_records": "synchronized"}
     link.sync_pending = 1  # before the commit: if the answer is lost, the correction is still copied later
     db.commit()
     done = api.call("POST", f"/contests/{dispute_id}/commit", employee_actor(u),
@@ -566,7 +606,7 @@ class DisputeCreate(Strict):
     """Targets come from the decision statement (contest.paths and your_data.records)."""
     request_id: str = Field(pattern=r"^[A-Za-z0-9_-]{8,80}$", description="New for each dispute; repeat it to retry.")
     decision_id: str
-    type: Literal["record_dispute", "tier_review"]
+    type: Literal["record_dispute", "tier_review", "identity_claim"]
     target_id: str
     target_version: int
     claim: Optional[Claim] = None

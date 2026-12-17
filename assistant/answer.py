@@ -10,10 +10,7 @@ from core.reasons import month_name
 
 TEMPLATES = json.loads((Path(__file__).parent / "templates.json").read_text())
 MONEY, PERCENT, FINE_PERCENT = ("bill", "paid", "el"), ("review", "decline", "lgd", "ccf", "rate"), ("verify", "hold")
-CHIPS = [("Why this result?", "explain_decision"), ("Show my records", "show_records"),
-         ("Is anything wrong in my records?", "check_errors"), ("Do I have alerts?", "my_alerts"),
-         ("How are people like me treated?", "bias_check"), ("What are the rules?", "policy_info"),
-         ("How do I contest this?", "how_to_contest"), ("What can I do?", "suggest_actions")]
+CHIPS = json.loads(Path(__file__).with_name("chips.json").read_text())
 FIELD_WORDS = {"status": "payment status", "bill": "bill", "paid": "payment"}
 RECORD_TOOLS = router.RECORD_TOOLS
 CREDIT_ONLY = (*RECORD_TOOLS, "suggest_actions")
@@ -33,8 +30,18 @@ def fill(name, value):
     return str(value)
 
 
-def render(template_id, values):
-    return TEMPLATES[template_id]["en"].format(**{k: fill(k, v) for k, v in values.items()})
+def render(template_id, values, lang="en"):
+    # Both languages use static, reviewed text. Require identical fact slots even when reordered.
+    template = TEMPLATES[template_id]
+    line = template[lang]
+    if lang == "ta":
+        if not line:
+            return None
+        slots = r"\{(\w+)\}"
+        if (sorted(re.findall(slots, line)) != sorted(re.findall(slots, template["en"]))
+                or re.search(r"[{}]", re.sub(slots, "", line))):
+            return None
+    return line.format(**{k: fill(k, v) for k, v in values.items()})
 
 
 def check(sentences, facts):
@@ -45,6 +52,8 @@ def check(sentences, facts):
         wanted = f"{f['kind']}.{f['value']}"
         if sentence["template_id"] != wanted:
             return False, f"Wrong template for {f['id']}."
+        if sentence["text"].get("ta") != render(wanted, f["values"], "ta"):
+            return False, f"A translated value does not match {f['id']}."
         parts = re.split(r"\{(\w+)\}", TEMPLATES[wanted]["en"])
         pattern = "".join(f"(?P<{p}>.*?)" if i % 2 else re.escape(p) for i, p in enumerate(parts))
         found = re.fullmatch(pattern, sentence["text"]["en"], re.S)
@@ -65,7 +74,7 @@ def plant(sentences):
 
 
 def sentence(template_id, **values):
-    return {"template_id": template_id, "text": {"en": render(template_id, values), "ta": None}}
+    return {"template_id": template_id, "text": {"en": render(template_id, values), "ta": render(template_id, values, "ta")}}
 
 
 class Assistant:
@@ -73,9 +82,9 @@ class Assistant:
         self.service, self.route, self.last_latency_ms = service, route, None
 
     def chips(self, dataset, decision_type, month=None):
-        return [{"label": {"en": label, "ta": None}, "tool": tool, "decision_type": decision_type,
+        return [{"label": label.copy(), "tool": tool, "decision_type": decision_type,
                  "args": {"month": month, "field": None}}
-                for label, tool in CHIPS if dataset == "credit" or tool not in CREDIT_ONLY]
+                for tool, label in CHIPS.items() if dataset == "credit" or tool not in CREDIT_ONLY]
 
     def ask(self, case_id, question=None, chip=None, plant_error=False):
         conn = self.service.connect()

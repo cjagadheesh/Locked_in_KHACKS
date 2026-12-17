@@ -72,11 +72,19 @@
   "ta": null
  },
  "reason.raises": {
-  "en": "This raises the result: {text}",
+  "en": "This pushes toward Decline. {text}",
   "ta": null
  },
  "reason.lowers": {
-  "en": "This lowers the result: {text}",
+  "en": "This pushes toward Approve. {text}",
+  "ta": null
+ },
+ "fraud_reason.raises": {
+  "en": "This increases the need for an identity check. {text}",
+  "ta": null
+ },
+ "fraud_reason.lowers": {
+  "en": "This reduces the need for an identity check. {text}",
   "ta": null
  },
  "record.late": {

@@ -35,7 +35,8 @@ def explain_decision(c):
     else:
         released = c.kind == "fraud" and outcome == "Hold" and not c.service.still_held(c.conn, c.row)
         out = [fact(d, f"outcome.{c.kind}", "WasHeld" if released else outcome)]
-        out += [fact(f"{d}.{r['reason_id']}", "reason", r["direction"], text=r["text"]["en"])
+        out += [fact(f"{d}.{r['reason_id']}", "fraud_reason" if c.kind == "fraud" else "reason",
+                     r["direction"], text=r["text"]["en"])
                 for r in c.service.why(c.conn, c.row, c.result, c.inputs)["reasons"]]
     acted = c.service.human_on(c.conn, c.row)
     if acted:

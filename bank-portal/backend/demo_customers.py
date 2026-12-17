@@ -1,16 +1,51 @@
-"""Adds four made-up customers whose records tell four ReTrace stories. Run once, when wanted; safe to repeat:
+"""Adds five made-up customers whose records tell five ReTrace stories. Run once, when wanted; safe to repeat:
 
     python -m backend.demo_customers        (same DATABASE_URL as the backend)
 
 Every value is invented and marked as such in the record source. Nothing here says what a model will answer:
 tests/test_retrace_demo_live.py scores them with the real models and checks that each story still holds.
 """
-from backend.main import Account, Address, CreditRecord, Customer, Evidence, SessionLocal, now  # first: it loads the rest
+import json
+
+from backend.main import DEMO_CONTRACT, OpeningDetails, AccountApplication, FraudSignal, Account, Address, CreditRecord, Customer, Evidence, SessionLocal, now  # first: it loads the rest
 from backend.customer_portal import CustomerCredential
 
 MONTHS = [f"2026-{m:02}" for m in range(6, 12)]
 # `evidence` is (month, true repayment status): the bank's simulated independent statement for the reviewer.
+# A complete synthetic application. This is independent of the provisional bank fields.
+APPLICATION = {
+    "name_email_similarity": 0.15,
+    "email_is_free": 1,
+    "phone_home_valid": 0,
+    "phone_mobile_valid": 1,
+    "date_of_birth_distinct_emails_4w": 4,
+    "prev_address_months_count": -1,
+    "current_address_months_count": 90,
+    "housing_status": "BA",
+    "velocity_6h": 6000,
+    "velocity_24h": 4800,
+    "velocity_4w": 4900,
+    "zip_count_4w": 2500,
+    "bank_branch_count_8w": 1,
+    "days_since_request": 0.02,
+    "device_os": "windows",
+    "keep_alive_session": 0,
+    "session_length_in_minutes": 5.0,
+    "device_distinct_emails_8w": 1,
+    "foreign_request": 0,
+    "source": "INTERNET",
+    "payment_type": "AB",
+    "has_other_cards": 0,
+    "bank_months_count": -1,
+    "proposed_credit_limit": 1500,
+    "intended_balcon_amount": -1
+}
+
 CUSTOMERS = {
+    "MZ9005": {
+        "story": "Synthetic application with an independent identity check.",
+        "name": "Arjun Rao", "dob": "1996-03-15", "gender": "Male", "limit": 1500,
+        "status": [], "bill": [], "paid": [], "evidence": None, "application": APPLICATION},
     "MZ9001": {
         "story": "Proactive alert: the October payment covered the September bill, yet October is recorded as late. "
                  "The inbox opens on the alert, before anyone complains.",
@@ -46,8 +81,17 @@ def add(db, cid, c):
                     customer_since="2019-04-15", kyc_status="Verified", scenario=f"ReTrace demo: {c['story']}"))
     db.flush()
     db.add(Address(customer_id=cid, address=f"{number} Fictional Avenue, New Avalon"))
-    db.add(Account(id=account, customer_id=cid, credit_limit=c["limit"], outstanding=c["bill"][-1], status="Active"))
+    db.add(Account(id=account, customer_id=cid, credit_limit=c["limit"], outstanding=c["bill"][-1] if c["bill"] else 0, status="Active"))
     db.flush()
+    if "application" in c:
+        application = AccountApplication(customer_id=cid, applicant_name=c["name"], email=f"demo{number}@example.test",
+                                         status="Submitted", kyc_status="Verified", created_at=now(), source="ReTrace fixture")
+        db.add(application)
+        db.flush()
+        db.add(OpeningDetails(application_id=application.id, customer_provided="{}",
+                              bank_signals=json.dumps(c["application"]), contract_status=DEMO_CONTRACT))
+        db.add(FraudSignal(application_id=application.id, data=json.dumps(c["application"])))
+        db.add(Evidence(customer_id=cid, correct_value="matched", description="Simulated branch identity check"))
     for month, status, bill, paid in zip(MONTHS, c["status"], c["bill"], c["paid"]):
         db.add(CreditRecord(customer_id=cid, account_id=account, month=month, bill=bill, payment=paid, version=1,
                             repayment_status=status, source="synthetic demo", created_at=now()))
