@@ -265,7 +265,7 @@ def bureau(pan:str,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))
 def audits(db:Session=Depends(getdb),u=Depends(roles('admin','auditor'))): return [serialize(a) for a in db.query(Audit).order_by(Audit.id.desc()).limit(200)]
 @app.get('/api/integration/health')
 def integration(db:Session=Depends(getdb),u=Depends(current)):
- db.add(IntegrationRequest(kind='health',status='not connected',created_at=now())); db.commit(); log(db,u,'Integration status checked','integration','sudhaar'); return {'status':'Sudhaar not connected','configured':bool(os.getenv('SUDHAAR_BASE_URL')),'message':'No assessment has been generated. Contract pending coordination.'}
+ db.add(IntegrationRequest(kind='health',status='not connected',created_at=now())); db.commit(); log(db,u,'Integration status checked','integration','retrace'); return {'status':'ReTrace not connected','configured':bool(os.getenv('RETRACE_BASE_URL')),'message':'No assessment has been generated. Contract pending coordination.'}
 class CustomerCreate(BaseModel):
  name:str=Field(min_length=2,max_length=100); dob:date; gender:str; email:str=Field(min_length=3,max_length=120); mobile:str=Field(min_length=5,max_length=25); education:str; marital_status:str; employment:str; monthly_income:float=Field(ge=0); address:str=Field(min_length=5)
 @app.post('/api/customers')
@@ -307,7 +307,7 @@ def request_integration(operation:str,body:IntegrationPayload,db:Session=Depends
  # Actual transmission is intentionally disabled until endpoint paths, consent and response schemas are agreed.
  db.add(IntegrationRequest(kind=operation,status='contract pending',created_at=now()))
  db.add(Audit(employee_id=u.id,action='Integration request deferred',entity='customer',entity_id=body.customer_id,details=operation,created_at=now())); db.commit()
- raise HTTPException(503,'Sudhaar not connected; integration contract pending')
+ raise HTTPException(503,'ReTrace not connected; integration contract pending')
 
 # Imported after route and model definitions to avoid circular initialization.
 from backend.customer_portal import router as customer_router

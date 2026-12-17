@@ -15,9 +15,9 @@ if "features_credit" not in globals():
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from core.features import CREDIT_FEATURES, features_credit
 
-IN = os.environ.get("SUDHAAR_IN", "/kaggle/input")
-OUT = os.environ.get("SUDHAAR_OUT", "/kaggle/working")
-if os.path.isdir("/kaggle/input") or "SUDHAAR_OUT" in os.environ:
+IN = os.environ.get("RETRACE_IN", "/kaggle/input")
+OUT = os.environ.get("RETRACE_OUT", "/kaggle/working")
+if os.path.isdir("/kaggle/input") or "RETRACE_OUT" in os.environ:
     os.makedirs(OUT, exist_ok=True)
 VERSIONS = {"python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__,
             "scipy": scipy.__version__, "scikit-learn": sklearn.__version__,

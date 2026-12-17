@@ -25,7 +25,7 @@ def test_application_and_dashboard():
  login('officer'); assert client.post('/api/credit-applications',json={'customer_id':'MZ0001','amount':50000,'purpose':'Education','tenure':12,'consent':True}).status_code==200
  assert client.post('/api/credit-applications',json={'customer_id':'MZ0001','amount':-1,'purpose':'Education','tenure':12,'consent':True}).status_code==422
  d=client.get('/api/dashboard').json(); assert d['total_customers']==50 and len(d['monthly'])==6
- assert client.get('/api/integration/health').json()['status']=='Sudhaar not connected'
+ assert client.get('/api/integration/health').json()['status']=='ReTrace not connected'
 
 def test_demo_scenario_evidence_and_suspicious_applications():
  from backend.main import Evidence, AccountApplication, FraudSignal

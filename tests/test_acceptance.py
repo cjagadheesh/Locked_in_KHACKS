@@ -380,7 +380,7 @@ def test_t69_reviewer_payloads_are_byte_identical(api, engine, tmp_path):
     from api.main import create_app
     from conftest import Api
 
-    app = create_app(str(tmp_path / "other.db"), str(tmp_path / "other_keys"), engine)
+    app = create_app(str(tmp_path / "other.db"), str(tmp_path / "other_keys"), engine, api_key=None)
     seen = []
     for one, from_alert in ((api, True), (Api(app, app.state.build()), False)):
         cid = dispute(one, alert=from_alert)[0].json()["contest_id"]

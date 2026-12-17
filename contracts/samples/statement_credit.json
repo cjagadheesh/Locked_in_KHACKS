@@ -1,6 +1,6 @@
 {
   "header": {
-    "decision_id": "d_5d2516a880b4",
+    "decision_id": "d_10ad9f012030",
     "case_id": "c_7f3a19",
     "decision_type": "credit",
     "kind": "model",
@@ -15,9 +15,9 @@
       "source": "local",
       "request_id": null
     },
-    "verify_code": "B248C1889A",
+    "verify_code": "AA912E4162",
     "signature_valid": true,
-    "issued_at": "2026-12-17T11:06:14+00:00",
+    "issued_at": "2026-12-17T11:20:06+00:00",
     "current": true,
     "flags": [
       "possible_data_error"

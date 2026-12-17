@@ -59,7 +59,7 @@ def review(rec, prefix, contest_id, verdict="accept"):
 
 
 def capture(rec):
-    rec.call("cases", "GET", "/cases", None, model="[CaseSummary]")
+    rec.call("cases", "GET", "/cases", "officer", model="[CaseSummary]")
     rec.call("issuer_key", "GET", "/keys/issuer", None, model="IssuerKey")
     rec.call("health", "GET", "/health/scorer", None, model="Health")
 
@@ -76,6 +76,15 @@ def capture(rec):
     rec.call("checks", "GET", f"/statements/{credit}/checks", model="Checks")
     rec.call("alert", "GET", f"/alerts/{alerts[0]['alert_id']}", model="Alert")
     rec.call("verify", "GET", f"/verify/{meera['credit']['verify_code']}", None, model="VerifyResult")
+
+    months = json.loads((SAMPLES / "statement_credit.json").read_text())["your_data"]["records"]
+    body = {"attributes": {"sex": "non-binary", "age": 34}, "credit": {
+        "account_id": "CA00001", "credit_limit": 80000,
+        "records": [{k: r[k] for k in ("month", "status", "bill", "paid", "version")} for r in months]}}
+    case = rec.call("case_import", "POST", "/cases", "admin", body, model="CaseImported",
+                    **{"Idempotency-Key": "portal-CA00001"})["case_id"]
+    rec.call("case_records", "GET", f"/cases/{case}/records", "auditor", model="CaseRecords")
+    rec.call("error_auditor_read_only", "POST", f"/cases/{case}/decide", "auditor", {"types": ["credit"]}, expect=403)
 
     ask = {"tool": "explain_decision", "decision_type": "credit", "args": {"month": None}}
     rec.call("assistant_answer", "POST", "/assistant/ask", body={"chip": ask}, model="Answer")
@@ -138,7 +147,7 @@ def main():
     shutil.rmtree(SAMPLES, ignore_errors=True)
     SAMPLES.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as tmp:
-        app = create_app(f"{tmp}/sample.db", f"{tmp}/keys", Engine())
+        app = create_app(f"{tmp}/sample.db", f"{tmp}/keys", Engine(), api_key=None)
         rec = Recorder(TestClient(app))
         capture(rec)
         write(OUT / "openapi.json", app.openapi())

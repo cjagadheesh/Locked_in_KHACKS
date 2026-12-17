@@ -1,11 +1,11 @@
 {
-  "decision_id": "d_5d2516a880b4",
+  "decision_id": "d_10ad9f012030",
   "decision_type": "credit",
   "kind": "model",
   "outcome": "Decline",
   "signature": {
     "ok": true,
-    "detail": "Signature valid for issuer key 7fc966d2b9d3d474."
+    "detail": "Signature valid for issuer key 4abf4ee7e48725e6."
   },
   "chain": {
     "ok": true,
@@ -18,10 +18,10 @@
   "human_record": null,
   "cdr": {
     "body": {
-      "bundle_id": "b_5caddaa8c5dd",
+      "bundle_id": "b_57a6c26b3108",
       "case_id": "c_7f3a19",
       "cdr_version": "1",
-      "decision_id": "d_5d2516a880b4",
+      "decision_id": "d_10ad9f012030",
       "decision_type": "credit",
       "fact_refs": [
         "acct-meera-2005-04@1",
@@ -33,9 +33,9 @@
         "acct-meera@1"
       ],
       "inputs_digest": "153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a",
-      "issued_at": "2026-12-17T11:06:14+00:00",
-      "issuer_id": "sudhaar-demo-lender",
-      "issuer_key_fp": "7fc966d2b9d3d474",
+      "issued_at": "2026-12-17T11:20:06+00:00",
+      "issuer_id": "retrace-demo-lender",
+      "issuer_key_fp": "4abf4ee7e48725e6",
       "kind": "model",
       "model_sha256": "9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05",
       "outcome": "Decline",
@@ -48,8 +48,8 @@
       "schema_version": "1.1.0",
       "scorer": "local"
     },
-    "body_canonical": "{\"bundle_id\":\"b_5caddaa8c5dd\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_5d2516a880b4\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@1\",\"acct-meera@1\"],\"inputs_digest\":\"153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a\",\"issued_at\":\"2026-12-17T11:06:14+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"7fc966d2b9d3d474\",\"kind\":\"model\",\"model_sha256\":\"9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05\",\"outcome\":\"Decline\",\"parent_decision_id\":null,\"policy_sha256\":\"124e076ce2a50ed3a5996663d75b5d1442b58f181782ef3159cde0a8bab82884\",\"policy_version\":\"v1\",\"prev_hash\":null,\"result_digest\":\"2c8e80a16963feef6a0c8a9febb7c0664126f9c95b89471d1bc3aaaaae5f08e2\",\"rule_fired\":\"C3\",\"schema_version\":\"1.1.0\",\"scorer\":\"local\"}",
-    "signature": "6kLscJ9rbu8hCrgIA3TnXCjQuctZvmud7dBn9zt7k0L6nf4CNd28LuSy//9VGA1KXmCO3ATujRejmvsU5j24Dg==",
-    "issuer_key_fp": "7fc966d2b9d3d474"
+    "body_canonical": "{\"bundle_id\":\"b_57a6c26b3108\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_10ad9f012030\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@1\",\"acct-meera@1\"],\"inputs_digest\":\"153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a\",\"issued_at\":\"2026-12-17T11:20:06+00:00\",\"issuer_id\":\"retrace-demo-lender\",\"issuer_key_fp\":\"4abf4ee7e48725e6\",\"kind\":\"model\",\"model_sha256\":\"9c81c3def08dfd30efd698ec474d514870756173f90cbee733cbd07986129c05\",\"outcome\":\"Decline\",\"parent_decision_id\":null,\"policy_sha256\":\"124e076ce2a50ed3a5996663d75b5d1442b58f181782ef3159cde0a8bab82884\",\"policy_version\":\"v1\",\"prev_hash\":null,\"result_digest\":\"2c8e80a16963feef6a0c8a9febb7c0664126f9c95b89471d1bc3aaaaae5f08e2\",\"rule_fired\":\"C3\",\"schema_version\":\"1.1.0\",\"scorer\":\"local\"}",
+    "signature": "5Tg7/xQa6bSyVk2xz2L5TOsAhYqTyYtc/jeEa2u4hzyCeLKWa9KhxxeJOo9lq2QZ9N5asAlXBt9ms/LqrDWqCg==",
+    "issuer_key_fp": "4abf4ee7e48725e6"
   }
 }

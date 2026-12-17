@@ -1,8 +1,14 @@
-"""FastAPI app (plan §11.2). Demo-only auth: the X-Demo-User header names a seeded user.
+"""FastAPI app (plan §11.2). Two ways to sign requests in, never both:
 
-Run:  .venv/bin/uvicorn api.main:app --reload      (docs at /docs)
+- Demo mode (RETRACE_API_KEY not set): X-Demo-User names a seeded user. For tests and working without the portal.
+- Service mode (RETRACE_API_KEY set): only the bank portal's backend calls this API. Every request needs
+  X-Service-Key; the portal signs people in and states who is acting in X-Actor, X-Role and, for a person, X-Case-Id.
+
+Run:  .venv/bin/uvicorn api.main:app --reload --port 8001      (docs at /docs; the portal's backend uses 8000)
 """
+import hmac
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,14 +26,17 @@ from assistant.answer import Assistant
 from core.engine import Engine, IntegrityError
 
 ROOT = Path(__file__).resolve().parents[1]
-DB_PATH = os.environ.get("SUDHAAR_DB", str(ROOT / "data" / "sudhaar.db"))
-KEY_DIR = os.environ.get("SUDHAAR_KEY_DIR", str(ROOT / "keys"))
+DB_PATH = os.environ.get("RETRACE_DB", str(ROOT / "data" / "retrace.db"))
+KEY_DIR = os.environ.get("RETRACE_KEY_DIR", str(ROOT / "keys"))
+API_KEY = os.environ.get("RETRACE_API_KEY")
+READERS = ("officer", "auditor", "admin")
+ROLES = ("person", "reviewer", *READERS)
 
 
-def build_service(db_path, key_dir, engine=None):
+def build_service(db_path, key_dir, engine=None, personas=True):
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     service = Service(engine or Engine(), Signer(key_dir), db_path)
-    service.setup()
+    service.setup(personas)
     return service
 
 
@@ -39,22 +48,33 @@ class User:
 
 
 USERS = {"reviewer": User("reviewer", "reviewer"), "reviewer2": User("reviewer2", "reviewer"),
-         "officer": User("officer", "officer"),
+         "officer": User("officer", "officer"), "auditor": User("auditor", "auditor"),
+         "admin": User("admin", "admin"),
          **{n: User(n, "person", p["case_id"]) for n, p in {**seed.CREDIT, **seed.FRAUD}.items()}}
 
 
-def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
-    app = FastAPI(title="Sudhaar API", version=s.SCHEMA_VERSION,
-                  description="Demo auth: send X-Demo-User: meera | ravi | arjun | reviewer | reviewer2 | officer. "
-                              "Writes on contests need If-Match (the contest version).")
-    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-                       allow_methods=["*"], allow_headers=["*"])
+def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None, api_key=API_KEY):
+    if api_key is not None and len(api_key) < 24:  # an empty value must not quietly mean demo mode
+        raise RuntimeError("RETRACE_API_KEY must have at least 24 characters; unset it for demo mode")
+
+    def service_key(x_service_key: str | None = Header(None)):
+        if api_key is not None and not hmac.compare_digest((x_service_key or "").encode(), api_key.encode()):
+            raise ApiError(401, "X-Service-Key is missing or wrong")
+
+    app = FastAPI(title="ReTrace API", version=s.SCHEMA_VERSION, dependencies=[Depends(service_key)],
+                  description="Demo mode: send X-Demo-User: meera | ravi | arjun | reviewer | reviewer2 | officer | "
+                              "auditor | admin. Service mode (RETRACE_API_KEY set): send X-Service-Key, X-Actor, "
+                              "X-Role and, for a person, X-Case-Id. Writes on contests need If-Match (the contest "
+                              "version).")
+    if api_key is None:  # in service mode no browser calls this API
+        app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+                           allow_methods=["*"], allow_headers=["*"])
     service = None
 
     def svc():
         nonlocal service
         if service is None:
-            service = app.state.service = build_service(db_path, key_dir, engine)
+            service = app.state.service = build_service(db_path, key_dir, engine, personas=api_key is None)
         return service
 
     app.state.build = svc
@@ -75,13 +95,22 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
         finally:
             c.close()
 
-    def user(x_demo_user: str | None = Header(None)):
-        if x_demo_user not in USERS:
-            raise ApiError(401, "send X-Demo-User")
-        return USERS[x_demo_user]
+    def optional_user(x_demo_user: str | None = Header(None), x_actor: str | None = Header(None),
+                      x_role: str | None = Header(None), x_case_id: str | None = Header(None)):
+        if api_key is None:
+            return USERS.get(x_demo_user)
+        if x_actor is None and x_role is None:
+            return None
+        if x_role not in ROLES or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", x_actor or ""):
+            raise ApiError(400, f"send X-Actor (an id, not a name or email) and X-Role: {' | '.join(ROLES)}")
+        if (x_role == "person") != bool(x_case_id):
+            raise ApiError(400, "X-Case-Id is required for a person and only for a person")
+        return User(x_actor, x_role, x_case_id)
 
-    def optional_user(x_demo_user: str | None = Header(None)):
-        return USERS.get(x_demo_user)
+    def user(u=Depends(optional_user)):
+        if u is None:
+            raise ApiError(401, "send X-Demo-User" if api_key is None else "send X-Actor and X-Role")
+        return u
 
     def role(u, *roles):
         if u.role not in roles:
@@ -104,11 +133,26 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
     def integrity_error(_: Request, e: IntegrityError):  # nothing was stored
         return JSONResponse({"detail": str(e)}, status_code=500)
 
-    # ---- public
+    # ---- cases
     @app.get("/cases", response_model=list[s.CaseSummary])
-    def cases(c=Depends(conn)):
+    def cases(u=Depends(user), c=Depends(conn)):
+        role(u, *READERS)
         return [svc().case_summary(p) for p in c.execute("SELECT * FROM person ORDER BY dataset, display_name")]
 
+    @app.post("/cases", response_model=s.CaseImported)
+    def import_case(body: s.CaseImport, idempotency_key: str = Header(..., min_length=8, max_length=80),
+                    u=Depends(user), c=Depends(conn)):
+        """The bank portal sends one account or one application. Scores it and stores the signed decisions."""
+        role(u, "admin")
+        return svc().import_case(c, u.name, body.model_dump(), idempotency_key)
+
+    @app.get("/cases/{case_id}/records", response_model=s.CaseRecords)
+    def case_records(case_id: str, u=Depends(user), c=Depends(conn)):
+        """Current versions, so the portal can copy accepted corrections back."""
+        owns(u, case_id, *READERS)
+        return svc().case_records(c, case_id)
+
+    # ---- no user needed
     @app.get("/keys/issuer", response_model=s.IssuerKey)
     def issuer_key():
         k = svc().signer
@@ -131,10 +175,10 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
             raise ApiError(400, "send a question or a chip")
         return helper().ask(u.case_id, body.question, body.chip and body.chip.model_dump(), body.plant_error)
 
-    # ---- person and officer
+    # ---- the person, and staff who may read (auditor and admin change nothing here)
     @app.get("/cases/{case_id}/inbox", response_model=s.Inbox)
     def inbox(case_id: str, u=Depends(user), c=Depends(conn)):
-        owns(u, case_id, "officer")
+        owns(u, case_id, *READERS)
         return svc().inbox(c, case_id)
 
     @app.post("/cases/{case_id}/decide", response_model=list[str])
@@ -144,20 +188,20 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
 
     @app.get("/statements/{decision_id}", response_model=s.Statement)
     def statement(decision_id: str, u=Depends(user), c=Depends(conn)):
-        role(u, "person", "officer")
-        owns(u, decision_case(c, decision_id), "officer")
+        role(u, "person", *READERS)
+        owns(u, decision_case(c, decision_id), *READERS)
         return svc().statement(c, decision_id)
 
     @app.get("/statements/{decision_id}/lineage/{term}", response_model=s.YourData)
     def lineage(decision_id: str, term: str, u=Depends(user), c=Depends(conn)):
-        role(u, "person", "officer")
-        owns(u, decision_case(c, decision_id), "officer")
+        role(u, "person", *READERS)
+        owns(u, decision_case(c, decision_id), *READERS)
         return svc().lineage(c, decision_id, term)
 
     @app.get("/statements/{decision_id}/checks", response_model=s.Checks)
     def checks(decision_id: str, u=Depends(user), c=Depends(conn)):
-        role(u, "person", "officer")
-        owns(u, decision_case(c, decision_id), "officer")
+        role(u, "person", *READERS)
+        owns(u, decision_case(c, decision_id), *READERS)
         return svc().checks(c, decision_id)
 
     def alert_row(c, u, alert_id, *also):
@@ -168,7 +212,7 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
 
     @app.get("/alerts/{alert_id}", response_model=s.Alert)
     def alert(alert_id: str, u=Depends(user), c=Depends(conn)):
-        return svc().alert_view(alert_row(c, u, alert_id, "officer"))
+        return svc().alert_view(alert_row(c, u, alert_id, *READERS))
 
     @app.post("/alerts/{alert_id}/dismiss", response_model=s.Alert)
     def dismiss(alert_id: str, body: s.Feedback, u=Depends(user), c=Depends(conn)):
@@ -199,7 +243,7 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
 
     @app.get("/contests/{contest_id}", response_model=s.Contest)
     def contest(contest_id: str, u=Depends(user), c=Depends(conn)):
-        return svc().contest_view(contest_row(c, u, contest_id, "officer"))
+        return svc().contest_view(contest_row(c, u, contest_id, *READERS))
 
     @app.post("/contests/{contest_id}/evidence", response_model=s.Contest)
     def evidence(contest_id: str, body: s.EvidenceAdd, u=Depends(user), c=Depends(conn)):
@@ -215,7 +259,7 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
     @app.get("/contests/{contest_id}/packet", response_model=s.Packet, response_model_exclude_unset=True)
     def packet(contest_id: str, format: str = "json", u=Depends(user), c=Depends(conn)):
         """?format=print gives the printable page."""
-        contest_row(c, u, contest_id, "officer")
+        contest_row(c, u, contest_id, *READERS)
         body = svc().packet(c, contest_id)
         return HTMLResponse(render(body, day_count(body["submitted_at"]))) if format == "print" else body
 
@@ -244,7 +288,7 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
     # ---- officer
     @app.get("/officer/queue", response_model=list[s.OfficerQueueItem])
     def officer_queue(u=Depends(user), c=Depends(conn)):
-        role(u, "officer")
+        role(u, *READERS)
         return svc().officer_queue(c)
 
     @app.post("/decisions/{decision_id}/officer-action", response_model=s.Header)
@@ -266,7 +310,7 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
             if not any(new in r[0] for r in mine):
                 raise ApiError(403, "available only after your verdict")
         else:
-            owns(u, decision_case(c, new), "officer")
+            owns(u, decision_case(c, new), *READERS)
         out = svc().compare(c, old, new)
         # the receipt says whether an alert predicted the change; a reviewer never learns that
         return {**out, "receipt": None} if u.role == "reviewer" else out

@@ -1,6 +1,6 @@
 {
-  "old_decision_id": "d_5d2516a880b4",
-  "new_decision_id": "d_0922df882734",
+  "old_decision_id": "d_10ad9f012030",
+  "new_decision_id": "d_6e13ba61d7c9",
   "proof": {
     "sentence": {
       "en": "Correcting September 2005 changed Payment history by -60.4 points. Your credit recommendation moved from Decline to Approve, and your illustrative expected loss went from NT$ 19,852 to NT$ 4,172 (risk tier: High to Low).",
@@ -131,7 +131,7 @@
   },
   "receipt": {
     "body": {
-      "contest_id": "ct_e40b6f7f0bf1",
+      "contest_id": "ct_8eb212ca18de",
       "record_id": "acct-meera-2005-09",
       "month": "2005-09",
       "field": "status",
@@ -143,30 +143,30 @@
       "confirmation_ref": "LENDER-2041",
       "old_decisions": [
         {
-          "decision_id": "d_5d2516a880b4",
-          "cdr_signature": "6kLscJ9rbu8hCrgIA3TnXCjQuctZvmud7dBn9zt7k0L6nf4CNd28LuSy//9VGA1KXmCO3ATujRejmvsU5j24Dg=="
+          "decision_id": "d_10ad9f012030",
+          "cdr_signature": "5Tg7/xQa6bSyVk2xz2L5TOsAhYqTyYtc/jeEa2u4hzyCeLKWa9KhxxeJOo9lq2QZ9N5asAlXBt9ms/LqrDWqCg=="
         },
         {
-          "decision_id": "d_c5152e0ae96d",
-          "cdr_signature": "6E1GX7DNnl6sd0oxp06wmmiJYwdByiYxBfuTXgfFg+NBDYUw3tw5aEH12xCJX0KjHUu+VvZoPWRflKaKmsTrCQ=="
+          "decision_id": "d_56663ae49455",
+          "cdr_signature": "BRtXK95fGllh9Molm044HdZXWrWtOGU1R3sRVH629Xj+dFCVB3/qFBOqutDM9jvekSLr+1e87C9ExFm31in+CQ=="
         },
         {
-          "decision_id": "d_f79de18da981",
-          "cdr_signature": "Nw9h85YYY0Xc9L63Vq9ZVbfLv8DTZoVTHCvbSeIZhv8fsypSBeXCwV+O4WJIhK+nvpt7Km5eGbnIpZvRPkvYBw=="
+          "decision_id": "d_ee9ecbcd0cb5",
+          "cdr_signature": "fyBIZCrj6xr3dAPF1PGLQm+cAmu4O+fNEPfhyONsMZezu9mFbgjYfuZBp7kg7XCfm1jAHjgdkmcewh68tUGoBQ=="
         }
       ],
       "new_decisions": [
         {
-          "decision_id": "d_0922df882734",
-          "cdr_signature": "jyxmbDROeQcmccjnW5lYyettBtmRZOYwVUMKh6urMUfK8f88bUykDBAReZQ0hYFL7i6AuBCQF9T/gtBNA7z1DA=="
+          "decision_id": "d_6e13ba61d7c9",
+          "cdr_signature": "Qx6P8z5dbDLS5SYJZyz1UFcv7bL7js/fCKY2lgVEQ3MDOjNJ1cDADItJj0EM7opuYOGwXTC8Tux7DszzQMdDDQ=="
         },
         {
-          "decision_id": "d_70b168dd7296",
-          "cdr_signature": "MqXB2faY2lSMD7PqzJSJ1A/qFXzfE8x+V+HIE/X6gtLLRLR5ik/c8rb1xVa2ridJR1I4WOkxxWqSER084aabCA=="
+          "decision_id": "d_edc3fa68084f",
+          "cdr_signature": "Gw1X/S6RxvSgus5ze/wbNINRLmnkZdHVjl7wEU8+jCmHY7VY8aHr/s4+YpNIBacgmxHJ+tn9/YFMn79dtHatDQ=="
         },
         {
-          "decision_id": "d_67aaa301ceb1",
-          "cdr_signature": "VFx0yFm4sQ8BRSMV97jWs0JGGvybpdy3P6mygYZzQcTtT+7nzXCAAkaUzlWqrngjFWBfOsGeeDYgj31CrDjAAA=="
+          "decision_id": "d_c412e68cdcb7",
+          "cdr_signature": "ULWjZaLpeDmdLX1212Ayf1/N5qdYKZHNjczB7RQ8U6MnJBkYKrLdbuG1dz67MmhAbiwIawrGAchA0+t3l/CVCw=="
         }
       ],
       "proof": {
@@ -350,10 +350,10 @@
         ],
         "match": true
       },
-      "issued_at": "2026-12-17T11:06:14+00:00"
+      "issued_at": "2026-12-17T11:20:06+00:00"
     },
-    "body_canonical": "{\"alert_prediction\":{\"actual\":[{\"decision_type\":\"credit\",\"new_outcome\":\"Approve\",\"old_outcome\":\"Decline\",\"points_change\":\"-60.4101527629\"},{\"decision_type\":\"risk\",\"new_outcome\":\"Low\",\"old_outcome\":\"High\"},{\"decision_type\":\"recs\",\"new_actions\":[\"A6\"],\"new_outcome\":\"A6\",\"old_actions\":[\"A5\",\"A1\"],\"old_outcome\":\"A5, A1\"}],\"match\":true,\"predicted\":[{\"decision_type\":\"credit\",\"new_outcome\":\"Approve\",\"old_outcome\":\"Decline\",\"points_change\":\"-60.4101527629\"},{\"decision_type\":\"risk\",\"new_outcome\":\"Low\",\"old_outcome\":\"High\"},{\"decision_type\":\"recs\",\"new_actions\":[\"A6\"],\"new_outcome\":\"A6\",\"old_actions\":[\"A5\",\"A1\"],\"old_outcome\":\"A5, A1\"}]},\"confirmation_ref\":\"LENDER-2041\",\"contest_id\":\"ct_e40b6f7f0bf1\",\"field\":\"status\",\"issued_at\":\"2026-12-17T11:06:14+00:00\",\"month\":\"2005-09\",\"new_decisions\":[{\"cdr_signature\":\"jyxmbDROeQcmccjnW5lYyettBtmRZOYwVUMKh6urMUfK8f88bUykDBAReZQ0hYFL7i6AuBCQF9T/gtBNA7z1DA==\",\"decision_id\":\"d_0922df882734\"},{\"cdr_signature\":\"MqXB2faY2lSMD7PqzJSJ1A/qFXzfE8x+V+HIE/X6gtLLRLR5ik/c8rb1xVa2ridJR1I4WOkxxWqSER084aabCA==\",\"decision_id\":\"d_70b168dd7296\"},{\"cdr_signature\":\"VFx0yFm4sQ8BRSMV97jWs0JGGvybpdy3P6mygYZzQcTtT+7nzXCAAkaUzlWqrngjFWBfOsGeeDYgj31CrDjAAA==\",\"decision_id\":\"d_67aaa301ceb1\"}],\"new_value\":-1,\"new_version\":2,\"old_decisions\":[{\"cdr_signature\":\"6kLscJ9rbu8hCrgIA3TnXCjQuctZvmud7dBn9zt7k0L6nf4CNd28LuSy//9VGA1KXmCO3ATujRejmvsU5j24Dg==\",\"decision_id\":\"d_5d2516a880b4\"},{\"cdr_signature\":\"6E1GX7DNnl6sd0oxp06wmmiJYwdByiYxBfuTXgfFg+NBDYUw3tw5aEH12xCJX0KjHUu+VvZoPWRflKaKmsTrCQ==\",\"decision_id\":\"d_c5152e0ae96d\"},{\"cdr_signature\":\"Nw9h85YYY0Xc9L63Vq9ZVbfLv8DTZoVTHCvbSeIZhv8fsypSBeXCwV+O4WJIhK+nvpt7Km5eGbnIpZvRPkvYBw==\",\"decision_id\":\"d_f79de18da981\"}],\"old_value\":2,\"old_version\":1,\"proof\":{\"credit\":{\"new_outcome\":\"Approve\",\"new_total_points\":\"-63.6667779406\",\"old_outcome\":\"Decline\",\"old_total_points\":\"-3.2566251777\",\"terms\":[{\"delta\":\"0.0000000000\",\"group\":\"Credit limit\",\"new_points\":\"2.2756893452\",\"old_points\":\"2.2756893452\",\"term\":\"credit_limit\"},{\"delta\":\"-3.8911931783\",\"group\":\"Payment history\",\"new_points\":\"-3.6298322244\",\"old_points\":\"0.2613609539\",\"term\":\"late_months_6m\"},{\"delta\":\"-7.5143549679\",\"group\":\"Payment history\",\"new_points\":\"-2.5596976459\",\"old_points\":\"4.9546573220\",\"term\":\"late_months_3m\"},{\"delta\":\"-13.8386476601\",\"group\":\"Payment history\",\"new_points\":\"-4.0532076345\",\"old_points\":\"9.7854400257\",\"term\":\"max_delay_6m\"},{\"delta\":\"-35.1659569566\",\"group\":\"Payment history\",\"new_points\":\"-3.8071454131\",\"old_points\":\"31.3588115434\",\"term\":\"delay_latest\"},{\"delta\":\"0.0000000000\",\"group\":\"Balance use\",\"new_points\":\"-1.5409401069\",\"old_points\":\"-1.5409401069\",\"term\":\"util_latest\"},{\"delta\":\"0.0000000000\",\"group\":\"Balance use\",\"new_points\":\"-4.3130187519\",\"old_points\":\"-4.3130187519\",\"term\":\"util_avg_6m\"},{\"delta\":\"0.0000000000\",\"group\":\"Repayment amount\",\"new_points\":\"-2.9254267457\",\"old_points\":\"-2.9254267457\",\"term\":\"pay_to_bill_5m\"},{\"delta\":\"0.0000000000\",\"group\":\"Payment history\",\"new_points\":\"-0.0891664406\",\"old_points\":\"-0.0891664406\",\"term\":\"no_use_months\"}]},\"recs\":{\"new\":[\"A6\"],\"old\":[\"A5\",\"A1\"]},\"risk\":{\"new\":{\"assumed\":[\"lgd\",\"ccf\"],\"bill\":\"32200.0000000000\",\"ccf\":\"0.5000000000\",\"ead\":\"56100.0000000000\",\"el\":\"4172.4222521607\",\"el_rate\":\"0.0521552782\",\"lgd\":\"0.7500000000\",\"limit\":\"80000.0000000000\",\"pd\":\"0.0991663043\",\"tier\":\"Low\",\"tier_cuts\":[\"0.0777233762\",\"0.1632016255\",\"0.4376821939\"]},\"old\":{\"assumed\":[\"lgd\",\"ccf\"],\"bill\":\"32200.0000000000\",\"ccf\":\"0.5000000000\",\"ead\":\"56100.0000000000\",\"el\":\"19851.5491606948\",\"el_rate\":\"0.2481443645\",\"lgd\":\"0.7500000000\",\"limit\":\"80000.0000000000\",\"pd\":\"0.4718134085\",\"tier\":\"High\",\"tier_cuts\":[\"0.0777233762\",\"0.1632016255\",\"0.4376821939\"]}},\"sentence\":{\"en\":\"Correcting September 2005 changed Payment history by -60.4 points. Your credit recommendation moved from Decline to Approve, and your illustrative expected loss went from NT$ 19,852 to NT$ 4,172 (risk tier: High to Low).\",\"ta\":null}},\"record_id\":\"acct-meera-2005-09\",\"reviewer\":\"reviewer\"}",
-    "signature": "d4D6JA+7lmpVNoHXjPuM6I0Gjl3NqYMgkU0GUmueQFP2E0eSeEQUEJfP8ln0JDDd4gsKtegbXAJ+gVZOAfhBCw==",
-    "issuer_key_fp": "7fc966d2b9d3d474"
+    "body_canonical": "{\"alert_prediction\":{\"actual\":[{\"decision_type\":\"credit\",\"new_outcome\":\"Approve\",\"old_outcome\":\"Decline\",\"points_change\":\"-60.4101527629\"},{\"decision_type\":\"risk\",\"new_outcome\":\"Low\",\"old_outcome\":\"High\"},{\"decision_type\":\"recs\",\"new_actions\":[\"A6\"],\"new_outcome\":\"A6\",\"old_actions\":[\"A5\",\"A1\"],\"old_outcome\":\"A5, A1\"}],\"match\":true,\"predicted\":[{\"decision_type\":\"credit\",\"new_outcome\":\"Approve\",\"old_outcome\":\"Decline\",\"points_change\":\"-60.4101527629\"},{\"decision_type\":\"risk\",\"new_outcome\":\"Low\",\"old_outcome\":\"High\"},{\"decision_type\":\"recs\",\"new_actions\":[\"A6\"],\"new_outcome\":\"A6\",\"old_actions\":[\"A5\",\"A1\"],\"old_outcome\":\"A5, A1\"}]},\"confirmation_ref\":\"LENDER-2041\",\"contest_id\":\"ct_8eb212ca18de\",\"field\":\"status\",\"issued_at\":\"2026-12-17T11:20:06+00:00\",\"month\":\"2005-09\",\"new_decisions\":[{\"cdr_signature\":\"Qx6P8z5dbDLS5SYJZyz1UFcv7bL7js/fCKY2lgVEQ3MDOjNJ1cDADItJj0EM7opuYOGwXTC8Tux7DszzQMdDDQ==\",\"decision_id\":\"d_6e13ba61d7c9\"},{\"cdr_signature\":\"Gw1X/S6RxvSgus5ze/wbNINRLmnkZdHVjl7wEU8+jCmHY7VY8aHr/s4+YpNIBacgmxHJ+tn9/YFMn79dtHatDQ==\",\"decision_id\":\"d_edc3fa68084f\"},{\"cdr_signature\":\"ULWjZaLpeDmdLX1212Ayf1/N5qdYKZHNjczB7RQ8U6MnJBkYKrLdbuG1dz67MmhAbiwIawrGAchA0+t3l/CVCw==\",\"decision_id\":\"d_c412e68cdcb7\"}],\"new_value\":-1,\"new_version\":2,\"old_decisions\":[{\"cdr_signature\":\"5Tg7/xQa6bSyVk2xz2L5TOsAhYqTyYtc/jeEa2u4hzyCeLKWa9KhxxeJOo9lq2QZ9N5asAlXBt9ms/LqrDWqCg==\",\"decision_id\":\"d_10ad9f012030\"},{\"cdr_signature\":\"BRtXK95fGllh9Molm044HdZXWrWtOGU1R3sRVH629Xj+dFCVB3/qFBOqutDM9jvekSLr+1e87C9ExFm31in+CQ==\",\"decision_id\":\"d_56663ae49455\"},{\"cdr_signature\":\"fyBIZCrj6xr3dAPF1PGLQm+cAmu4O+fNEPfhyONsMZezu9mFbgjYfuZBp7kg7XCfm1jAHjgdkmcewh68tUGoBQ==\",\"decision_id\":\"d_ee9ecbcd0cb5\"}],\"old_value\":2,\"old_version\":1,\"proof\":{\"credit\":{\"new_outcome\":\"Approve\",\"new_total_points\":\"-63.6667779406\",\"old_outcome\":\"Decline\",\"old_total_points\":\"-3.2566251777\",\"terms\":[{\"delta\":\"0.0000000000\",\"group\":\"Credit limit\",\"new_points\":\"2.2756893452\",\"old_points\":\"2.2756893452\",\"term\":\"credit_limit\"},{\"delta\":\"-3.8911931783\",\"group\":\"Payment history\",\"new_points\":\"-3.6298322244\",\"old_points\":\"0.2613609539\",\"term\":\"late_months_6m\"},{\"delta\":\"-7.5143549679\",\"group\":\"Payment history\",\"new_points\":\"-2.5596976459\",\"old_points\":\"4.9546573220\",\"term\":\"late_months_3m\"},{\"delta\":\"-13.8386476601\",\"group\":\"Payment history\",\"new_points\":\"-4.0532076345\",\"old_points\":\"9.7854400257\",\"term\":\"max_delay_6m\"},{\"delta\":\"-35.1659569566\",\"group\":\"Payment history\",\"new_points\":\"-3.8071454131\",\"old_points\":\"31.3588115434\",\"term\":\"delay_latest\"},{\"delta\":\"0.0000000000\",\"group\":\"Balance use\",\"new_points\":\"-1.5409401069\",\"old_points\":\"-1.5409401069\",\"term\":\"util_latest\"},{\"delta\":\"0.0000000000\",\"group\":\"Balance use\",\"new_points\":\"-4.3130187519\",\"old_points\":\"-4.3130187519\",\"term\":\"util_avg_6m\"},{\"delta\":\"0.0000000000\",\"group\":\"Repayment amount\",\"new_points\":\"-2.9254267457\",\"old_points\":\"-2.9254267457\",\"term\":\"pay_to_bill_5m\"},{\"delta\":\"0.0000000000\",\"group\":\"Payment history\",\"new_points\":\"-0.0891664406\",\"old_points\":\"-0.0891664406\",\"term\":\"no_use_months\"}]},\"recs\":{\"new\":[\"A6\"],\"old\":[\"A5\",\"A1\"]},\"risk\":{\"new\":{\"assumed\":[\"lgd\",\"ccf\"],\"bill\":\"32200.0000000000\",\"ccf\":\"0.5000000000\",\"ead\":\"56100.0000000000\",\"el\":\"4172.4222521607\",\"el_rate\":\"0.0521552782\",\"lgd\":\"0.7500000000\",\"limit\":\"80000.0000000000\",\"pd\":\"0.0991663043\",\"tier\":\"Low\",\"tier_cuts\":[\"0.0777233762\",\"0.1632016255\",\"0.4376821939\"]},\"old\":{\"assumed\":[\"lgd\",\"ccf\"],\"bill\":\"32200.0000000000\",\"ccf\":\"0.5000000000\",\"ead\":\"56100.0000000000\",\"el\":\"19851.5491606948\",\"el_rate\":\"0.2481443645\",\"lgd\":\"0.7500000000\",\"limit\":\"80000.0000000000\",\"pd\":\"0.4718134085\",\"tier\":\"High\",\"tier_cuts\":[\"0.0777233762\",\"0.1632016255\",\"0.4376821939\"]}},\"sentence\":{\"en\":\"Correcting September 2005 changed Payment history by -60.4 points. Your credit recommendation moved from Decline to Approve, and your illustrative expected loss went from NT$ 19,852 to NT$ 4,172 (risk tier: High to Low).\",\"ta\":null}},\"record_id\":\"acct-meera-2005-09\",\"reviewer\":\"reviewer\"}",
+    "signature": "LnTsx6Mgfp57iANoffV6kEPHPzaWvEiqnqKrO3Z89/rS8UezSFFHhEkv9DXsJT+uMfpnTKr4IK2EeCXOdrnhDA==",
+    "issuer_key_fp": "4abf4ee7e48725e6"
   }
 }

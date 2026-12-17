@@ -9,7 +9,7 @@ import os
 
 from core.engine import CORE_VERSION
 
-log = logging.getLogger("sudhaar.scorer")
+log = logging.getLogger("retrace.scorer")
 
 
 def boto_invoke(function, region="ap-south-1", qualifier="live", timeout=3):
@@ -33,7 +33,7 @@ class Scorer:
     def __init__(self, engine, invoke=None):
         self.engine, self.invoke = engine, invoke
         self.last = "local"
-        function = os.environ.get("SUDHAAR_LAMBDA_FUNCTION")
+        function = os.environ.get("RETRACE_LAMBDA_FUNCTION")
         if invoke is None and function:
             try:
                 self.invoke = boto_invoke(function)

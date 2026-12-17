@@ -130,6 +130,95 @@ class CaseSummary(Strict):
     dataset: Literal["credit", "fraud"]
 
 
+Ref = Field(pattern=r"^[A-Za-z0-9_-]{3,40}$",
+            description="The portal's own opaque reference. It is stored in signed records: no name, PAN, email or phone.")
+Flag = Literal[0, 1]
+
+
+class Attributes(Strict):
+    """Used only for the bias check. Never a model input, never signed."""
+    sex: Literal["female", "male", "non-binary", "not stated"] = "not stated"
+    age: int | None = Field(None, ge=18, le=120)
+
+
+class ImportMonth(Strict):
+    month: str = Field(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")
+    status: int = Field(ge=-2, le=8)
+    bill: float = Field(allow_inf_nan=False)
+    paid: float = Field(ge=0, allow_inf_nan=False)
+    version: int = Field(1, ge=1)
+
+
+class ImportCredit(Strict):
+    account_id: str = Ref
+    credit_limit: float = Field(gt=0, allow_inf_nan=False)
+    records: list[ImportMonth] = Field(min_length=6, max_length=6, description="Six consecutive months.")
+
+
+class FraudFields(Strict):
+    """The model's inputs and nothing else: income, age and employment are refused. Codes are the dataset's own.
+    Null means not captured; without an essential field the decision is Verify (rule X0)."""
+    name_email_similarity: float | None = Field(None, ge=0, le=1)
+    email_is_free: Flag | None = None
+    phone_home_valid: Flag | None = None
+    phone_mobile_valid: Flag | None = None
+    date_of_birth_distinct_emails_4w: int | None = Field(None, ge=0)
+    prev_address_months_count: int | None = Field(None, ge=-1)
+    current_address_months_count: int | None = Field(None, ge=-1)
+    housing_status: Literal["BA", "BB", "BC", "BD", "BE", "BF", "BG"] | None = None
+    velocity_6h: float | None = Field(None, allow_inf_nan=False)
+    velocity_24h: float | None = Field(None, allow_inf_nan=False)
+    velocity_4w: float | None = Field(None, allow_inf_nan=False)
+    zip_count_4w: int | None = Field(None, ge=0)
+    bank_branch_count_8w: int | None = Field(None, ge=0)
+    days_since_request: float | None = Field(None, ge=0, allow_inf_nan=False)
+    device_os: Literal["linux", "macintosh", "other", "windows", "x11"] | None = None
+    keep_alive_session: Flag | None = None
+    session_length_in_minutes: float | None = Field(None, ge=-1, allow_inf_nan=False)
+    device_distinct_emails_8w: int | None = Field(None, ge=-1)
+    foreign_request: Flag | None = None
+    source: Literal["INTERNET", "TELEAPP"] | None = None
+    payment_type: Literal["AA", "AB", "AC", "AD", "AE"] | None = None
+    has_other_cards: Flag | None = None
+    bank_months_count: int | None = Field(None, ge=-1)
+    proposed_credit_limit: float | None = Field(None, gt=0, allow_inf_nan=False)
+    intended_balcon_amount: float | None = Field(None, allow_inf_nan=False)
+
+
+class ImportFraud(Strict):
+    application_id: str = Ref
+    fields: FraudFields
+
+
+class CaseImport(Strict):
+    """Exactly one of credit and fraud."""
+    attributes: Attributes = Attributes()
+    credit: ImportCredit | None = None
+    fraud: ImportFraud | None = None
+
+
+class CaseImported(Strict):
+    case_id: str = Field(description="Random. The portal keeps the link to its customer.")
+    dataset: Literal["credit", "fraud"]
+    created: bool = Field(description="False when this Idempotency-Key was already used for the same request.")
+
+
+class CurrentRecord(Strict):
+    record_id: str
+    month: str
+    status: int
+    bill: float
+    paid: float
+    version: int
+
+
+class CaseRecords(Strict):
+    case_id: str
+    dataset: Literal["credit", "fraud"]
+    credit_limit: float | None
+    records: list[CurrentRecord] = Field(description="Current versions, oldest first. Empty for a fraud case.")
+
+
 class HumanAction(Strict):
     decision_id: str
     outcome: str

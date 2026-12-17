@@ -1,4 +1,4 @@
-"""Checks build/sudhaar-decide.zip without AWS (plan T36, §16.6).
+"""Checks build/retrace-decide.zip without AWS (plan T36, §16.6).
 
 1. Size limits.
 2. Native libraries: x86-64 only, no symbol newer than Amazon Linux 2023 provides, nothing missing.
@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 from api import seed  # noqa: E402
 from core.engine import Engine  # noqa: E402
 
-ZIP = ROOT / "build" / "sudhaar-decide.zip"
+ZIP = ROOT / "build" / "retrace-decide.zip"
 MAX_UNZIPPED, MAX_DIRECT_UPLOAD = 245 * 1024 * 1024, 50 * 1024 * 1024
 MAX_GLIBC = (2, 34)  # Amazon Linux 2023, the python3.12 runtime
 # provided by the runtime image; everything else must be inside the package

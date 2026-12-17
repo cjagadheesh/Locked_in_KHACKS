@@ -3,7 +3,9 @@
     "file": "cases.json",
     "method": "GET",
     "path": "/cases",
-    "headers": {},
+    "headers": {
+      "X-Demo-User": "officer"
+    },
     "request": null,
     "status": 200,
     "model": "[CaseSummary]"
@@ -62,7 +64,7 @@
   {
     "file": "statement_credit.json",
     "method": "GET",
-    "path": "/statements/d_5d2516a880b4",
+    "path": "/statements/d_10ad9f012030",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -73,7 +75,7 @@
   {
     "file": "statement_risk.json",
     "method": "GET",
-    "path": "/statements/d_c5152e0ae96d",
+    "path": "/statements/d_56663ae49455",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -84,7 +86,7 @@
   {
     "file": "statement_recs.json",
     "method": "GET",
-    "path": "/statements/d_f79de18da981",
+    "path": "/statements/d_ee9ecbcd0cb5",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -95,7 +97,7 @@
   {
     "file": "statement_credit_models_disagree.json",
     "method": "GET",
-    "path": "/statements/d_4967848ad7a4",
+    "path": "/statements/d_aecd4d7ef855",
     "headers": {
       "X-Demo-User": "ravi"
     },
@@ -106,7 +108,7 @@
   {
     "file": "statement_fraud.json",
     "method": "GET",
-    "path": "/statements/d_dbb43a831672",
+    "path": "/statements/d_3f323a73a566",
     "headers": {
       "X-Demo-User": "arjun"
     },
@@ -117,7 +119,7 @@
   {
     "file": "lineage.json",
     "method": "GET",
-    "path": "/statements/d_5d2516a880b4/lineage/credit_limit",
+    "path": "/statements/d_10ad9f012030/lineage/credit_limit",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -128,7 +130,7 @@
   {
     "file": "checks.json",
     "method": "GET",
-    "path": "/statements/d_5d2516a880b4/checks",
+    "path": "/statements/d_10ad9f012030/checks",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -139,7 +141,7 @@
   {
     "file": "alert.json",
     "method": "GET",
-    "path": "/alerts/al_d5e3d3e63ee6",
+    "path": "/alerts/al_165b1fea5791",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -150,11 +152,102 @@
   {
     "file": "verify.json",
     "method": "GET",
-    "path": "/verify/B248C1889A",
+    "path": "/verify/AA912E4162",
     "headers": {},
     "request": null,
     "status": 200,
     "model": "VerifyResult"
+  },
+  {
+    "file": "case_import.json",
+    "method": "POST",
+    "path": "/cases",
+    "headers": {
+      "X-Demo-User": "admin",
+      "Idempotency-Key": "portal-CA00001"
+    },
+    "request": {
+      "attributes": {
+        "sex": "non-binary",
+        "age": 34
+      },
+      "credit": {
+        "account_id": "CA00001",
+        "credit_limit": 80000,
+        "records": [
+          {
+            "month": "2005-04",
+            "status": 0,
+            "bill": 32500.0,
+            "paid": 3200.0,
+            "version": 1
+          },
+          {
+            "month": "2005-05",
+            "status": 0,
+            "bill": 30600.0,
+            "paid": 6100.0,
+            "version": 1
+          },
+          {
+            "month": "2005-06",
+            "status": 0,
+            "bill": 25700.0,
+            "paid": 2600.0,
+            "version": 1
+          },
+          {
+            "month": "2005-07",
+            "status": 0,
+            "bill": 30700.0,
+            "paid": 3100.0,
+            "version": 1
+          },
+          {
+            "month": "2005-08",
+            "status": 0,
+            "bill": 32400.0,
+            "paid": 6500.0,
+            "version": 1
+          },
+          {
+            "month": "2005-09",
+            "status": 2,
+            "bill": 32200.0,
+            "paid": 32400.0,
+            "version": 1
+          }
+        ]
+      }
+    },
+    "status": 200,
+    "model": "CaseImported"
+  },
+  {
+    "file": "case_records.json",
+    "method": "GET",
+    "path": "/cases/c_6daa780c179e/records",
+    "headers": {
+      "X-Demo-User": "auditor"
+    },
+    "request": null,
+    "status": 200,
+    "model": "CaseRecords"
+  },
+  {
+    "file": "error_auditor_read_only.json",
+    "method": "POST",
+    "path": "/cases/c_6daa780c179e/decide",
+    "headers": {
+      "X-Demo-User": "auditor"
+    },
+    "request": {
+      "types": [
+        "credit"
+      ]
+    },
+    "status": 403,
+    "model": null
   },
   {
     "file": "assistant_answer.json",
@@ -220,7 +313,7 @@
   {
     "file": "error_no_user.json",
     "method": "GET",
-    "path": "/statements/d_5d2516a880b4",
+    "path": "/statements/d_10ad9f012030",
     "headers": {},
     "request": null,
     "status": 401,
@@ -229,7 +322,7 @@
   {
     "file": "error_reviewer_blind.json",
     "method": "GET",
-    "path": "/statements/d_5d2516a880b4",
+    "path": "/statements/d_10ad9f012030",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -240,7 +333,7 @@
   {
     "file": "error_not_your_case.json",
     "method": "GET",
-    "path": "/statements/d_5d2516a880b4",
+    "path": "/statements/d_10ad9f012030",
     "headers": {
       "X-Demo-User": "ravi"
     },
@@ -251,7 +344,7 @@
   {
     "file": "recommendation_feedback.json",
     "method": "POST",
-    "path": "/recommendations/d_f79de18da981:A5/feedback",
+    "path": "/recommendations/d_ee9ecbcd0cb5:A5/feedback",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -270,7 +363,7 @@
       "Idempotency-Key": "sample-stale"
     },
     "request": {
-      "decision_id": "d_5d2516a880b4",
+      "decision_id": "d_10ad9f012030",
       "type": "record_dispute",
       "target_id": "acct-meera-2005-09",
       "target_version": 9,
@@ -279,7 +372,7 @@
         "value": -1
       },
       "evidence_refs": [],
-      "from_alert_id": "al_d5e3d3e63ee6"
+      "from_alert_id": "al_165b1fea5791"
     },
     "status": 409,
     "model": null
@@ -293,7 +386,7 @@
       "Idempotency-Key": "sample-1"
     },
     "request": {
-      "decision_id": "d_5d2516a880b4",
+      "decision_id": "d_10ad9f012030",
       "type": "record_dispute",
       "target_id": "acct-meera-2005-09",
       "target_version": 1,
@@ -302,7 +395,7 @@
         "value": -1
       },
       "evidence_refs": [],
-      "from_alert_id": "al_d5e3d3e63ee6"
+      "from_alert_id": "al_165b1fea5791"
     },
     "status": 200,
     "model": "Contest"
@@ -310,7 +403,7 @@
   {
     "file": "contest_preview.json",
     "method": "POST",
-    "path": "/contests/ct_e40b6f7f0bf1/preview",
+    "path": "/contests/ct_8eb212ca18de/preview",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -332,7 +425,7 @@
   {
     "file": "contest_needs_evidence_verification.json",
     "method": "GET",
-    "path": "/contests/ct_e40b6f7f0bf1/verification",
+    "path": "/contests/ct_8eb212ca18de/verification",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -343,7 +436,7 @@
   {
     "file": "contest_needs_evidence_verdict.json",
     "method": "POST",
-    "path": "/contests/ct_e40b6f7f0bf1/verdict",
+    "path": "/contests/ct_8eb212ca18de/verdict",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "2"
@@ -359,7 +452,7 @@
   {
     "file": "contest_evidence.json",
     "method": "POST",
-    "path": "/contests/ct_e40b6f7f0bf1/evidence",
+    "path": "/contests/ct_8eb212ca18de/evidence",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -372,7 +465,7 @@
   {
     "file": "contest_verification.json",
     "method": "GET",
-    "path": "/contests/ct_e40b6f7f0bf1/verification",
+    "path": "/contests/ct_8eb212ca18de/verification",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -383,7 +476,7 @@
   {
     "file": "contest_verdict.json",
     "method": "POST",
-    "path": "/contests/ct_e40b6f7f0bf1/verdict",
+    "path": "/contests/ct_8eb212ca18de/verdict",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "4"
@@ -399,7 +492,7 @@
   {
     "file": "contest_impact.json",
     "method": "GET",
-    "path": "/contests/ct_e40b6f7f0bf1/impact",
+    "path": "/contests/ct_8eb212ca18de/impact",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -410,7 +503,7 @@
   {
     "file": "contest_commit.json",
     "method": "POST",
-    "path": "/contests/ct_e40b6f7f0bf1/commit",
+    "path": "/contests/ct_8eb212ca18de/commit",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "5"
@@ -422,7 +515,7 @@
   {
     "file": "compare.json",
     "method": "GET",
-    "path": "/compare?old=d_5d2516a880b4&new=d_0922df882734",
+    "path": "/compare?old=d_10ad9f012030&new=d_6e13ba61d7c9",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -433,7 +526,7 @@
   {
     "file": "contest_packet.json",
     "method": "GET",
-    "path": "/contests/ct_e40b6f7f0bf1/packet",
+    "path": "/contests/ct_8eb212ca18de/packet",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -444,7 +537,7 @@
   {
     "file": "contest_status.json",
     "method": "GET",
-    "path": "/contests/ct_e40b6f7f0bf1",
+    "path": "/contests/ct_8eb212ca18de",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -472,9 +565,9 @@
       "Idempotency-Key": "sample-2"
     },
     "request": {
-      "decision_id": "d_dbb43a831672",
+      "decision_id": "d_3f323a73a566",
       "type": "identity_claim",
-      "target_id": "d_dbb43a831672",
+      "target_id": "d_3f323a73a566",
       "target_version": 1,
       "claim": null,
       "evidence_refs": [
@@ -488,7 +581,7 @@
   {
     "file": "release_verification.json",
     "method": "GET",
-    "path": "/contests/ct_0eff9f8a53ab/verification",
+    "path": "/contests/ct_b15e0fd933b8/verification",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -499,7 +592,7 @@
   {
     "file": "release_verdict.json",
     "method": "POST",
-    "path": "/contests/ct_0eff9f8a53ab/verdict",
+    "path": "/contests/ct_b15e0fd933b8/verdict",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "2"
@@ -515,7 +608,7 @@
   {
     "file": "release_impact.json",
     "method": "GET",
-    "path": "/contests/ct_0eff9f8a53ab/impact",
+    "path": "/contests/ct_b15e0fd933b8/impact",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -526,7 +619,7 @@
   {
     "file": "release_commit.json",
     "method": "POST",
-    "path": "/contests/ct_0eff9f8a53ab/commit",
+    "path": "/contests/ct_b15e0fd933b8/commit",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "3"
@@ -549,7 +642,7 @@
   {
     "file": "verify_human_release.json",
     "method": "GET",
-    "path": "/verify/200321F048",
+    "path": "/verify/799B17BA07",
     "headers": {},
     "request": null,
     "status": 200,
@@ -569,7 +662,7 @@
   {
     "file": "officer_action.json",
     "method": "POST",
-    "path": "/decisions/d_4967848ad7a4/officer-action",
+    "path": "/decisions/d_aecd4d7ef855/officer-action",
     "headers": {
       "X-Demo-User": "officer"
     },

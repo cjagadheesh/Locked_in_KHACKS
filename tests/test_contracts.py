@@ -20,7 +20,7 @@ def test_sample_matches_its_model(entry):
 
 
 def test_openapi_file_is_current(tmp_path):
-    app = create_app(str(tmp_path / "x.db"), str(tmp_path / "keys"))
+    app = create_app(str(tmp_path / "x.db"), str(tmp_path / "keys"), api_key=None)
     stored = json.loads((CONTRACTS / "openapi.json").read_text())
     assert stored == app.openapi(), "run scripts/export_contracts.py"
 

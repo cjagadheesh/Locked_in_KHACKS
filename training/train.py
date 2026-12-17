@@ -19,7 +19,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-BOOT = int(os.environ.get("SUDHAAR_BOOT", "1000"))
+BOOT = int(os.environ.get("RETRACE_BOOT", "1000"))
 
 
 def recall_at_fpr(y, p, fpr=0.05):

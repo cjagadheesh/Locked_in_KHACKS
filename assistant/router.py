@@ -3,8 +3,8 @@ import json
 import os
 import urllib.request
 
-URL = os.environ.get("SUDHAAR_OLLAMA", "http://127.0.0.1:11434")
-MODEL = os.environ.get("SUDHAAR_LLM", "qwen3:4b")  # Qwen3-4B; set the exact tag you pulled
+URL = os.environ.get("RETRACE_OLLAMA", "http://127.0.0.1:11434")
+MODEL = os.environ.get("RETRACE_LLM", "qwen3:4b")  # Qwen3-4B; set the exact tag you pulled
 TIMEOUT = 8
 
 TOOLS = {

@@ -8,17 +8,17 @@
   "alerts": [],
   "decisions": [
     {
-      "decision_id": "d_dbb43a831672",
+      "decision_id": "d_3f323a73a566",
       "case_id": "c_91d0c6",
       "decision_type": "fraud",
       "kind": "model",
       "outcome": "Hold",
       "effective_outcome": "Released after identity check",
       "human_action": {
-        "decision_id": "d_346d8d7225cf",
+        "decision_id": "d_ce05e6974bd4",
         "outcome": "Released after identity check",
-        "verify_code": "200321F048",
-        "issued_at": "2026-12-17T11:06:14+00:00"
+        "verify_code": "799B17BA07",
+        "issued_at": "2026-12-17T11:20:06+00:00"
       },
       "pending_human": false,
       "rule_fired": "X3",
@@ -28,9 +28,9 @@
         "source": "local",
         "request_id": null
       },
-      "verify_code": "48669B085C",
+      "verify_code": "E750EB1871",
       "signature_valid": true,
-      "issued_at": "2026-12-17T11:06:14+00:00",
+      "issued_at": "2026-12-17T11:20:06+00:00",
       "current": true,
       "flags": []
     }

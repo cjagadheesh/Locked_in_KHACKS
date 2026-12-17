@@ -67,7 +67,7 @@ class Service:
     def connect(self):
         return db.connect(self.db_path)
 
-    def setup(self):
+    def setup(self, personas=True):
         conn = self.connect()
         db.init(conn)
         for key, manifest in self.engine.manifest.items():
@@ -76,7 +76,7 @@ class Service:
         for key, body in self.engine.policy.items():
             conn.execute("INSERT OR IGNORE INTO policy_version VALUES (?,?,?)",
                          (self.engine.policy_sha[key], key, json.dumps(body)))
-        if not conn.execute("SELECT 1 FROM person").fetchone():
+        if personas and not conn.execute("SELECT 1 FROM person").fetchone():
             with db.transaction(conn):
                 seed.seed(conn, now())
             for p in conn.execute("SELECT case_id, dataset FROM person").fetchall():
@@ -170,17 +170,69 @@ class Service:
         conn.execute("INSERT INTO audit_event(contest_id, type, actor, at, detail_json, signature) "
                      "VALUES (?,?,?,?,?,?)", (contest_id, kind, actor, at, json.dumps(detail), signature))
 
+    def score_and_record(self, conn, person, types):
+        """Call inside a transaction."""
+        inputs = self.inputs_for(conn, person)
+        results, bundle = self.scorer.score(inputs), new_id("b")
+        return [self.record_decision(conn, person["case_id"], results[t], inputs, bundle) for t in types]
+
     def decide(self, conn, case_id, types):
         person = self.person(conn, case_id)
         allowed = CREDIT_TYPES if person["dataset"] == "credit" else ["fraud"]
         if not set(types) <= set(allowed):
             raise ApiError(400, f"this case supports: {', '.join(allowed)}")
         with db.transaction(conn):
-            inputs = self.inputs_for(conn, person)
-            results, bundle = self.scorer.score(inputs), new_id("b")
-            ids = [self.record_decision(conn, case_id, results[t], inputs, bundle) for t in allowed if t in types]
+            ids = self.score_and_record(conn, person, [t for t in allowed if t in types])
         self.refresh_alerts(conn, case_id)
         return ids
+
+    # ------------------------------------------------------------ cases from the bank portal
+    def import_case(self, conn, actor, body, key):
+        """Stores the case and its first decisions together, or nothing."""
+        if bool(body["credit"]) == bool(body["fraud"]):
+            raise ApiError(400, "send either credit or fraud")
+        dataset, request_hash = "credit" if body["credit"] else "fraud", digest(body)
+        with db.transaction(conn):
+            seen = conn.execute("SELECT * FROM case_import WHERE idempotency_key = ?", (key,)).fetchone()
+            if seen:
+                if seen["request_hash"] != request_hash:
+                    raise ApiError(409, "Idempotency-Key was used for a different request")
+                case_id = seen["case_id"]
+            else:
+                case_id = new_id("c")
+                self.store_case(conn, case_id, dataset, body)
+                conn.execute("INSERT INTO case_import VALUES (?,?,?,?,?)", (key, request_hash, case_id, actor, now()))
+                self.score_and_record(conn, self.person(conn, case_id), CREDIT_TYPES if dataset == "credit" else ["fraud"])
+        self.refresh_alerts(conn, case_id)  # also on a repeat, in case the first request stopped before this
+        return {"case_id": case_id, "dataset": dataset, "created": not seen}
+
+    def store_case(self, conn, case_id, dataset, body):
+        account, limit = None, None
+        if dataset == "credit":
+            account, limit = body["credit"]["account_id"], body["credit"]["credit_limit"]
+            records = sorted(body["credit"]["records"], key=lambda r: r["month"])
+            order = [int(r["month"][:4]) * 12 + int(r["month"][5:]) for r in records]
+            if order != list(range(order[0], order[0] + 6)):
+                raise ApiError(400, "credit needs six consecutive months")
+            if conn.execute("SELECT 1 FROM person WHERE account_id = ?", (account,)).fetchone():
+                raise ApiError(409, "this account is already imported")
+            conn.executemany("INSERT INTO credit_record VALUES (?,?,?,?,?,?,?,1,?)",
+                             [(f"{account}-{r['month']}", r["version"], case_id, r["month"], r["status"], r["bill"],
+                               r["paid"], now()) for r in records])
+        else:
+            application = body["fraud"]["application_id"]
+            if conn.execute("SELECT 1 FROM fraud_application WHERE application_id = ?", (application,)).fetchone():
+                raise ApiError(409, "this application is already imported")
+            conn.execute("INSERT INTO fraud_application VALUES (?,1,?,?,1)",
+                         (application, case_id, json.dumps(body["fraud"]["fields"])))
+        conn.execute("INSERT INTO person VALUES (?,NULL,?,?,?,?,?,?)",
+                     (case_id, f"Case {case_id}", "Imported from the bank portal", dataset,
+                      json.dumps(body["attributes"]), account, limit))
+
+    def case_records(self, conn, case_id):
+        p = self.person(conn, case_id)
+        return {"case_id": case_id, "dataset": p["dataset"], "credit_limit": p["credit_limit"],
+                "records": self.records(conn, case_id)}
 
     # ------------------------------------------------------------ alerts
     def refresh_alerts(self, conn, case_id):
@@ -301,17 +353,19 @@ class Service:
         raise ApiError(404, "term not found")
 
     def bias(self, person, decision_type):
-        attributes = json.loads(person["attributes_json"])
+        attributes, unknown = json.loads(person["attributes_json"]), "not stated"
+        age = attributes.get("age")
         if decision_type == "credit":
             validation = self.engine.manifest["credit"]["validation"]
-            age = attributes["age"]
-            bracket = "<30" if age < 30 else "30-39" if age < 40 else "40-49" if age < 50 else "50+"
-            tables = [("sex", attributes["sex"], validation["false_decline_by_sex"]),
+            bracket = (unknown if age is None else
+                       "<30" if age < 30 else "30-39" if age < 40 else "40-49" if age < 50 else "50+")
+            tables = [("sex", attributes.get("sex", unknown), validation["false_decline_by_sex"]),
                       ("age", bracket, validation["false_decline_by_age"])]
             measure, label = "False-decline rate among people who did not default", validation["label"]
         elif decision_type == "fraud":
             validation = self.engine.manifest["fraud"]["validation"]
-            tables = [("age", "over 50" if attributes["age"] > 50 else "50 and under", validation["false_hold_by_age"])]
+            bracket = unknown if age is None else "over 50" if age > 50 else "50 and under"
+            tables = [("age", bracket, validation["false_hold_by_age"])]
             measure, label = "False-hold rate among genuine applicants", validation["label"]
         else:
             return []
@@ -321,6 +375,8 @@ class Service:
                      "rate": v["false_flag_rate"] if v["n"] >= 30 else None,
                      "ci95": wilson(v["false_flag_rate"] * v["n"], v["n"]) if v["n"] >= 30 else None}
                     for g, v in table.items()]
+            if mine not in table:  # a group the data does not record, so nothing was measured for it
+                rows.append({"group": mine, "n": 0, "sufficient": False, "rate": None, "ci95": None})
             out.append({"attribute": attribute, "your_group": mine, "measure": measure, "data_label": label,
                         "rows": rows, "note": "A disparity to investigate, not proof."})
         return out

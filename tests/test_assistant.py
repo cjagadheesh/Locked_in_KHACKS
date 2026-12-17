@@ -1,4 +1,4 @@
-"""Ask Sudhaar (plan §10.6; T27, T49, T50, T51, T55, T58, T60). The local model is replaced by a fake router."""
+"""Ask ReTrace (plan §10.6; T27, T49, T50, T51, T55, T58, T60). The local model is replaced by a fake router."""
 import sqlite3
 
 import pytest

@@ -1,11 +1,35 @@
 [
   {
-    "decision_id": "d_4967848ad7a4",
+    "decision_id": "d_aecd4d7ef855",
     "case_id": "c_2b8e44",
     "decision_type": "credit",
     "outcome": "Approve",
     "reasons": [
       "models_disagree"
+    ],
+    "flags": [
+      "possible_data_error"
+    ]
+  },
+  {
+    "decision_id": "d_b0d591ba6829",
+    "case_id": "c_6daa780c179e",
+    "decision_type": "credit",
+    "outcome": "Decline",
+    "reasons": [
+      "decline_needs_officer"
+    ],
+    "flags": [
+      "possible_data_error"
+    ]
+  },
+  {
+    "decision_id": "d_642b7b308508",
+    "case_id": "c_6daa780c179e",
+    "decision_type": "risk",
+    "outcome": "High",
+    "reasons": [
+      "tier_review"
     ],
     "flags": [
       "possible_data_error"

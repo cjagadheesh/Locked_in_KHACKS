@@ -1,5 +1,5 @@
 {
-  "decision_id": "d_346d8d7225cf",
+  "decision_id": "d_ce05e6974bd4",
   "decision_type": "fraud",
   "kind": "human",
   "outcome": "Released after identity check",
@@ -21,30 +21,30 @@
   },
   "cdr": {
     "body": {
-      "bundle_id": "b_b4fd11c7df7d",
+      "bundle_id": "b_5e7363063993",
       "case_id": "c_91d0c6",
       "cdr_version": "1",
-      "decision_id": "d_346d8d7225cf",
+      "decision_id": "d_ce05e6974bd4",
       "decision_type": "fraud",
       "fact_refs": [],
-      "inputs_digest": "063463524c3f359c239fc0ecc1bcf09978ff8ffa447efb3f06c96aa30c0da4b2",
-      "issued_at": "2026-12-17T11:06:14+00:00",
-      "issuer_id": "sudhaar-demo-lender",
-      "issuer_key_fp": "7fc966d2b9d3d474",
+      "inputs_digest": "911229959188da12835aaea0a18a6a8f07b84c53e492026917bdf894ece15484",
+      "issued_at": "2026-12-17T11:20:06+00:00",
+      "issuer_id": "retrace-demo-lender",
+      "issuer_key_fp": "4abf4ee7e48725e6",
       "kind": "human",
       "model_sha256": "71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a",
       "outcome": "Released after identity check",
-      "parent_decision_id": "d_dbb43a831672",
+      "parent_decision_id": "d_3f323a73a566",
       "policy_sha256": "a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952",
       "policy_version": "v1",
-      "prev_hash": "b1438bdaa66c8193168fdab7e3e4f64bc9487def53e98fb62a5f418490d64f08",
+      "prev_hash": "25d70278c79b91259c9b411bf9409b6ff086b059d8dce09062ddd2d50f9ad59a",
       "result_digest": "961cf74a504b29f5e8dd2e4c32f7fc8ee01b86c86501c5b7d6b58e00a24871e3",
       "rule_fired": "human",
       "schema_version": "1.1.0",
       "scorer": "local"
     },
-    "body_canonical": "{\"bundle_id\":\"b_b4fd11c7df7d\",\"case_id\":\"c_91d0c6\",\"cdr_version\":\"1\",\"decision_id\":\"d_346d8d7225cf\",\"decision_type\":\"fraud\",\"fact_refs\":[],\"inputs_digest\":\"063463524c3f359c239fc0ecc1bcf09978ff8ffa447efb3f06c96aa30c0da4b2\",\"issued_at\":\"2026-12-17T11:06:14+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"7fc966d2b9d3d474\",\"kind\":\"human\",\"model_sha256\":\"71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a\",\"outcome\":\"Released after identity check\",\"parent_decision_id\":\"d_dbb43a831672\",\"policy_sha256\":\"a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952\",\"policy_version\":\"v1\",\"prev_hash\":\"b1438bdaa66c8193168fdab7e3e4f64bc9487def53e98fb62a5f418490d64f08\",\"result_digest\":\"961cf74a504b29f5e8dd2e4c32f7fc8ee01b86c86501c5b7d6b58e00a24871e3\",\"rule_fired\":\"human\",\"schema_version\":\"1.1.0\",\"scorer\":\"local\"}",
-    "signature": "Tpk32VMubUERfgQxC/iTQ7GDq3ria9kHQ7U7NqDajB82H2+p9+u/RCMEGj61LU/a4e+jTuPI0rzD37ES/uQTDw==",
-    "issuer_key_fp": "7fc966d2b9d3d474"
+    "body_canonical": "{\"bundle_id\":\"b_5e7363063993\",\"case_id\":\"c_91d0c6\",\"cdr_version\":\"1\",\"decision_id\":\"d_ce05e6974bd4\",\"decision_type\":\"fraud\",\"fact_refs\":[],\"inputs_digest\":\"911229959188da12835aaea0a18a6a8f07b84c53e492026917bdf894ece15484\",\"issued_at\":\"2026-12-17T11:20:06+00:00\",\"issuer_id\":\"retrace-demo-lender\",\"issuer_key_fp\":\"4abf4ee7e48725e6\",\"kind\":\"human\",\"model_sha256\":\"71bbfa8a3b3d8178afc373fd22028ac628423c172f0732a88c076e0021a0519a\",\"outcome\":\"Released after identity check\",\"parent_decision_id\":\"d_3f323a73a566\",\"policy_sha256\":\"a3b1e9f9c0ce071fc2f0f6f462ec0cb76918ac6ac9545df73129b2e757a98952\",\"policy_version\":\"v1\",\"prev_hash\":\"25d70278c79b91259c9b411bf9409b6ff086b059d8dce09062ddd2d50f9ad59a\",\"result_digest\":\"961cf74a504b29f5e8dd2e4c32f7fc8ee01b86c86501c5b7d6b58e00a24871e3\",\"rule_fired\":\"human\",\"schema_version\":\"1.1.0\",\"scorer\":\"local\"}",
+    "signature": "iLjX2G2+ZN+xUxEa1g0HdcoI3iuUIQml62x0BXQVez1eMXI9GW8DvjcEPwsaEgCWwpmnvHkNZ3bJHuoAZxh3DA==",
+    "issuer_key_fp": "4abf4ee7e48725e6"
   }
 }

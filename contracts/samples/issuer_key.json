@@ -1,6 +1,6 @@
 {
-  "issuer_id": "sudhaar-demo-lender",
+  "issuer_id": "retrace-demo-lender",
   "algorithm": "Ed25519",
-  "public_key_b64": "uTumez8GbV4l66Y3c65BedSQvx2UIkxEdFlSVsnTu/k=",
-  "fingerprint": "7fc966d2b9d3d474"
+  "public_key_b64": "i9mtEUTTe+HNdS3uTnsBkMx9B+YvCsE6cCEy84HzsXM=",
+  "fingerprint": "4abf4ee7e48725e6"
 }
