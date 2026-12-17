@@ -34,6 +34,8 @@ class CreditRecord(Base):
  __tablename__='credit_records'; id=Column(Integer,primary_key=True); customer_id=Column(String,ForeignKey('customers.id')); account_id=Column(String,ForeignKey('credit_accounts.id'),index=True); month=Column(String); bill=Column(Float); payment=Column(Float); repayment_status=Column(Integer); version=Column(Integer,default=1); source=Column(String); created_at=Column(String); reason=Column(String,nullable=True); employee_id=Column(Integer,ForeignKey('employees.id'),nullable=True)
 class CreditApplication(Base):
  __tablename__='credit_applications'; id=Column(Integer,primary_key=True); customer_id=Column(String,ForeignKey('customers.id')); amount=Column(Float); purpose=Column(String); tenure=Column(Integer); application_date=Column(String); consent=Column(Integer); status=Column(String); created_by=Column(Integer,ForeignKey('employees.id'))
+class DecisionReason(Base):
+ __tablename__='decision_reasons'; id=Column(Integer,primary_key=True); application_id=Column(Integer,ForeignKey('credit_applications.id'),nullable=False,index=True); status=Column(String,nullable=False); reason=Column(Text,nullable=False); created_at=Column(String,nullable=False)
 class AccountApplication(Base):
  __tablename__='account_opening_applications'; id=Column(Integer,primary_key=True); customer_id=Column(String,ForeignKey('customers.id')); applicant_name=Column(String); email=Column(String); status=Column(String); kyc_status=Column(String); created_at=Column(String); source=Column(String)
 class FraudSignal(Base):
@@ -109,10 +111,10 @@ app=FastAPI(title='Mintzs Bank API',version='0.1.0',description='Fictional demon
 async def check_origin(request:Request,call_next):
  if request.method in ('POST','PATCH','PUT','DELETE'):
   origin=request.headers.get('origin')
-  if origin and origin not in {'http://localhost:5173','http://127.0.0.1:5173'}:
+  if origin and origin not in {'http://localhost:5173','http://127.0.0.1:5173','http://localhost:5174','http://127.0.0.1:5174'}:
    return JSONResponse(status_code=403,content={'detail':'Origin not allowed'})
  return await call_next(request)
-app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:5173','http://127.0.0.1:5173'],allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
+app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:5173','http://127.0.0.1:5173','http://localhost:5174','http://127.0.0.1:5174'],allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
 def getdb():
  db=SessionLocal()
  try: yield db
@@ -219,7 +221,9 @@ def update_loan(aid:int,b:Status,db:Session=Depends(getdb),u=Depends(roles('admi
  if b.status in ['Approved','Rejected'] and (not b.reason or len(b.reason.strip())<5): raise HTTPException(422,'A reason of at least five characters is required for a manual decision')
  a=db.get(CreditApplication,aid)
  if not a: raise HTTPException(404,'Application not found')
- a.status=b.status; db.add(Audit(employee_id=u.id,action='Manual application status change',entity='customer',entity_id=a.customer_id,details=f'application {a.id}: {b.status}; reason: {b.reason or "not provided"}',created_at=now())); db.commit(); return serialize(a)
+ a.status=b.status;
+ if b.status in ['Approved','Rejected']: db.add(DecisionReason(application_id=a.id,status=b.status,reason=b.reason.strip(),created_at=now()))
+ db.add(Audit(employee_id=u.id,action='Manual application status change',entity='customer',entity_id=a.customer_id,details=f'application {a.id}: {b.status}; reason: {b.reason or "not provided"}',created_at=now())); db.commit(); return serialize(a)
 @app.get('/api/account-applications')
 def openings(db:Session=Depends(getdb),u=Depends(roles('admin','officer','auditor'))):
  log(db,u,'Account applications accessed','application')
@@ -268,7 +272,12 @@ class CustomerCreate(BaseModel):
 def create_customer(b:CustomerCreate,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
  n=db.query(Customer).count()+1
  while db.get(Customer,f'MZ{n:04}'): n+=1
- c=Customer(id=f'MZ{n:04}',pan=f'MZDEM{n:05}',name=b.name,dob=b.dob.isoformat(),gender=b.gender,email=b.email,mobile=b.mobile,education=b.education,marital_status=b.marital_status,employment=b.employment,monthly_income=b.monthly_income,cibil=None,customer_since=date.today().isoformat(),kyc_status='Pending',scenario='New fictional customer'); db.add(c); db.flush(); db.add(Address(customer_id=c.id,address=b.address)); db.commit(); log(db,u,'Customer created','customer',c.id); return serialize(c)
+ c=Customer(id=f'MZ{n:04}',pan=f'MZDEM{n:05}',name=b.name,dob=b.dob.isoformat(),gender=b.gender,email=b.email,mobile=b.mobile,education=b.education,marital_status=b.marital_status,employment=b.employment,monthly_income=b.monthly_income,cibil=None,customer_since=date.today().isoformat(),kyc_status='Pending',scenario='New fictional customer'); db.add(c); db.flush(); db.add(Address(customer_id=c.id,address=b.address))
+ # Provision the shared credential for a newly created fictional demo persona.
+ from backend.customer_portal import CustomerCredential
+ demo_credential=db.query(CustomerCredential).first()
+ if demo_credential: db.add(CustomerCredential(customer_id=c.id,password_hash=demo_credential.password_hash))
+ db.commit(); log(db,u,'Customer created','customer',c.id); return serialize(c)
 class ProfileUpdate(BaseModel): email:Optional[str]=None; mobile:Optional[str]=None; employment:Optional[str]=None; education:Optional[str]=None; marital_status:Optional[str]=None
 @app.patch('/api/customers/{cid}')
 def update_customer(cid:str,b:ProfileUpdate,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
@@ -299,3 +308,7 @@ def request_integration(operation:str,body:IntegrationPayload,db:Session=Depends
  db.add(IntegrationRequest(kind=operation,status='contract pending',created_at=now()))
  db.add(Audit(employee_id=u.id,action='Integration request deferred',entity='customer',entity_id=body.customer_id,details=operation,created_at=now())); db.commit()
  raise HTTPException(503,'Sudhaar not connected; integration contract pending')
+
+# Imported after route and model definitions to avoid circular initialization.
+from backend.customer_portal import router as customer_router
+app.include_router(customer_router)

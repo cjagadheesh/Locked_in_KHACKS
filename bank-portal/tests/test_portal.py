@@ -65,3 +65,70 @@ def test_manual_review_requires_reason_and_is_audited():
  db=SessionLocal(); entry=db.query(Audit).filter_by(action='Manual application status change',entity_id=application['customer_id']).order_by(Audit.id.desc()).first()
  assert 'Manually reviewed supporting documents' in entry.details; db.close()
  login('reviewer'); assert client.patch(url,json={'status':'Rejected','reason':'Manual review reason'}).status_code==403
+
+def test_customer_portal_isolation_and_workflows():
+ client.cookies.clear()
+ assert client.get('/api/customer-portal/me').status_code==401
+ assert client.post('/api/customer-portal/login',json={'username':'customer','customer_id':'MZ0001','password':'MintzsCustomer123!'}).status_code==200
+ me=client.get('/api/customer-portal/me').json(); assert me['id']=='MZ0001'
+ history=client.get('/api/customer-portal/history').json(); assert len(history)==6 and all(r['customer_id']=='MZ0001' for r in history)
+ assert all(a['customer_id']=='MZ0001' for a in client.get('/api/customer-portal/applications').json())
+ denied=client.post('/api/customer-portal/disputes',json={'record_id':7,'explanation':'This is not my record'})
+ assert denied.status_code==404
+ dispute=client.post('/api/customer-portal/disputes',json={'record_id':history[0]['id'],'explanation':'This repayment amount is incorrect'})
+ assert dispute.status_code==200 and dispute.json()['status']=='Submitted'
+ application=client.post('/api/customer-portal/applications',json={'amount':1000,'purpose':'Education','tenure':12,'consent':True})
+ assert application.status_code==200 and application.json()['customer_id']=='MZ0001'
+ assert client.post('/api/customer-portal/applications',json={'amount':1000,'purpose':'Education','tenure':12,'consent':False}).status_code==422
+ assert client.get('/api/customer-portal/staff/disputes').status_code==401
+ assert client.post('/api/customer-portal/logout').status_code==200
+ assert client.get('/api/customer-portal/me').status_code==401
+ login('officer'); assert any(d['id']==dispute.json()['id'] for d in client.get('/api/customer-portal/staff/disputes').json())
+
+
+def test_customer_can_challenge_own_rejection():
+ client.cookies.clear(); login('officer')
+ a=client.post('/api/credit-applications',json={'customer_id':'MZ0001','amount':50000,'purpose':'Education','tenure':12,'consent':True}).json()
+ assert client.patch(f"/api/credit-applications/{a['id']}",json={'status':'Rejected','reason':'Bank records need verification'}).status_code==200
+ client.cookies.clear(); assert client.post('/api/customer-portal/login',json={'username':'customer','customer_id':'MZ0001','password':'MintzsCustomer123!'}).status_code==200
+ app=next(x for x in client.get('/api/customer-portal/applications').json() if x['id']==a['id'])
+ assert app['decision_reason']=='Bank records need verification' and app['model_trace'] is None
+ challenge=client.post('/api/customer-portal/challenges',json={'application_id':a['id'],'explanation':'Please review my bank records again'})
+ assert challenge.status_code==200
+ assert client.post('/api/customer-portal/challenges',json={'application_id':999999,'explanation':'Please review this again'}).status_code==404
+ client.cookies.clear(); login('officer')
+ assert any(c['id']==challenge.json()['id'] for c in client.get('/api/customer-portal/staff/challenges').json())
+ assert client.patch(f"/api/customer-portal/staff/challenges/{challenge.json()['id']}",json={'status':'Under review','reason':'Manual review started'}).status_code==200
+
+def test_portals_share_records_and_new_personas_immediately():
+ employee=TestClient(app); customer=TestClient(app)
+ assert employee.post('/api/auth/login',json={'username':'admin','password':'MintzsDemo123!'}).status_code==200
+ created=employee.post('/api/customers',json={'name':'Fictional Test','dob':'1990-04-05','gender':'Female','email':'persona@example.test','mobile':'5550109999','education':'Graduate','marital_status':'Single','employment':'Salaried','monthly_income':50000,'address':'101 Fictional Avenue'})
+ assert created.status_code==200, created.text
+ cid=created.json()['id']
+ assert cid in [p['id'] for p in customer.get('/api/customer-portal/personas').json()]
+ assert customer.post('/api/customer-portal/login',json={'username':'customer','customer_id':cid,'password':'MintzsCustomer123!'}).status_code==200
+ assert customer.get('/api/customer-portal/me').json()['name']==employee.get(f'/api/customers/{cid}').json()['name']
+ assert customer.get('/api/customer-portal/history').json()==[]
+ loan=customer.post('/api/customer-portal/applications',json={'amount':25000,'purpose':'Education','tenure':12,'consent':True})
+ assert loan.status_code==200
+ aid=loan.json()['id']
+ assert any(a['id']==aid and a['customer_id']==cid for a in employee.get('/api/credit-applications').json())
+ assert employee.patch(f'/api/credit-applications/{aid}',json={'status':'Rejected','reason':'Manual review found missing documents'}).status_code==200
+ shown=next(a for a in customer.get('/api/customer-portal/applications').json() if a['id']==aid)
+ assert shown['status']=='Rejected' and shown['decision_reason']=='Manual review found missing documents'
+ challenge=customer.post('/api/customer-portal/challenges',json={'application_id':aid,'explanation':'Please review the supplied documents again'}).json()
+ assert any(c['id']==challenge['id'] and c['application_id']==aid for c in employee.get('/api/customer-portal/staff/challenges').json())
+ assert employee.patch(f"/api/customer-portal/staff/challenges/{challenge['id']}",json={'status':'Under review','reason':'Checking the supplied documents'}).status_code==200
+ assert next(c for c in customer.get('/api/customer-portal/challenges').json() if c['id']==challenge['id'])['status']=='Under review'
+
+def test_both_portals_show_same_latest_financial_records():
+ employee=TestClient(app); customer=TestClient(app)
+ assert employee.post('/api/auth/login',json={'username':'admin','password':'MintzsDemo123!'}).status_code==200
+ assert customer.post('/api/customer-portal/login',json={'username':'customer','customer_id':'MZ0002','password':'MintzsCustomer123!'}).status_code==200
+ assert customer.get('/api/customer-portal/history').json()==employee.get('/api/customers/MZ0002/credit-history').json()
+ original=employee.get('/api/customers/MZ0002/credit-history').json()[0]
+ corrected=employee.post(f"/api/records/{original['id']}/corrections",json={'bill':original['bill'],'payment':original['payment']+5,'repayment_status':original['repayment_status'],'reason':'Verified corrected payment'})
+ assert corrected.status_code==200
+ assert customer.get('/api/customer-portal/history').json()==employee.get('/api/customers/MZ0002/credit-history').json()
+ assert customer.get('/api/customer-portal/history').json()[0]['id']==corrected.json()['id']

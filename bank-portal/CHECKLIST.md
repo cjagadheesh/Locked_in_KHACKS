@@ -11,3 +11,6 @@
 - [ ] Full customer/account editing, streamlined correction forms, and end-to-end review workflow
 - [ ] Modularize backend, add database migrations and enforce concurrency-safe versioning
 - [ ] Comprehensive automated/browser tests and production security hardening
+- [x] Customer demo portal: shared fictional login, credit applications, status, rejection reason and challenges
+- [ ] Connect customer-facing assessments and challenges to agreed Sudhaar v8 contracts; show actual trace only when available
+- [ ] Replace shared demo login with secure unique customer identity before any real use
