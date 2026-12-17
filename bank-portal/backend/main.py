@@ -202,7 +202,11 @@ def correct(rid:int,body:Correction,db:Session=Depends(getdb),u=Depends(roles('a
  if not old: raise HTTPException(404,'Record not found')
  current_record=db.query(CreditRecord).filter_by(account_id=old.account_id,month=old.month).order_by(CreditRecord.version.desc()).first()
  if current_record.id!=rid: raise HTTPException(409,'Record is not the latest version')
- new=CreditRecord(customer_id=old.customer_id,account_id=old.account_id,month=old.month,bill=body.bill,payment=body.payment,repayment_status=body.repayment_status,version=old.version+1,source='administrative correction',created_at=now(),reason=body.reason,employee_id=u.id); db.add(new); db.flush(); db.add(Version(old_record_id=old.id,new_record_id=new.id,reason=body.reason,employee_id=u.id,created_at=now())); db.add(Audit(employee_id=u.id,action='Financial record corrected',entity='customer',entity_id=old.customer_id,details=body.reason,created_at=now())); db.commit(); return serialize(new)
+ new=CreditRecord(customer_id=old.customer_id,account_id=old.account_id,month=old.month,bill=body.bill,payment=body.payment,repayment_status=body.repayment_status,version=old.version+1,source='administrative correction',created_at=now(),reason=body.reason,employee_id=u.id); db.add(new); db.flush()
+ # Once ReTrace holds the record, only an accepted dispute changes it. Checked after the flush, which takes the write lock.
+ from backend.retrace import is_linked
+ if is_linked(db,old.customer_id): db.rollback(); raise HTTPException(409,'This record is corrected through a ReTrace dispute')
+ db.add(Version(old_record_id=old.id,new_record_id=new.id,reason=body.reason,employee_id=u.id,created_at=now())); db.add(Audit(employee_id=u.id,action='Financial record corrected',entity='customer',entity_id=old.customer_id,details=body.reason,created_at=now())); db.commit(); return serialize(new)
 class Loan(BaseModel): customer_id:str; amount:float=Field(gt=0); purpose:str=Field(min_length=3,max_length=200); tenure:int=Field(gt=0,le=360); consent:bool
 @app.get('/api/credit-applications')
 def loans(db:Session=Depends(getdb),u=Depends(current)):
@@ -265,7 +269,10 @@ def bureau(pan:str,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))
 def audits(db:Session=Depends(getdb),u=Depends(roles('admin','auditor'))): return [serialize(a) for a in db.query(Audit).order_by(Audit.id.desc()).limit(200)]
 @app.get('/api/integration/health')
 def integration(db:Session=Depends(getdb),u=Depends(current)):
- db.add(IntegrationRequest(kind='health',status='not connected',created_at=now())); db.commit(); log(db,u,'Integration status checked','integration','retrace'); return {'status':'ReTrace not connected','configured':bool(os.getenv('RETRACE_BASE_URL')),'message':'No assessment has been generated. Contract pending coordination.'}
+ from backend import retrace_client
+ try: retrace_client.client().call('GET','/health/scorer'); status,message='ReTrace connected','Credit, risk and recommendations are available. Fraud scoring is not connected.'
+ except retrace_client.RetraceError as e: status,message='ReTrace not connected',e.detail
+ db.add(IntegrationRequest(kind='health',status=status,created_at=now())); db.commit(); log(db,u,'Integration status checked','integration','retrace'); return {'status':status,'configured':retrace_client.configured(),'message':message}
 class CustomerCreate(BaseModel):
  name:str=Field(min_length=2,max_length=100); dob:date; gender:str; email:str=Field(min_length=3,max_length=120); mobile:str=Field(min_length=5,max_length=25); education:str; marital_status:str; employment:str; monthly_income:float=Field(ge=0); address:str=Field(min_length=5)
 @app.post('/api/customers')
@@ -293,7 +300,7 @@ def evidence(cid:str,db:Session=Depends(getdb),u=Depends(roles('admin','auditor'
  log(db,u,'Simulated evidence accessed','customer',cid)
  return [serialize(e) for e in db.query(Evidence).filter_by(customer_id=cid)]
 
-# These provisional operations remain disabled until the external team agrees a contract.
+# Provisional placeholders that transmit nothing. Credit, risk, recommendations and disputes live in backend/retrace.py.
 INTEGRATION_OPERATIONS={'credit-assessment','fraud-assessment','risk-assessment','recommendations','decision-statement','lineage','dispute-verification','correction-impact-proof'}
 class IntegrationPayload(BaseModel):
  customer_id:str=Field(min_length=1,max_length=32)
@@ -304,11 +311,12 @@ def request_integration(operation:str,body:IntegrationPayload,db:Session=Depends
  if operation not in INTEGRATION_OPERATIONS: raise HTTPException(404,'Unknown integration operation')
  if not db.get(Customer,body.customer_id): raise HTTPException(404,'Customer not found')
  if not body.consent: raise HTTPException(422,'Consent is required')
- # Actual transmission is intentionally disabled until endpoint paths, consent and response schemas are agreed.
  db.add(IntegrationRequest(kind=operation,status='contract pending',created_at=now()))
  db.add(Audit(employee_id=u.id,action='Integration request deferred',entity='customer',entity_id=body.customer_id,details=operation,created_at=now())); db.commit()
- raise HTTPException(503,'ReTrace not connected; integration contract pending')
+ raise HTTPException(503,'Fraud scoring waits for a complete input schema' if operation=='fraud-assessment' else 'Use the /api/retrace endpoints')
 
 # Imported after route and model definitions to avoid circular initialization.
 from backend.customer_portal import router as customer_router
 app.include_router(customer_router)
+from backend import retrace
+app.include_router(retrace.staff); app.include_router(retrace.person)

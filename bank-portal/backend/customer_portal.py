@@ -130,6 +130,8 @@ def disputes(db:Session=Depends(getdb),customer=Depends(customer_auth)):
 def create_dispute(body:DisputeRequest,db:Session=Depends(getdb),customer=Depends(customer_auth)):
  record=db.get(CreditRecord,body.record_id)
  if not record or record.customer_id != customer.id: raise HTTPException(404,'Record not found')
+ from backend.retrace import is_linked
+ if is_linked(db,customer.id): raise HTTPException(409,'Record disputes for this account go through ReTrace')
  d=CustomerDispute(customer_id=customer.id,record_id=record.id,explanation=body.explanation,status='Submitted',created_at=now()); db.add(d); db.flush(); db.add(Audit(employee_id=None,action='Customer dispute submitted',entity='customer',entity_id=customer.id,details=f'dispute {d.id}; record {record.id}',created_at=now())); db.commit(); return serialize(d)
 
 @router.get('/staff/disputes')
