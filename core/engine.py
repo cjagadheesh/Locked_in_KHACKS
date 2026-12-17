@@ -20,6 +20,9 @@ CORE_VERSION = "1.0.0"
 SCHEMA_VERSION = "1.0.0"
 POINTS = 20 / math.log(2)
 ROOT = Path(__file__).resolve().parents[1]
+# never model inputs (plan §5.11 conformance 6)
+PROTECTED = {"sex", "age", "education", "marriage", "customer_age", "income", "employment_status",
+             "credit_risk_score"}
 ESSENTIAL_FRAUD = [f for f in FRAUD_INPUTS if f not in _MINUS_ONE_IS_MISSING | {"intended_balcon_amount"}]
 
 
@@ -33,6 +36,14 @@ def sigmoid(z):
 
 def _sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def check_features(key, declared, expected):
+    """Refuse a model at registration: protected inputs, or a schema the core does not produce."""
+    if {n.lower() for n in declared} & PROTECTED:
+        raise IntegrityError(f"{key} model is not deployable: it uses protected attributes")
+    if list(declared) != list(expected):
+        raise IntegrityError(f"{key} model expects different features from the decision core")
 
 
 class Engine:
@@ -50,6 +61,8 @@ class Engine:
             if sha != manifest["artifacts"][name]:  # refuse before loading: a joblib file can run code
                 raise IntegrityError(f"artifact does not match its manifest: {name}")
             self.model_sha[key] = sha
+        for key, names in (("credit", CREDIT_FEATURES), ("fraud", FRAUD_INPUTS), ("xgb", CREDIT_FEATURES)):
+            check_features(key, self.manifest[key]["features"], names)
         for kind in ("credit", "fraud"):
             assert self.manifest[kind]["selection"]["decision_model"] == "ebm"
         self.ebm = {k: joblib.load(art / f"{k}_ebm.joblib") for k in ("credit", "fraud")}

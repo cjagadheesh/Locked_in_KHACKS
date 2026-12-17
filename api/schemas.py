@@ -463,8 +463,19 @@ class Event(Strict):
     signature: str
 
 
+class Signed(Strict):
+    body: dict[str, Any]
+    body_canonical: str = Field(description="The exact UTF-8 bytes that were signed.")
+    signature: str
+    issuer_key_fp: str
+
+
 class Packet(Strict):
     contest: Contest
+    submitted_at: str
+    original_value: Value
+    alert: Alert | None
+    receipt: Signed | None
     cdrs: list[CDR]
     events: list[Event]
     clock: dict[str, Any]
@@ -485,6 +496,7 @@ class Compare(Strict):
     old_decision_id: str
     new_decision_id: str
     proof: Proof
+    receipt: Signed | None = Field(None, description="Signed Correction Impact Proof. Null for reviewers.")
 
 
 class Health(Strict):
@@ -492,3 +504,58 @@ class Health(Strict):
     decision_core_version: str
     models: dict[str, str]
     policies: dict[str, str]
+
+
+ToolName = Literal["explain_decision", "show_records", "check_errors", "my_alerts", "bias_check", "policy_info",
+                   "how_to_contest", "suggest_actions"]
+
+
+class ToolArgs(Strict):
+    month: str | None = None
+
+
+class Chip(Strict):
+    label: Text
+    tool: ToolName
+    decision_type: DecisionType
+    args: ToolArgs
+
+
+class ChipCall(Strict):
+    tool: ToolName
+    decision_type: DecisionType
+    args: ToolArgs = ToolArgs()
+
+
+class AskRequest(Strict):
+    question: str | None = Field(None, max_length=300)
+    chip: ChipCall | None = None
+    plant_error: bool = Field(False, description="The labelled test button: corrupts one value to show the block.")
+
+
+class Sentence(Strict):
+    template_id: str
+    text: Text
+
+
+class Drawer(Strict):
+    question: str | None
+    tool_call: dict[str, Any] | None
+    facts: list[dict[str, Any]]
+    template_ids: list[str]
+    fill_check: VerifyLine
+    note: str
+
+
+class Answer(Strict):
+    tier: int = Field(description="1 local model chose the tool; 3 buttons and templates.")
+    heading: Text | None
+    sentences: list[Sentence]
+    chips: list[Chip]
+    drawer: Drawer
+
+
+class AssistantHealth(Strict):
+    reachable: bool
+    model: str
+    last_latency_ms: int | None

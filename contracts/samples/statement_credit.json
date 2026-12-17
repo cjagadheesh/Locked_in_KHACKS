@@ -1,6 +1,6 @@
 {
   "header": {
-    "decision_id": "d_ee4f142522b5",
+    "decision_id": "d_e447bd11eb5c",
     "case_id": "c_7f3a19",
     "decision_type": "credit",
     "kind": "model",
@@ -13,9 +13,9 @@
       "source": "local",
       "request_id": null
     },
-    "verify_code": "148E5EADB5",
+    "verify_code": "B72275ABF6",
     "signature_valid": true,
-    "issued_at": "2026-12-17T09:20:19+00:00",
+    "issued_at": "2026-12-17T09:43:20+00:00",
     "current": true,
     "flags": [
       "possible_data_error"
@@ -32,7 +32,7 @@
         "group": "Payment history",
         "direction": "raises",
         "text": {
-          "en": "1 of your last 6 months were reported as paid late (September 2005).",
+          "en": "1 of your last 6 months was reported as paid late (September 2005).",
           "ta": null
         },
         "source_ids": [

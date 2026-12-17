@@ -1,8 +1,8 @@
 {
   "contest": {
-    "contest_id": "ct_6ce60da7348e",
+    "contest_id": "ct_ad54f968912c",
     "case_id": "c_7f3a19",
-    "decision_id": "d_ee4f142522b5",
+    "decision_id": "d_e447bd11eb5c",
     "type": "record_dispute",
     "target_id": "acct-meera-2005-09",
     "target_version": 1,
@@ -17,15 +17,291 @@
       "bank-slip-0917"
     ],
     "rationale": "Checked against the lender file.",
-    "from_alert_id": "al_df45d6e038af"
+    "from_alert_id": "al_8de4f0985cc3"
+  },
+  "submitted_at": "2026-12-17T09:43:21+00:00",
+  "original_value": 2,
+  "alert": {
+    "alert_id": "al_8de4f0985cc3",
+    "case_id": "c_7f3a19",
+    "rule": "S1",
+    "record_id": "acct-meera-2005-09",
+    "record_version": 1,
+    "month": "2005-09",
+    "hypothesis": {
+      "status": -1
+    },
+    "effects": [
+      {
+        "decision_type": "credit",
+        "old_outcome": "Decline",
+        "new_outcome": "Approve",
+        "points_change": -61.3403222664831
+      },
+      {
+        "decision_type": "risk",
+        "old_outcome": "High",
+        "new_outcome": "Low"
+      },
+      {
+        "decision_type": "recs",
+        "old_outcome": "A5, A1",
+        "new_outcome": "A6",
+        "old_actions": [
+          "A5",
+          "A1"
+        ],
+        "new_actions": [
+          "A6"
+        ]
+      }
+    ],
+    "alert_class": "material",
+    "status": "disputed",
+    "title": {
+      "en": "Possible error that matters: September 2005",
+      "ta": null
+    },
+    "message": {
+      "en": "Your payment in September 2005 appears to cover the previous bill, but the month is reported as paid late. Only a reviewer can confirm whether this is an error. If it is, your credit outcome would change from Decline to Approve. Your risk tier would change from High to Low.",
+      "ta": null
+    },
+    "created_at": "2026-12-17T09:43:20+00:00"
+  },
+  "receipt": {
+    "body": {
+      "contest_id": "ct_ad54f968912c",
+      "record_id": "acct-meera-2005-09",
+      "month": "2005-09",
+      "field": "status",
+      "old_value": 2,
+      "new_value": -1,
+      "old_version": 1,
+      "new_version": 2,
+      "reviewer": "reviewer",
+      "confirmation_ref": "LENDER-2041",
+      "old_decisions": [
+        {
+          "decision_id": "d_e447bd11eb5c",
+          "cdr_signature": "FYckC2v9umWtgJ3GxKaIwSs/B8ggpeUgduYEOjqgTf9pxDyLuQJcedVQ5uoLo08vZsPURmBTGhg38JWowCXwAA=="
+        },
+        {
+          "decision_id": "d_ddd03716d3e7",
+          "cdr_signature": "PAS1tFl/0ODaghDifQNxLkBXSBPDV6JSRUkWD67UXpYAKvl9CoL4xwNCNGyD37s4ZiYCJOJ5YnZxoXv+Wr8ICA=="
+        },
+        {
+          "decision_id": "d_f16e16fa8953",
+          "cdr_signature": "V/JFYLQ+Xg4q5r46xJ3ZGRVTDbVz2t2uZxDvUGW++IXgbucKMECyni7ycR0xXMQqILP7PHj1Jxoox++rKs96Aw=="
+        }
+      ],
+      "new_decisions": [
+        {
+          "decision_id": "d_041d5b1ed699",
+          "cdr_signature": "JAf/0WUnQIvTkghUM1KfR4Gyl4H/mRZSCYvZe4Hn2P1ZthJfHE8c6ZwBASEss6CenFCcesHcd8ckuWgKNFvkAg=="
+        },
+        {
+          "decision_id": "d_15c1b256de95",
+          "cdr_signature": "wjH+wVKxveD1ekGT3Mh+IrXA3KiXAo0XnDsgnWbzYULMkhvFlH5g9Fd7pYPtkqexGX6MZwGIESC/SeaDR86eDg=="
+        },
+        {
+          "decision_id": "d_c7754db657d4",
+          "cdr_signature": "I1XwNSsCkWmTgY+blTXYc43Rqm8xKpY1N3eMg322ySFSG+G6ktHEZd2NEeZn/WCqTQmpioFiGfIAHNaXscauAg=="
+        }
+      ],
+      "proof": {
+        "sentence": {
+          "en": "Correcting September 2005 changed Payment history by -61.3 points. Your credit recommendation moved from Decline to Approve, and your illustrative expected loss went from NT$ 20,215 to NT$ 4,181 (risk tier: High to Low).",
+          "ta": null
+        },
+        "credit": {
+          "terms": [
+            {
+              "term": "credit_limit",
+              "group": "Credit limit",
+              "old_points": 2.26941386284169,
+              "new_points": 2.26941386284169,
+              "delta": 0.0
+            },
+            {
+              "term": "late_months_6m",
+              "group": "Payment history",
+              "old_points": 0.2606402201895967,
+              "new_points": -3.6198225330246685,
+              "delta": -3.8804627532142653
+            },
+            {
+              "term": "late_months_3m",
+              "group": "Payment history",
+              "old_points": 5.383493875551899,
+              "new_points": -2.5526389770960307,
+              "delta": -7.93613285264793
+            },
+            {
+              "term": "max_delay_6m",
+              "group": "Payment history",
+              "old_points": 9.758455518235545,
+              "new_points": -4.042030435371155,
+              "delta": -13.8004859536067
+            },
+            {
+              "term": "delay_latest",
+              "group": "Payment history",
+              "old_points": 31.926593947327998,
+              "new_points": -3.796646759686204,
+              "delta": -35.7232407070142
+            },
+            {
+              "term": "util_latest",
+              "group": "Balance use",
+              "old_points": -1.5366907824411338,
+              "new_points": -1.5366907824411338,
+              "delta": 0.0
+            },
+            {
+              "term": "util_avg_6m",
+              "group": "Balance use",
+              "old_points": -4.301125092885693,
+              "new_points": -4.301125092885693,
+              "delta": 0.0
+            },
+            {
+              "term": "pay_to_bill_5m",
+              "group": "Repayment amount",
+              "old_points": -2.917359535726596,
+              "new_points": -2.917359535726596,
+              "delta": 0.0
+            },
+            {
+              "term": "no_use_months",
+              "group": "Payment history",
+              "old_points": -0.08892055362823885,
+              "new_points": -0.08892055362823885,
+              "delta": 0.0
+            }
+          ],
+          "old_total_points": -2.257619014955168,
+          "new_total_points": -63.59794128143827,
+          "old_outcome": "Decline",
+          "new_outcome": "Approve"
+        },
+        "risk": {
+          "old": {
+            "pd": 0.4804491949391314,
+            "lgd": 0.75,
+            "ccf": 0.5,
+            "bill": 32200.0,
+            "limit": 80000.0,
+            "ead": 56100.0,
+            "el": 20214.899877063956,
+            "el_rate": 0.25268624846329946,
+            "tier": "High",
+            "tier_cuts": [
+              0.0778157327967349,
+              0.16325642636832025,
+              0.43512743704318313
+            ],
+            "assumed": [
+              "lgd",
+              "ccf"
+            ]
+          },
+          "new": {
+            "pd": 0.09937962806223136,
+            "lgd": 0.75,
+            "ccf": 0.5,
+            "bill": 32200.0,
+            "limit": 80000.0,
+            "ead": 56100.0,
+            "el": 4181.397850718385,
+            "el_rate": 0.05226747313397981,
+            "tier": "Low",
+            "tier_cuts": [
+              0.0778157327967349,
+              0.16325642636832025,
+              0.43512743704318313
+            ],
+            "assumed": [
+              "lgd",
+              "ccf"
+            ]
+          }
+        },
+        "recs": {
+          "old": [
+            "A5",
+            "A1"
+          ],
+          "new": [
+            "A6"
+          ]
+        }
+      },
+      "alert_prediction": {
+        "predicted": [
+          {
+            "decision_type": "credit",
+            "old_outcome": "Decline",
+            "new_outcome": "Approve",
+            "points_change": -61.3403222664831
+          },
+          {
+            "decision_type": "risk",
+            "old_outcome": "High",
+            "new_outcome": "Low"
+          },
+          {
+            "decision_type": "recs",
+            "old_outcome": "A5, A1",
+            "new_outcome": "A6",
+            "old_actions": [
+              "A5",
+              "A1"
+            ],
+            "new_actions": [
+              "A6"
+            ]
+          }
+        ],
+        "actual": [
+          {
+            "decision_type": "credit",
+            "old_outcome": "Decline",
+            "new_outcome": "Approve",
+            "points_change": -61.3403222664831
+          },
+          {
+            "decision_type": "risk",
+            "old_outcome": "High",
+            "new_outcome": "Low"
+          },
+          {
+            "decision_type": "recs",
+            "old_outcome": "A5, A1",
+            "new_outcome": "A6",
+            "old_actions": [
+              "A5",
+              "A1"
+            ],
+            "new_actions": [
+              "A6"
+            ]
+          }
+        ],
+        "match": true
+      },
+      "issued_at": "2026-12-17T09:43:21+00:00"
+    },
+    "body_canonical": "{\"alert_prediction\":{\"actual\":[{\"decision_type\":\"credit\",\"new_outcome\":\"Approve\",\"old_outcome\":\"Decline\",\"points_change\":\"-61.3403222665\"},{\"decision_type\":\"risk\",\"new_outcome\":\"Low\",\"old_outcome\":\"High\"},{\"decision_type\":\"recs\",\"new_actions\":[\"A6\"],\"new_outcome\":\"A6\",\"old_actions\":[\"A5\",\"A1\"],\"old_outcome\":\"A5, A1\"}],\"match\":true,\"predicted\":[{\"decision_type\":\"credit\",\"new_outcome\":\"Approve\",\"old_outcome\":\"Decline\",\"points_change\":\"-61.3403222665\"},{\"decision_type\":\"risk\",\"new_outcome\":\"Low\",\"old_outcome\":\"High\"},{\"decision_type\":\"recs\",\"new_actions\":[\"A6\"],\"new_outcome\":\"A6\",\"old_actions\":[\"A5\",\"A1\"],\"old_outcome\":\"A5, A1\"}]},\"confirmation_ref\":\"LENDER-2041\",\"contest_id\":\"ct_ad54f968912c\",\"field\":\"status\",\"issued_at\":\"2026-12-17T09:43:21+00:00\",\"month\":\"2005-09\",\"new_decisions\":[{\"cdr_signature\":\"JAf/0WUnQIvTkghUM1KfR4Gyl4H/mRZSCYvZe4Hn2P1ZthJfHE8c6ZwBASEss6CenFCcesHcd8ckuWgKNFvkAg==\",\"decision_id\":\"d_041d5b1ed699\"},{\"cdr_signature\":\"wjH+wVKxveD1ekGT3Mh+IrXA3KiXAo0XnDsgnWbzYULMkhvFlH5g9Fd7pYPtkqexGX6MZwGIESC/SeaDR86eDg==\",\"decision_id\":\"d_15c1b256de95\"},{\"cdr_signature\":\"I1XwNSsCkWmTgY+blTXYc43Rqm8xKpY1N3eMg322ySFSG+G6ktHEZd2NEeZn/WCqTQmpioFiGfIAHNaXscauAg==\",\"decision_id\":\"d_c7754db657d4\"}],\"new_value\":-1,\"new_version\":2,\"old_decisions\":[{\"cdr_signature\":\"FYckC2v9umWtgJ3GxKaIwSs/B8ggpeUgduYEOjqgTf9pxDyLuQJcedVQ5uoLo08vZsPURmBTGhg38JWowCXwAA==\",\"decision_id\":\"d_e447bd11eb5c\"},{\"cdr_signature\":\"PAS1tFl/0ODaghDifQNxLkBXSBPDV6JSRUkWD67UXpYAKvl9CoL4xwNCNGyD37s4ZiYCJOJ5YnZxoXv+Wr8ICA==\",\"decision_id\":\"d_ddd03716d3e7\"},{\"cdr_signature\":\"V/JFYLQ+Xg4q5r46xJ3ZGRVTDbVz2t2uZxDvUGW++IXgbucKMECyni7ycR0xXMQqILP7PHj1Jxoox++rKs96Aw==\",\"decision_id\":\"d_f16e16fa8953\"}],\"old_value\":2,\"old_version\":1,\"proof\":{\"credit\":{\"new_outcome\":\"Approve\",\"new_total_points\":\"-63.5979412814\",\"old_outcome\":\"Decline\",\"old_total_points\":\"-2.2576190150\",\"terms\":[{\"delta\":\"0.0000000000\",\"group\":\"Credit limit\",\"new_points\":\"2.2694138628\",\"old_points\":\"2.2694138628\",\"term\":\"credit_limit\"},{\"delta\":\"-3.8804627532\",\"group\":\"Payment history\",\"new_points\":\"-3.6198225330\",\"old_points\":\"0.2606402202\",\"term\":\"late_months_6m\"},{\"delta\":\"-7.9361328526\",\"group\":\"Payment history\",\"new_points\":\"-2.5526389771\",\"old_points\":\"5.3834938756\",\"term\":\"late_months_3m\"},{\"delta\":\"-13.8004859536\",\"group\":\"Payment history\",\"new_points\":\"-4.0420304354\",\"old_points\":\"9.7584555182\",\"term\":\"max_delay_6m\"},{\"delta\":\"-35.7232407070\",\"group\":\"Payment history\",\"new_points\":\"-3.7966467597\",\"old_points\":\"31.9265939473\",\"term\":\"delay_latest\"},{\"delta\":\"0.0000000000\",\"group\":\"Balance use\",\"new_points\":\"-1.5366907824\",\"old_points\":\"-1.5366907824\",\"term\":\"util_latest\"},{\"delta\":\"0.0000000000\",\"group\":\"Balance use\",\"new_points\":\"-4.3011250929\",\"old_points\":\"-4.3011250929\",\"term\":\"util_avg_6m\"},{\"delta\":\"0.0000000000\",\"group\":\"Repayment amount\",\"new_points\":\"-2.9173595357\",\"old_points\":\"-2.9173595357\",\"term\":\"pay_to_bill_5m\"},{\"delta\":\"0.0000000000\",\"group\":\"Payment history\",\"new_points\":\"-0.0889205536\",\"old_points\":\"-0.0889205536\",\"term\":\"no_use_months\"}]},\"recs\":{\"new\":[\"A6\"],\"old\":[\"A5\",\"A1\"]},\"risk\":{\"new\":{\"assumed\":[\"lgd\",\"ccf\"],\"bill\":\"32200.0000000000\",\"ccf\":\"0.5000000000\",\"ead\":\"56100.0000000000\",\"el\":\"4181.3978507184\",\"el_rate\":\"0.0522674731\",\"lgd\":\"0.7500000000\",\"limit\":\"80000.0000000000\",\"pd\":\"0.0993796281\",\"tier\":\"Low\",\"tier_cuts\":[\"0.0778157328\",\"0.1632564264\",\"0.4351274370\"]},\"old\":{\"assumed\":[\"lgd\",\"ccf\"],\"bill\":\"32200.0000000000\",\"ccf\":\"0.5000000000\",\"ead\":\"56100.0000000000\",\"el\":\"20214.8998770640\",\"el_rate\":\"0.2526862485\",\"lgd\":\"0.7500000000\",\"limit\":\"80000.0000000000\",\"pd\":\"0.4804491949\",\"tier\":\"High\",\"tier_cuts\":[\"0.0778157328\",\"0.1632564264\",\"0.4351274370\"]}},\"sentence\":{\"en\":\"Correcting September 2005 changed Payment history by -61.3 points. Your credit recommendation moved from Decline to Approve, and your illustrative expected loss went from NT$ 20,215 to NT$ 4,181 (risk tier: High to Low).\",\"ta\":null}},\"record_id\":\"acct-meera-2005-09\",\"reviewer\":\"reviewer\"}",
+    "signature": "WJ/FDtRBBr9YhTW5x54Me80sLsHeW7quRKXc4hHZMbnLS+RFl8RULBjaYkqZecB0KJB9LRBhcKZNutkhuGaPBA==",
+    "issuer_key_fp": "56d74ed2add13814"
   },
   "cdrs": [
     {
       "body": {
-        "bundle_id": "b_11ac82836cd1",
+        "bundle_id": "b_cb8b79ec07ff",
         "case_id": "c_7f3a19",
         "cdr_version": "1",
-        "decision_id": "d_ee4f142522b5",
+        "decision_id": "d_e447bd11eb5c",
         "decision_type": "credit",
         "fact_refs": [
           "acct-meera-2005-04@1",
@@ -37,9 +313,9 @@
           "acct-meera@1"
         ],
         "inputs_digest": "153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a",
-        "issued_at": "2026-12-17T09:20:19+00:00",
+        "issued_at": "2026-12-17T09:43:20+00:00",
         "issuer_id": "sudhaar-demo-lender",
-        "issuer_key_fp": "91031116e7c38430",
+        "issuer_key_fp": "56d74ed2add13814",
         "kind": "model",
         "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
         "outcome": "Decline",
@@ -52,16 +328,16 @@
         "schema_version": "1.0.0",
         "scorer": "local"
       },
-      "body_canonical": "{\"bundle_id\":\"b_11ac82836cd1\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_ee4f142522b5\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@1\",\"acct-meera@1\"],\"inputs_digest\":\"153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a\",\"issued_at\":\"2026-12-17T09:20:19+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"91031116e7c38430\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Decline\",\"parent_decision_id\":null,\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":null,\"result_digest\":\"fc0dfc825ac732bf8a9963a952c3a69e1282cef8cd3eac6e9bd6fb606bd3f5d3\",\"rule_fired\":\"C3\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"}",
-      "signature": "7X2G8/oQUBTh06kHu7yLFGYYG+TuTEzBIKft+afwZVvvWikyCqhLWCAdxJsiFPyDUMswed+sRXl4Mvw0aYqvDA==",
-      "issuer_key_fp": "91031116e7c38430"
+      "body_canonical": "{\"bundle_id\":\"b_cb8b79ec07ff\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_e447bd11eb5c\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@1\",\"acct-meera@1\"],\"inputs_digest\":\"153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a\",\"issued_at\":\"2026-12-17T09:43:20+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"56d74ed2add13814\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Decline\",\"parent_decision_id\":null,\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":null,\"result_digest\":\"fc0dfc825ac732bf8a9963a952c3a69e1282cef8cd3eac6e9bd6fb606bd3f5d3\",\"rule_fired\":\"C3\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"}",
+      "signature": "FYckC2v9umWtgJ3GxKaIwSs/B8ggpeUgduYEOjqgTf9pxDyLuQJcedVQ5uoLo08vZsPURmBTGhg38JWowCXwAA==",
+      "issuer_key_fp": "56d74ed2add13814"
     },
     {
       "body": {
-        "bundle_id": "b_c101d9b8b93b",
+        "bundle_id": "b_140711a5d970",
         "case_id": "c_7f3a19",
         "cdr_version": "1",
-        "decision_id": "d_dd1283529667",
+        "decision_id": "d_041d5b1ed699",
         "decision_type": "credit",
         "fact_refs": [
           "acct-meera-2005-04@1",
@@ -73,31 +349,31 @@
           "acct-meera@1"
         ],
         "inputs_digest": "bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67",
-        "issued_at": "2026-12-17T09:20:20+00:00",
+        "issued_at": "2026-12-17T09:43:21+00:00",
         "issuer_id": "sudhaar-demo-lender",
-        "issuer_key_fp": "91031116e7c38430",
+        "issuer_key_fp": "56d74ed2add13814",
         "kind": "model",
         "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
         "outcome": "Approve",
-        "parent_decision_id": "d_ee4f142522b5",
+        "parent_decision_id": "d_e447bd11eb5c",
         "policy_sha256": "71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2",
         "policy_version": "v1",
-        "prev_hash": "9d24ba8ad32ec555764f73b41bb0b1514853ba5180275b0ac16a1fe2396bcfd6",
+        "prev_hash": "bf97521e8fa0dedeb9e38f4d2b18a51083b0bc3b336125dfd87456f4ade48a6f",
         "result_digest": "50dd58b860595f7ffa7e27043248407195aad428e9e333d8132ab17b6d256bb1",
         "rule_fired": "C1",
         "schema_version": "1.0.0",
         "scorer": "local"
       },
-      "body_canonical": "{\"bundle_id\":\"b_c101d9b8b93b\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_dd1283529667\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:20:20+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"91031116e7c38430\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Approve\",\"parent_decision_id\":\"d_ee4f142522b5\",\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":\"9d24ba8ad32ec555764f73b41bb0b1514853ba5180275b0ac16a1fe2396bcfd6\",\"result_digest\":\"50dd58b860595f7ffa7e27043248407195aad428e9e333d8132ab17b6d256bb1\",\"rule_fired\":\"C1\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"}",
-      "signature": "O19Lh+yGbbmb3X+TUojz5TTDWLygB3OgHFGtPZLt9yUB6CGEnzqGfyoxnseML+PXRqk6aqHObU3EiqLUBQXaBA==",
-      "issuer_key_fp": "91031116e7c38430"
+      "body_canonical": "{\"bundle_id\":\"b_140711a5d970\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_041d5b1ed699\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:43:21+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"56d74ed2add13814\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Approve\",\"parent_decision_id\":\"d_e447bd11eb5c\",\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":\"bf97521e8fa0dedeb9e38f4d2b18a51083b0bc3b336125dfd87456f4ade48a6f\",\"result_digest\":\"50dd58b860595f7ffa7e27043248407195aad428e9e333d8132ab17b6d256bb1\",\"rule_fired\":\"C1\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"}",
+      "signature": "JAf/0WUnQIvTkghUM1KfR4Gyl4H/mRZSCYvZe4Hn2P1ZthJfHE8c6ZwBASEss6CenFCcesHcd8ckuWgKNFvkAg==",
+      "issuer_key_fp": "56d74ed2add13814"
     },
     {
       "body": {
-        "bundle_id": "b_c101d9b8b93b",
+        "bundle_id": "b_140711a5d970",
         "case_id": "c_7f3a19",
         "cdr_version": "1",
-        "decision_id": "d_cd23648c6712",
+        "decision_id": "d_15c1b256de95",
         "decision_type": "risk",
         "fact_refs": [
           "acct-meera-2005-04@1",
@@ -109,31 +385,31 @@
           "acct-meera@1"
         ],
         "inputs_digest": "bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67",
-        "issued_at": "2026-12-17T09:20:20+00:00",
+        "issued_at": "2026-12-17T09:43:21+00:00",
         "issuer_id": "sudhaar-demo-lender",
-        "issuer_key_fp": "91031116e7c38430",
+        "issuer_key_fp": "56d74ed2add13814",
         "kind": "model",
         "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
         "outcome": "Low",
-        "parent_decision_id": "d_fa5f4d3e5f33",
+        "parent_decision_id": "d_ddd03716d3e7",
         "policy_sha256": "71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2",
         "policy_version": "v1",
-        "prev_hash": "027750c7a434b26efe003718d0cd2a3a7d4b57a02b62c20fa9955b6dd7b10ec4",
+        "prev_hash": "01b063de077dc169d0ddb5da311953c00a92d5c10db2724461da7e1b319d9c54",
         "result_digest": "02f241528bbef65746d760a4e4311c5ecffb57d90dfdcb813e9715d86b63c514",
         "rule_fired": "tier:Low",
         "schema_version": "1.0.0",
         "scorer": "local"
       },
-      "body_canonical": "{\"bundle_id\":\"b_c101d9b8b93b\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_cd23648c6712\",\"decision_type\":\"risk\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:20:20+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"91031116e7c38430\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Low\",\"parent_decision_id\":\"d_fa5f4d3e5f33\",\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":\"027750c7a434b26efe003718d0cd2a3a7d4b57a02b62c20fa9955b6dd7b10ec4\",\"result_digest\":\"02f241528bbef65746d760a4e4311c5ecffb57d90dfdcb813e9715d86b63c514\",\"rule_fired\":\"tier:Low\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"}",
-      "signature": "v+iUkC6YNHcMzvdclxguX9gIwEUTpGK1z5ms/IF8SmBxsr7ev0JJBSd2O0pu5SCG0/R9ZElnAV9v4jMBZAAbAA==",
-      "issuer_key_fp": "91031116e7c38430"
+      "body_canonical": "{\"bundle_id\":\"b_140711a5d970\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_15c1b256de95\",\"decision_type\":\"risk\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:43:21+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"56d74ed2add13814\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Low\",\"parent_decision_id\":\"d_ddd03716d3e7\",\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":\"01b063de077dc169d0ddb5da311953c00a92d5c10db2724461da7e1b319d9c54\",\"result_digest\":\"02f241528bbef65746d760a4e4311c5ecffb57d90dfdcb813e9715d86b63c514\",\"rule_fired\":\"tier:Low\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"}",
+      "signature": "wjH+wVKxveD1ekGT3Mh+IrXA3KiXAo0XnDsgnWbzYULMkhvFlH5g9Fd7pYPtkqexGX6MZwGIESC/SeaDR86eDg==",
+      "issuer_key_fp": "56d74ed2add13814"
     },
     {
       "body": {
-        "bundle_id": "b_c101d9b8b93b",
+        "bundle_id": "b_140711a5d970",
         "case_id": "c_7f3a19",
         "cdr_version": "1",
-        "decision_id": "d_3f96aadedd3d",
+        "decision_id": "d_c7754db657d4",
         "decision_type": "recs",
         "fact_refs": [
           "acct-meera-2005-04@1",
@@ -145,80 +421,80 @@
           "acct-meera@1"
         ],
         "inputs_digest": "bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67",
-        "issued_at": "2026-12-17T09:20:20+00:00",
+        "issued_at": "2026-12-17T09:43:21+00:00",
         "issuer_id": "sudhaar-demo-lender",
-        "issuer_key_fp": "91031116e7c38430",
+        "issuer_key_fp": "56d74ed2add13814",
         "kind": "model",
         "model_sha256": "e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726",
         "outcome": "A6",
-        "parent_decision_id": "d_93636d7e7a73",
+        "parent_decision_id": "d_f16e16fa8953",
         "policy_sha256": "449f7cef33161f0449196dee3648a599e2ae118d54520a4f49bbacdeaf4e51e8",
         "policy_version": "v1",
-        "prev_hash": "c7b76d2dc16ac28906df9d7bb13c52e0a19c51845dca43cd90f2495b35dd8a87",
+        "prev_hash": "2d79c2628acd94811f8b042617cd538777d9a2404e613f1a9e9ca0c57b9d2853",
         "result_digest": "6425a4a0445236b587bb339fd02692a91be1784709052f70edab2436ba7b78a7",
         "rule_fired": "recs-catalogue",
         "schema_version": "1.0.0",
         "scorer": "local"
       },
-      "body_canonical": "{\"bundle_id\":\"b_c101d9b8b93b\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_3f96aadedd3d\",\"decision_type\":\"recs\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:20:20+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"91031116e7c38430\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"A6\",\"parent_decision_id\":\"d_93636d7e7a73\",\"policy_sha256\":\"449f7cef33161f0449196dee3648a599e2ae118d54520a4f49bbacdeaf4e51e8\",\"policy_version\":\"v1\",\"prev_hash\":\"c7b76d2dc16ac28906df9d7bb13c52e0a19c51845dca43cd90f2495b35dd8a87\",\"result_digest\":\"6425a4a0445236b587bb339fd02692a91be1784709052f70edab2436ba7b78a7\",\"rule_fired\":\"recs-catalogue\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"}",
-      "signature": "sG8af4wkobifagQ/RYtTxcvw1B7UirqKX+vtLM4h3/BF56NRGiMwHL+aAAwlhZsKv+DFh4AZSjkgq+i1pY7RDA==",
-      "issuer_key_fp": "91031116e7c38430"
+      "body_canonical": "{\"bundle_id\":\"b_140711a5d970\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_c7754db657d4\",\"decision_type\":\"recs\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:43:21+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"56d74ed2add13814\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"A6\",\"parent_decision_id\":\"d_f16e16fa8953\",\"policy_sha256\":\"449f7cef33161f0449196dee3648a599e2ae118d54520a4f49bbacdeaf4e51e8\",\"policy_version\":\"v1\",\"prev_hash\":\"2d79c2628acd94811f8b042617cd538777d9a2404e613f1a9e9ca0c57b9d2853\",\"result_digest\":\"6425a4a0445236b587bb339fd02692a91be1784709052f70edab2436ba7b78a7\",\"rule_fired\":\"recs-catalogue\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"}",
+      "signature": "I1XwNSsCkWmTgY+blTXYc43Rqm8xKpY1N3eMg322ySFSG+G6ktHEZd2NEeZn/WCqTQmpioFiGfIAHNaXscauAg==",
+      "issuer_key_fp": "56d74ed2add13814"
     }
   ],
   "events": [
     {
       "type": "submitted",
-      "at": "2026-12-17T09:20:20+00:00",
+      "at": "2026-12-17T09:43:21+00:00",
       "actor": "meera",
       "detail": {},
-      "signature": "uaIHU7J5K4WzkBFnMPEVIvRzohOvdsoq1eUfnhjAxGjSYU5++d0Ip7tfMFrw44wnsVbJx/h94hsfboTpD9iCBg=="
+      "signature": "d3LO8SPvM5oz2OSOzkHjls5Q57mj6V0jyDyXwubDnKFuCPTqa5S5IMzY1Ltfy+U/KHM1xSV3zk+/xSEI7Iw2DA=="
     },
     {
       "type": "opened",
-      "at": "2026-12-17T09:20:20+00:00",
+      "at": "2026-12-17T09:43:21+00:00",
       "actor": "reviewer",
       "detail": {},
-      "signature": "ARlhqv7rZMrqZOLEJcNosbgG4od39KwBy01g1ymjUYNb66nQxdQiogHu6m7GyRn/vnaqkUf64ErwQMbDXliUAQ=="
+      "signature": "HErhLFDX37+6u3Ifq84kImbQLdhmrLHkgw4/VjImw/CVetGOglCJ0W5WMcPl/BMe0iKX4NtSnVj5ckMlXoVOCA=="
     },
     {
       "type": "verdict_request_evidence",
-      "at": "2026-12-17T09:20:20+00:00",
+      "at": "2026-12-17T09:43:21+00:00",
       "actor": "reviewer",
       "detail": {
         "rationale": "Checked against the lender file."
       },
-      "signature": "9pv1x+B7FCS8mwCczhoZTV8qtIgj/5+hPqlTuI1FeAri+v9KeOUqm03RVGBpfy+t6JtWrqBI1MQEo9amr5UECQ=="
+      "signature": "FjeYMe0LKfpLtgUTAVzzplpXM/UN/A5tBjPDnM3S0wZN45LYTU86LtNDnALSPa5uO3zRcgWobF5LvhwdTSo0BA=="
     },
     {
       "type": "evidence_added",
-      "at": "2026-12-17T09:20:20+00:00",
+      "at": "2026-12-17T09:43:21+00:00",
       "actor": "meera",
       "detail": {
         "reference": "bank-slip-0917"
       },
-      "signature": "VhRcQj8QiIpci6BCXWiYfwriTuPomZ8RXGG7tWcQFW1biuyk8tRuV7QKExL2EktU+KuCuBhBNQklzQbyU9yyDg=="
+      "signature": "FEjN5+0IU1s8x2GDJKYCJOapghPYCI42dkAPaW1g0bIO/xp7GxPAcf2O6vsc4Dn53KehanTzVi6eRmZUq6uFCw=="
     },
     {
       "type": "verdict_accept",
-      "at": "2026-12-17T09:20:20+00:00",
+      "at": "2026-12-17T09:43:21+00:00",
       "actor": "reviewer",
       "detail": {
         "rationale": "Checked against the lender file."
       },
-      "signature": "9UyZHaVbmAUtyw/XVjz1+vUnJVDCfYOWSjGn4QMWKbwrCfbfNQzENpOtmYCRfZ4blxpSyBLo/DtvIrluYq8WCA=="
+      "signature": "ULTSNBEeb7lh35DoamOlNEcwawf+/cgMHxETsFx4pxzy7nQ+P10ALuRZm625K6ulf5vckCxxOFVU3uw7wPyRBw=="
     },
     {
       "type": "redecided",
-      "at": "2026-12-17T09:20:20+00:00",
+      "at": "2026-12-17T09:43:21+00:00",
       "actor": "reviewer",
       "detail": {
         "new_decision_ids": [
-          "d_dd1283529667",
-          "d_cd23648c6712",
-          "d_3f96aadedd3d"
+          "d_041d5b1ed699",
+          "d_15c1b256de95",
+          "d_c7754db657d4"
         ]
       },
-      "signature": "Sot1lAD1hGM2UAyp+iGLFW5THp8VCMEOVwRRQaK7R1+HrqGQrsqs5a/dQoSumkX8oxKJUxPGY1elQSe1rBVRCA=="
+      "signature": "c9Lg75MZgfqqDiut2+L0zGYxNO7srBikX8IjLQALRKN6t39XbPJQbWwee64P0klWoCCQt4m521EyhwFW/DksCw=="
     }
   ],
   "clock": {
@@ -227,10 +503,10 @@
     "note": "How this would apply to an Indian lender: 30 calendar days for credit information disputes, then Rs 100 per day (RBI, October 2023)."
   },
   "letter": {
-    "en": "I contest a decision on my account. Please check acct-meera-2005-09 (contest ct_6ce60da7348e) and tell me the result in writing.",
+    "en": "I contest a decision on my account. Please check acct-meera-2005-09 (contest ct_ad54f968912c) and tell me the result in writing.",
     "ta": null
   },
-  "issuer_key_fp": "91031116e7c38430",
-  "packet_canonical": "{\"cdrs\":[{\"body\":{\"bundle_id\":\"b_11ac82836cd1\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_ee4f142522b5\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@1\",\"acct-meera@1\"],\"inputs_digest\":\"153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a\",\"issued_at\":\"2026-12-17T09:20:19+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"91031116e7c38430\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Decline\",\"parent_decision_id\":null,\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":null,\"result_digest\":\"fc0dfc825ac732bf8a9963a952c3a69e1282cef8cd3eac6e9bd6fb606bd3f5d3\",\"rule_fired\":\"C3\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"},\"body_canonical\":\"{\\\"bundle_id\\\":\\\"b_11ac82836cd1\\\",\\\"case_id\\\":\\\"c_7f3a19\\\",\\\"cdr_version\\\":\\\"1\\\",\\\"decision_id\\\":\\\"d_ee4f142522b5\\\",\\\"decision_type\\\":\\\"credit\\\",\\\"fact_refs\\\":[\\\"acct-meera-2005-04@1\\\",\\\"acct-meera-2005-05@1\\\",\\\"acct-meera-2005-06@1\\\",\\\"acct-meera-2005-07@1\\\",\\\"acct-meera-2005-08@1\\\",\\\"acct-meera-2005-09@1\\\",\\\"acct-meera@1\\\"],\\\"inputs_digest\\\":\\\"153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a\\\",\\\"issued_at\\\":\\\"2026-12-17T09:20:19+00:00\\\",\\\"issuer_id\\\":\\\"sudhaar-demo-lender\\\",\\\"issuer_key_fp\\\":\\\"91031116e7c38430\\\",\\\"kind\\\":\\\"model\\\",\\\"model_sha256\\\":\\\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\\\",\\\"outcome\\\":\\\"Decline\\\",\\\"parent_decision_id\\\":null,\\\"policy_sha256\\\":\\\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\\\",\\\"policy_version\\\":\\\"v1\\\",\\\"prev_hash\\\":null,\\\"result_digest\\\":\\\"fc0dfc825ac732bf8a9963a952c3a69e1282cef8cd3eac6e9bd6fb606bd3f5d3\\\",\\\"rule_fired\\\":\\\"C3\\\",\\\"schema_version\\\":\\\"1.0.0\\\",\\\"scorer\\\":\\\"local\\\"}\",\"issuer_key_fp\":\"91031116e7c38430\",\"signature\":\"7X2G8/oQUBTh06kHu7yLFGYYG+TuTEzBIKft+afwZVvvWikyCqhLWCAdxJsiFPyDUMswed+sRXl4Mvw0aYqvDA==\"},{\"body\":{\"bundle_id\":\"b_c101d9b8b93b\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_dd1283529667\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:20:20+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"91031116e7c38430\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Approve\",\"parent_decision_id\":\"d_ee4f142522b5\",\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":\"9d24ba8ad32ec555764f73b41bb0b1514853ba5180275b0ac16a1fe2396bcfd6\",\"result_digest\":\"50dd58b860595f7ffa7e27043248407195aad428e9e333d8132ab17b6d256bb1\",\"rule_fired\":\"C1\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"},\"body_canonical\":\"{\\\"bundle_id\\\":\\\"b_c101d9b8b93b\\\",\\\"case_id\\\":\\\"c_7f3a19\\\",\\\"cdr_version\\\":\\\"1\\\",\\\"decision_id\\\":\\\"d_dd1283529667\\\",\\\"decision_type\\\":\\\"credit\\\",\\\"fact_refs\\\":[\\\"acct-meera-2005-04@1\\\",\\\"acct-meera-2005-05@1\\\",\\\"acct-meera-2005-06@1\\\",\\\"acct-meera-2005-07@1\\\",\\\"acct-meera-2005-08@1\\\",\\\"acct-meera-2005-09@2\\\",\\\"acct-meera@1\\\"],\\\"inputs_digest\\\":\\\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\\\",\\\"issued_at\\\":\\\"2026-12-17T09:20:20+00:00\\\",\\\"issuer_id\\\":\\\"sudhaar-demo-lender\\\",\\\"issuer_key_fp\\\":\\\"91031116e7c38430\\\",\\\"kind\\\":\\\"model\\\",\\\"model_sha256\\\":\\\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\\\",\\\"outcome\\\":\\\"Approve\\\",\\\"parent_decision_id\\\":\\\"d_ee4f142522b5\\\",\\\"policy_sha256\\\":\\\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\\\",\\\"policy_version\\\":\\\"v1\\\",\\\"prev_hash\\\":\\\"9d24ba8ad32ec555764f73b41bb0b1514853ba5180275b0ac16a1fe2396bcfd6\\\",\\\"result_digest\\\":\\\"50dd58b860595f7ffa7e27043248407195aad428e9e333d8132ab17b6d256bb1\\\",\\\"rule_fired\\\":\\\"C1\\\",\\\"schema_version\\\":\\\"1.0.0\\\",\\\"scorer\\\":\\\"local\\\"}\",\"issuer_key_fp\":\"91031116e7c38430\",\"signature\":\"O19Lh+yGbbmb3X+TUojz5TTDWLygB3OgHFGtPZLt9yUB6CGEnzqGfyoxnseML+PXRqk6aqHObU3EiqLUBQXaBA==\"},{\"body\":{\"bundle_id\":\"b_c101d9b8b93b\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_cd23648c6712\",\"decision_type\":\"risk\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:20:20+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"91031116e7c38430\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Low\",\"parent_decision_id\":\"d_fa5f4d3e5f33\",\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":\"027750c7a434b26efe003718d0cd2a3a7d4b57a02b62c20fa9955b6dd7b10ec4\",\"result_digest\":\"02f241528bbef65746d760a4e4311c5ecffb57d90dfdcb813e9715d86b63c514\",\"rule_fired\":\"tier:Low\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"},\"body_canonical\":\"{\\\"bundle_id\\\":\\\"b_c101d9b8b93b\\\",\\\"case_id\\\":\\\"c_7f3a19\\\",\\\"cdr_version\\\":\\\"1\\\",\\\"decision_id\\\":\\\"d_cd23648c6712\\\",\\\"decision_type\\\":\\\"risk\\\",\\\"fact_refs\\\":[\\\"acct-meera-2005-04@1\\\",\\\"acct-meera-2005-05@1\\\",\\\"acct-meera-2005-06@1\\\",\\\"acct-meera-2005-07@1\\\",\\\"acct-meera-2005-08@1\\\",\\\"acct-meera-2005-09@2\\\",\\\"acct-meera@1\\\"],\\\"inputs_digest\\\":\\\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\\\",\\\"issued_at\\\":\\\"2026-12-17T09:20:20+00:00\\\",\\\"issuer_id\\\":\\\"sudhaar-demo-lender\\\",\\\"issuer_key_fp\\\":\\\"91031116e7c38430\\\",\\\"kind\\\":\\\"model\\\",\\\"model_sha256\\\":\\\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\\\",\\\"outcome\\\":\\\"Low\\\",\\\"parent_decision_id\\\":\\\"d_fa5f4d3e5f33\\\",\\\"policy_sha256\\\":\\\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\\\",\\\"policy_version\\\":\\\"v1\\\",\\\"prev_hash\\\":\\\"027750c7a434b26efe003718d0cd2a3a7d4b57a02b62c20fa9955b6dd7b10ec4\\\",\\\"result_digest\\\":\\\"02f241528bbef65746d760a4e4311c5ecffb57d90dfdcb813e9715d86b63c514\\\",\\\"rule_fired\\\":\\\"tier:Low\\\",\\\"schema_version\\\":\\\"1.0.0\\\",\\\"scorer\\\":\\\"local\\\"}\",\"issuer_key_fp\":\"91031116e7c38430\",\"signature\":\"v+iUkC6YNHcMzvdclxguX9gIwEUTpGK1z5ms/IF8SmBxsr7ev0JJBSd2O0pu5SCG0/R9ZElnAV9v4jMBZAAbAA==\"},{\"body\":{\"bundle_id\":\"b_c101d9b8b93b\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_3f96aadedd3d\",\"decision_type\":\"recs\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:20:20+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"91031116e7c38430\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"A6\",\"parent_decision_id\":\"d_93636d7e7a73\",\"policy_sha256\":\"449f7cef33161f0449196dee3648a599e2ae118d54520a4f49bbacdeaf4e51e8\",\"policy_version\":\"v1\",\"prev_hash\":\"c7b76d2dc16ac28906df9d7bb13c52e0a19c51845dca43cd90f2495b35dd8a87\",\"result_digest\":\"6425a4a0445236b587bb339fd02692a91be1784709052f70edab2436ba7b78a7\",\"rule_fired\":\"recs-catalogue\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"},\"body_canonical\":\"{\\\"bundle_id\\\":\\\"b_c101d9b8b93b\\\",\\\"case_id\\\":\\\"c_7f3a19\\\",\\\"cdr_version\\\":\\\"1\\\",\\\"decision_id\\\":\\\"d_3f96aadedd3d\\\",\\\"decision_type\\\":\\\"recs\\\",\\\"fact_refs\\\":[\\\"acct-meera-2005-04@1\\\",\\\"acct-meera-2005-05@1\\\",\\\"acct-meera-2005-06@1\\\",\\\"acct-meera-2005-07@1\\\",\\\"acct-meera-2005-08@1\\\",\\\"acct-meera-2005-09@2\\\",\\\"acct-meera@1\\\"],\\\"inputs_digest\\\":\\\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\\\",\\\"issued_at\\\":\\\"2026-12-17T09:20:20+00:00\\\",\\\"issuer_id\\\":\\\"sudhaar-demo-lender\\\",\\\"issuer_key_fp\\\":\\\"91031116e7c38430\\\",\\\"kind\\\":\\\"model\\\",\\\"model_sha256\\\":\\\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\\\",\\\"outcome\\\":\\\"A6\\\",\\\"parent_decision_id\\\":\\\"d_93636d7e7a73\\\",\\\"policy_sha256\\\":\\\"449f7cef33161f0449196dee3648a599e2ae118d54520a4f49bbacdeaf4e51e8\\\",\\\"policy_version\\\":\\\"v1\\\",\\\"prev_hash\\\":\\\"c7b76d2dc16ac28906df9d7bb13c52e0a19c51845dca43cd90f2495b35dd8a87\\\",\\\"result_digest\\\":\\\"6425a4a0445236b587bb339fd02692a91be1784709052f70edab2436ba7b78a7\\\",\\\"rule_fired\\\":\\\"recs-catalogue\\\",\\\"schema_version\\\":\\\"1.0.0\\\",\\\"scorer\\\":\\\"local\\\"}\",\"issuer_key_fp\":\"91031116e7c38430\",\"signature\":\"sG8af4wkobifagQ/RYtTxcvw1B7UirqKX+vtLM4h3/BF56NRGiMwHL+aAAwlhZsKv+DFh4AZSjkgq+i1pY7RDA==\"}],\"clock\":{\"days_since_submission\":0,\"note\":\"How this would apply to an Indian lender: 30 calendar days for credit information disputes, then Rs 100 per day (RBI, October 2023).\",\"resolution_limit_days\":30},\"contest\":{\"case_id\":\"c_7f3a19\",\"claim\":{\"field\":\"status\",\"value\":-1},\"contest_id\":\"ct_6ce60da7348e\",\"day\":0,\"decision_id\":\"d_ee4f142522b5\",\"evidence_refs\":[\"bank-slip-0917\"],\"from_alert_id\":\"al_df45d6e038af\",\"rationale\":\"Checked against the lender file.\",\"status\":\"Redecided\",\"target_id\":\"acct-meera-2005-09\",\"target_version\":1,\"type\":\"record_dispute\",\"version\":6},\"events\":[{\"actor\":\"meera\",\"at\":\"2026-12-17T09:20:20+00:00\",\"detail\":{},\"signature\":\"uaIHU7J5K4WzkBFnMPEVIvRzohOvdsoq1eUfnhjAxGjSYU5++d0Ip7tfMFrw44wnsVbJx/h94hsfboTpD9iCBg==\",\"type\":\"submitted\"},{\"actor\":\"reviewer\",\"at\":\"2026-12-17T09:20:20+00:00\",\"detail\":{},\"signature\":\"ARlhqv7rZMrqZOLEJcNosbgG4od39KwBy01g1ymjUYNb66nQxdQiogHu6m7GyRn/vnaqkUf64ErwQMbDXliUAQ==\",\"type\":\"opened\"},{\"actor\":\"reviewer\",\"at\":\"2026-12-17T09:20:20+00:00\",\"detail\":{\"rationale\":\"Checked against the lender file.\"},\"signature\":\"9pv1x+B7FCS8mwCczhoZTV8qtIgj/5+hPqlTuI1FeAri+v9KeOUqm03RVGBpfy+t6JtWrqBI1MQEo9amr5UECQ==\",\"type\":\"verdict_request_evidence\"},{\"actor\":\"meera\",\"at\":\"2026-12-17T09:20:20+00:00\",\"detail\":{\"reference\":\"bank-slip-0917\"},\"signature\":\"VhRcQj8QiIpci6BCXWiYfwriTuPomZ8RXGG7tWcQFW1biuyk8tRuV7QKExL2EktU+KuCuBhBNQklzQbyU9yyDg==\",\"type\":\"evidence_added\"},{\"actor\":\"reviewer\",\"at\":\"2026-12-17T09:20:20+00:00\",\"detail\":{\"rationale\":\"Checked against the lender file.\"},\"signature\":\"9UyZHaVbmAUtyw/XVjz1+vUnJVDCfYOWSjGn4QMWKbwrCfbfNQzENpOtmYCRfZ4blxpSyBLo/DtvIrluYq8WCA==\",\"type\":\"verdict_accept\"},{\"actor\":\"reviewer\",\"at\":\"2026-12-17T09:20:20+00:00\",\"detail\":{\"new_decision_ids\":[\"d_dd1283529667\",\"d_cd23648c6712\",\"d_3f96aadedd3d\"]},\"signature\":\"Sot1lAD1hGM2UAyp+iGLFW5THp8VCMEOVwRRQaK7R1+HrqGQrsqs5a/dQoSumkX8oxKJUxPGY1elQSe1rBVRCA==\",\"type\":\"redecided\"}],\"issuer_key_fp\":\"91031116e7c38430\",\"letter\":{\"en\":\"I contest a decision on my account. Please check acct-meera-2005-09 (contest ct_6ce60da7348e) and tell me the result in writing.\",\"ta\":null}}",
-  "packet_signature": "acrIBkPtpdpbCpjmWcJTdbIn4TstfMFGvL1I/h7zlQZx4CHtNhqEOR8VqpPS9Fq+DqoM6uutv5m1v5QY8oYUAw=="
+  "issuer_key_fp": "56d74ed2add13814",
+  "packet_canonical": "{\"alert\":{\"alert_class\":\"material\",\"alert_id\":\"al_8de4f0985cc3\",\"case_id\":\"c_7f3a19\",\"created_at\":\"2026-12-17T09:43:20+00:00\",\"effects\":[{\"decision_type\":\"credit\",\"new_outcome\":\"Approve\",\"old_outcome\":\"Decline\",\"points_change\":\"-61.3403222665\"},{\"decision_type\":\"risk\",\"new_outcome\":\"Low\",\"old_outcome\":\"High\"},{\"decision_type\":\"recs\",\"new_actions\":[\"A6\"],\"new_outcome\":\"A6\",\"old_actions\":[\"A5\",\"A1\"],\"old_outcome\":\"A5, A1\"}],\"hypothesis\":{\"status\":-1},\"message\":{\"en\":\"Your payment in September 2005 appears to cover the previous bill, but the month is reported as paid late. Only a reviewer can confirm whether this is an error. If it is, your credit outcome would change from Decline to Approve. Your risk tier would change from High to Low.\",\"ta\":null},\"month\":\"2005-09\",\"record_id\":\"acct-meera-2005-09\",\"record_version\":1,\"rule\":\"S1\",\"status\":\"disputed\",\"title\":{\"en\":\"Possible error that matters: September 2005\",\"ta\":null}},\"cdrs\":[{\"body\":{\"bundle_id\":\"b_cb8b79ec07ff\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_e447bd11eb5c\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@1\",\"acct-meera@1\"],\"inputs_digest\":\"153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a\",\"issued_at\":\"2026-12-17T09:43:20+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"56d74ed2add13814\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Decline\",\"parent_decision_id\":null,\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":null,\"result_digest\":\"fc0dfc825ac732bf8a9963a952c3a69e1282cef8cd3eac6e9bd6fb606bd3f5d3\",\"rule_fired\":\"C3\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"},\"body_canonical\":\"{\\\"bundle_id\\\":\\\"b_cb8b79ec07ff\\\",\\\"case_id\\\":\\\"c_7f3a19\\\",\\\"cdr_version\\\":\\\"1\\\",\\\"decision_id\\\":\\\"d_e447bd11eb5c\\\",\\\"decision_type\\\":\\\"credit\\\",\\\"fact_refs\\\":[\\\"acct-meera-2005-04@1\\\",\\\"acct-meera-2005-05@1\\\",\\\"acct-meera-2005-06@1\\\",\\\"acct-meera-2005-07@1\\\",\\\"acct-meera-2005-08@1\\\",\\\"acct-meera-2005-09@1\\\",\\\"acct-meera@1\\\"],\\\"inputs_digest\\\":\\\"153c15e464d7af0ec7c33880ced04e5d51659ec3d5eb3190930bddd089746e8a\\\",\\\"issued_at\\\":\\\"2026-12-17T09:43:20+00:00\\\",\\\"issuer_id\\\":\\\"sudhaar-demo-lender\\\",\\\"issuer_key_fp\\\":\\\"56d74ed2add13814\\\",\\\"kind\\\":\\\"model\\\",\\\"model_sha256\\\":\\\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\\\",\\\"outcome\\\":\\\"Decline\\\",\\\"parent_decision_id\\\":null,\\\"policy_sha256\\\":\\\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\\\",\\\"policy_version\\\":\\\"v1\\\",\\\"prev_hash\\\":null,\\\"result_digest\\\":\\\"fc0dfc825ac732bf8a9963a952c3a69e1282cef8cd3eac6e9bd6fb606bd3f5d3\\\",\\\"rule_fired\\\":\\\"C3\\\",\\\"schema_version\\\":\\\"1.0.0\\\",\\\"scorer\\\":\\\"local\\\"}\",\"issuer_key_fp\":\"56d74ed2add13814\",\"signature\":\"FYckC2v9umWtgJ3GxKaIwSs/B8ggpeUgduYEOjqgTf9pxDyLuQJcedVQ5uoLo08vZsPURmBTGhg38JWowCXwAA==\"},{\"body\":{\"bundle_id\":\"b_140711a5d970\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_041d5b1ed699\",\"decision_type\":\"credit\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:43:21+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"56d74ed2add13814\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Approve\",\"parent_decision_id\":\"d_e447bd11eb5c\",\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":\"bf97521e8fa0dedeb9e38f4d2b18a51083b0bc3b336125dfd87456f4ade48a6f\",\"result_digest\":\"50dd58b860595f7ffa7e27043248407195aad428e9e333d8132ab17b6d256bb1\",\"rule_fired\":\"C1\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"},\"body_canonical\":\"{\\\"bundle_id\\\":\\\"b_140711a5d970\\\",\\\"case_id\\\":\\\"c_7f3a19\\\",\\\"cdr_version\\\":\\\"1\\\",\\\"decision_id\\\":\\\"d_041d5b1ed699\\\",\\\"decision_type\\\":\\\"credit\\\",\\\"fact_refs\\\":[\\\"acct-meera-2005-04@1\\\",\\\"acct-meera-2005-05@1\\\",\\\"acct-meera-2005-06@1\\\",\\\"acct-meera-2005-07@1\\\",\\\"acct-meera-2005-08@1\\\",\\\"acct-meera-2005-09@2\\\",\\\"acct-meera@1\\\"],\\\"inputs_digest\\\":\\\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\\\",\\\"issued_at\\\":\\\"2026-12-17T09:43:21+00:00\\\",\\\"issuer_id\\\":\\\"sudhaar-demo-lender\\\",\\\"issuer_key_fp\\\":\\\"56d74ed2add13814\\\",\\\"kind\\\":\\\"model\\\",\\\"model_sha256\\\":\\\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\\\",\\\"outcome\\\":\\\"Approve\\\",\\\"parent_decision_id\\\":\\\"d_e447bd11eb5c\\\",\\\"policy_sha256\\\":\\\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\\\",\\\"policy_version\\\":\\\"v1\\\",\\\"prev_hash\\\":\\\"bf97521e8fa0dedeb9e38f4d2b18a51083b0bc3b336125dfd87456f4ade48a6f\\\",\\\"result_digest\\\":\\\"50dd58b860595f7ffa7e27043248407195aad428e9e333d8132ab17b6d256bb1\\\",\\\"rule_fired\\\":\\\"C1\\\",\\\"schema_version\\\":\\\"1.0.0\\\",\\\"scorer\\\":\\\"local\\\"}\",\"issuer_key_fp\":\"56d74ed2add13814\",\"signature\":\"JAf/0WUnQIvTkghUM1KfR4Gyl4H/mRZSCYvZe4Hn2P1ZthJfHE8c6ZwBASEss6CenFCcesHcd8ckuWgKNFvkAg==\"},{\"body\":{\"bundle_id\":\"b_140711a5d970\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_15c1b256de95\",\"decision_type\":\"risk\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:43:21+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"56d74ed2add13814\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"Low\",\"parent_decision_id\":\"d_ddd03716d3e7\",\"policy_sha256\":\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\",\"policy_version\":\"v1\",\"prev_hash\":\"01b063de077dc169d0ddb5da311953c00a92d5c10db2724461da7e1b319d9c54\",\"result_digest\":\"02f241528bbef65746d760a4e4311c5ecffb57d90dfdcb813e9715d86b63c514\",\"rule_fired\":\"tier:Low\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"},\"body_canonical\":\"{\\\"bundle_id\\\":\\\"b_140711a5d970\\\",\\\"case_id\\\":\\\"c_7f3a19\\\",\\\"cdr_version\\\":\\\"1\\\",\\\"decision_id\\\":\\\"d_15c1b256de95\\\",\\\"decision_type\\\":\\\"risk\\\",\\\"fact_refs\\\":[\\\"acct-meera-2005-04@1\\\",\\\"acct-meera-2005-05@1\\\",\\\"acct-meera-2005-06@1\\\",\\\"acct-meera-2005-07@1\\\",\\\"acct-meera-2005-08@1\\\",\\\"acct-meera-2005-09@2\\\",\\\"acct-meera@1\\\"],\\\"inputs_digest\\\":\\\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\\\",\\\"issued_at\\\":\\\"2026-12-17T09:43:21+00:00\\\",\\\"issuer_id\\\":\\\"sudhaar-demo-lender\\\",\\\"issuer_key_fp\\\":\\\"56d74ed2add13814\\\",\\\"kind\\\":\\\"model\\\",\\\"model_sha256\\\":\\\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\\\",\\\"outcome\\\":\\\"Low\\\",\\\"parent_decision_id\\\":\\\"d_ddd03716d3e7\\\",\\\"policy_sha256\\\":\\\"71ea39821faa592779df694f37ec51517c5e16d90660ac487415e07d3d4ff6c2\\\",\\\"policy_version\\\":\\\"v1\\\",\\\"prev_hash\\\":\\\"01b063de077dc169d0ddb5da311953c00a92d5c10db2724461da7e1b319d9c54\\\",\\\"result_digest\\\":\\\"02f241528bbef65746d760a4e4311c5ecffb57d90dfdcb813e9715d86b63c514\\\",\\\"rule_fired\\\":\\\"tier:Low\\\",\\\"schema_version\\\":\\\"1.0.0\\\",\\\"scorer\\\":\\\"local\\\"}\",\"issuer_key_fp\":\"56d74ed2add13814\",\"signature\":\"wjH+wVKxveD1ekGT3Mh+IrXA3KiXAo0XnDsgnWbzYULMkhvFlH5g9Fd7pYPtkqexGX6MZwGIESC/SeaDR86eDg==\"},{\"body\":{\"bundle_id\":\"b_140711a5d970\",\"case_id\":\"c_7f3a19\",\"cdr_version\":\"1\",\"decision_id\":\"d_c7754db657d4\",\"decision_type\":\"recs\",\"fact_refs\":[\"acct-meera-2005-04@1\",\"acct-meera-2005-05@1\",\"acct-meera-2005-06@1\",\"acct-meera-2005-07@1\",\"acct-meera-2005-08@1\",\"acct-meera-2005-09@2\",\"acct-meera@1\"],\"inputs_digest\":\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\",\"issued_at\":\"2026-12-17T09:43:21+00:00\",\"issuer_id\":\"sudhaar-demo-lender\",\"issuer_key_fp\":\"56d74ed2add13814\",\"kind\":\"model\",\"model_sha256\":\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\",\"outcome\":\"A6\",\"parent_decision_id\":\"d_f16e16fa8953\",\"policy_sha256\":\"449f7cef33161f0449196dee3648a599e2ae118d54520a4f49bbacdeaf4e51e8\",\"policy_version\":\"v1\",\"prev_hash\":\"2d79c2628acd94811f8b042617cd538777d9a2404e613f1a9e9ca0c57b9d2853\",\"result_digest\":\"6425a4a0445236b587bb339fd02692a91be1784709052f70edab2436ba7b78a7\",\"rule_fired\":\"recs-catalogue\",\"schema_version\":\"1.0.0\",\"scorer\":\"local\"},\"body_canonical\":\"{\\\"bundle_id\\\":\\\"b_140711a5d970\\\",\\\"case_id\\\":\\\"c_7f3a19\\\",\\\"cdr_version\\\":\\\"1\\\",\\\"decision_id\\\":\\\"d_c7754db657d4\\\",\\\"decision_type\\\":\\\"recs\\\",\\\"fact_refs\\\":[\\\"acct-meera-2005-04@1\\\",\\\"acct-meera-2005-05@1\\\",\\\"acct-meera-2005-06@1\\\",\\\"acct-meera-2005-07@1\\\",\\\"acct-meera-2005-08@1\\\",\\\"acct-meera-2005-09@2\\\",\\\"acct-meera@1\\\"],\\\"inputs_digest\\\":\\\"bd5d3b3b66a302ced33d6c1072218177f0cf5547cb6f58d34e873cde676a4b67\\\",\\\"issued_at\\\":\\\"2026-12-17T09:43:21+00:00\\\",\\\"issuer_id\\\":\\\"sudhaar-demo-lender\\\",\\\"issuer_key_fp\\\":\\\"56d74ed2add13814\\\",\\\"kind\\\":\\\"model\\\",\\\"model_sha256\\\":\\\"e1927aee6cbeedeb59be4d1d48c56e53383f8134bd68296f9035a47328ded726\\\",\\\"outcome\\\":\\\"A6\\\",\\\"parent_decision_id\\\":\\\"d_f16e16fa8953\\\",\\\"policy_sha256\\\":\\\"449f7cef33161f0449196dee3648a599e2ae118d54520a4f49bbacdeaf4e51e8\\\",\\\"policy_version\\\":\\\"v1\\\",\\\"prev_hash\\\":\\\"2d79c2628acd94811f8b042617cd538777d9a2404e613f1a9e9ca0c57b9d2853\\\",\\\"result_digest\\\":\\\"6425a4a0445236b587bb339fd02692a91be1784709052f70edab2436ba7b78a7\\\",\\\"rule_fired\\\":\\\"recs-catalogue\\\",\\\"schema_version\\\":\\\"1.0.0\\\",\\\"scorer\\\":\\\"local\\\"}\",\"issuer_key_fp\":\"56d74ed2add13814\",\"signature\":\"I1XwNSsCkWmTgY+blTXYc43Rqm8xKpY1N3eMg322ySFSG+G6ktHEZd2NEeZn/WCqTQmpioFiGfIAHNaXscauAg==\"}],\"clock\":{\"days_since_submission\":0,\"note\":\"How this would apply to an Indian lender: 30 calendar days for credit information disputes, then Rs 100 per day (RBI, October 2023).\",\"resolution_limit_days\":30},\"contest\":{\"case_id\":\"c_7f3a19\",\"claim\":{\"field\":\"status\",\"value\":-1},\"contest_id\":\"ct_ad54f968912c\",\"day\":0,\"decision_id\":\"d_e447bd11eb5c\",\"evidence_refs\":[\"bank-slip-0917\"],\"from_alert_id\":\"al_8de4f0985cc3\",\"rationale\":\"Checked against the lender file.\",\"status\":\"Redecided\",\"target_id\":\"acct-meera-2005-09\",\"target_version\":1,\"type\":\"record_dispute\",\"version\":6},\"events\":[{\"actor\":\"meera\",\"at\":\"2026-12-17T09:43:21+00:00\",\"detail\":{},\"signature\":\"d3LO8SPvM5oz2OSOzkHjls5Q57mj6V0jyDyXwubDnKFuCPTqa5S5IMzY1Ltfy+U/KHM1xSV3zk+/xSEI7Iw2DA==\",\"type\":\"submitted\"},{\"actor\":\"reviewer\",\"at\":\"2026-12-17T09:43:21+00:00\",\"detail\":{},\"signature\":\"HErhLFDX37+6u3Ifq84kImbQLdhmrLHkgw4/VjImw/CVetGOglCJ0W5WMcPl/BMe0iKX4NtSnVj5ckMlXoVOCA==\",\"type\":\"opened\"},{\"actor\":\"reviewer\",\"at\":\"2026-12-17T09:43:21+00:00\",\"detail\":{\"rationale\":\"Checked against the lender file.\"},\"signature\":\"FjeYMe0LKfpLtgUTAVzzplpXM/UN/A5tBjPDnM3S0wZN45LYTU86LtNDnALSPa5uO3zRcgWobF5LvhwdTSo0BA==\",\"type\":\"verdict_request_evidence\"},{\"actor\":\"meera\",\"at\":\"2026-12-17T09:43:21+00:00\",\"detail\":{\"reference\":\"bank-slip-0917\"},\"signature\":\"FEjN5+0IU1s8x2GDJKYCJOapghPYCI42dkAPaW1g0bIO/xp7GxPAcf2O6vsc4Dn53KehanTzVi6eRmZUq6uFCw==\",\"type\":\"evidence_added\"},{\"actor\":\"reviewer\",\"at\":\"2026-12-17T09:43:21+00:00\",\"detail\":{\"rationale\":\"Checked against the lender file.\"},\"signature\":\"ULTSNBEeb7lh35DoamOlNEcwawf+/cgMHxETsFx4pxzy7nQ+P10ALuRZm625K6ulf5vckCxxOFVU3uw7wPyRBw==\",\"type\":\"verdict_accept\"},{\"actor\":\"reviewer\",\"at\":\"2026-12-17T09:43:21+00:00\",\"detail\":{\"new_decision_ids\":[\"d_041d5b1ed699\",\"d_15c1b256de95\",\"d_c7754db657d4\"]},\"signature\":\"c9Lg75MZgfqqDiut2+L0zGYxNO7srBikX8IjLQALRKN6t39XbPJQbWwee64P0klWoCCQt4m521EyhwFW/DksCw==\",\"type\":\"redecided\"}],\"issuer_key_fp\":\"56d74ed2add13814\",\"letter\":{\"en\":\"I contest a decision on my account. Please check acct-meera-2005-09 (contest ct_ad54f968912c) and tell me the result in writing.\",\"ta\":null},\"original_value\":2,\"receipt\":{\"body\":{\"alert_prediction\":{\"actual\":[{\"decision_type\":\"credit\",\"new_outcome\":\"Approve\",\"old_outcome\":\"Decline\",\"points_change\":\"-61.3403222665\"},{\"decision_type\":\"risk\",\"new_outcome\":\"Low\",\"old_outcome\":\"High\"},{\"decision_type\":\"recs\",\"new_actions\":[\"A6\"],\"new_outcome\":\"A6\",\"old_actions\":[\"A5\",\"A1\"],\"old_outcome\":\"A5, A1\"}],\"match\":true,\"predicted\":[{\"decision_type\":\"credit\",\"new_outcome\":\"Approve\",\"old_outcome\":\"Decline\",\"points_change\":\"-61.3403222665\"},{\"decision_type\":\"risk\",\"new_outcome\":\"Low\",\"old_outcome\":\"High\"},{\"decision_type\":\"recs\",\"new_actions\":[\"A6\"],\"new_outcome\":\"A6\",\"old_actions\":[\"A5\",\"A1\"],\"old_outcome\":\"A5, A1\"}]},\"confirmation_ref\":\"LENDER-2041\",\"contest_id\":\"ct_ad54f968912c\",\"field\":\"status\",\"issued_at\":\"2026-12-17T09:43:21+00:00\",\"month\":\"2005-09\",\"new_decisions\":[{\"cdr_signature\":\"JAf/0WUnQIvTkghUM1KfR4Gyl4H/mRZSCYvZe4Hn2P1ZthJfHE8c6ZwBASEss6CenFCcesHcd8ckuWgKNFvkAg==\",\"decision_id\":\"d_041d5b1ed699\"},{\"cdr_signature\":\"wjH+wVKxveD1ekGT3Mh+IrXA3KiXAo0XnDsgnWbzYULMkhvFlH5g9Fd7pYPtkqexGX6MZwGIESC/SeaDR86eDg==\",\"decision_id\":\"d_15c1b256de95\"},{\"cdr_signature\":\"I1XwNSsCkWmTgY+blTXYc43Rqm8xKpY1N3eMg322ySFSG+G6ktHEZd2NEeZn/WCqTQmpioFiGfIAHNaXscauAg==\",\"decision_id\":\"d_c7754db657d4\"}],\"new_value\":-1,\"new_version\":2,\"old_decisions\":[{\"cdr_signature\":\"FYckC2v9umWtgJ3GxKaIwSs/B8ggpeUgduYEOjqgTf9pxDyLuQJcedVQ5uoLo08vZsPURmBTGhg38JWowCXwAA==\",\"decision_id\":\"d_e447bd11eb5c\"},{\"cdr_signature\":\"PAS1tFl/0ODaghDifQNxLkBXSBPDV6JSRUkWD67UXpYAKvl9CoL4xwNCNGyD37s4ZiYCJOJ5YnZxoXv+Wr8ICA==\",\"decision_id\":\"d_ddd03716d3e7\"},{\"cdr_signature\":\"V/JFYLQ+Xg4q5r46xJ3ZGRVTDbVz2t2uZxDvUGW++IXgbucKMECyni7ycR0xXMQqILP7PHj1Jxoox++rKs96Aw==\",\"decision_id\":\"d_f16e16fa8953\"}],\"old_value\":2,\"old_version\":1,\"proof\":{\"credit\":{\"new_outcome\":\"Approve\",\"new_total_points\":\"-63.5979412814\",\"old_outcome\":\"Decline\",\"old_total_points\":\"-2.2576190150\",\"terms\":[{\"delta\":\"0.0000000000\",\"group\":\"Credit limit\",\"new_points\":\"2.2694138628\",\"old_points\":\"2.2694138628\",\"term\":\"credit_limit\"},{\"delta\":\"-3.8804627532\",\"group\":\"Payment history\",\"new_points\":\"-3.6198225330\",\"old_points\":\"0.2606402202\",\"term\":\"late_months_6m\"},{\"delta\":\"-7.9361328526\",\"group\":\"Payment history\",\"new_points\":\"-2.5526389771\",\"old_points\":\"5.3834938756\",\"term\":\"late_months_3m\"},{\"delta\":\"-13.8004859536\",\"group\":\"Payment history\",\"new_points\":\"-4.0420304354\",\"old_points\":\"9.7584555182\",\"term\":\"max_delay_6m\"},{\"delta\":\"-35.7232407070\",\"group\":\"Payment history\",\"new_points\":\"-3.7966467597\",\"old_points\":\"31.9265939473\",\"term\":\"delay_latest\"},{\"delta\":\"0.0000000000\",\"group\":\"Balance use\",\"new_points\":\"-1.5366907824\",\"old_points\":\"-1.5366907824\",\"term\":\"util_latest\"},{\"delta\":\"0.0000000000\",\"group\":\"Balance use\",\"new_points\":\"-4.3011250929\",\"old_points\":\"-4.3011250929\",\"term\":\"util_avg_6m\"},{\"delta\":\"0.0000000000\",\"group\":\"Repayment amount\",\"new_points\":\"-2.9173595357\",\"old_points\":\"-2.9173595357\",\"term\":\"pay_to_bill_5m\"},{\"delta\":\"0.0000000000\",\"group\":\"Payment history\",\"new_points\":\"-0.0889205536\",\"old_points\":\"-0.0889205536\",\"term\":\"no_use_months\"}]},\"recs\":{\"new\":[\"A6\"],\"old\":[\"A5\",\"A1\"]},\"risk\":{\"new\":{\"assumed\":[\"lgd\",\"ccf\"],\"bill\":\"32200.0000000000\",\"ccf\":\"0.5000000000\",\"ead\":\"56100.0000000000\",\"el\":\"4181.3978507184\",\"el_rate\":\"0.0522674731\",\"lgd\":\"0.7500000000\",\"limit\":\"80000.0000000000\",\"pd\":\"0.0993796281\",\"tier\":\"Low\",\"tier_cuts\":[\"0.0778157328\",\"0.1632564264\",\"0.4351274370\"]},\"old\":{\"assumed\":[\"lgd\",\"ccf\"],\"bill\":\"32200.0000000000\",\"ccf\":\"0.5000000000\",\"ead\":\"56100.0000000000\",\"el\":\"20214.8998770640\",\"el_rate\":\"0.2526862485\",\"lgd\":\"0.7500000000\",\"limit\":\"80000.0000000000\",\"pd\":\"0.4804491949\",\"tier\":\"High\",\"tier_cuts\":[\"0.0778157328\",\"0.1632564264\",\"0.4351274370\"]}},\"sentence\":{\"en\":\"Correcting September 2005 changed Payment history by -61.3 points. Your credit recommendation moved from Decline to Approve, and your illustrative expected loss went from NT$ 20,215 to NT$ 4,181 (risk tier: High to Low).\",\"ta\":null}},\"record_id\":\"acct-meera-2005-09\",\"reviewer\":\"reviewer\"},\"body_canonical\":\"{\\\"alert_prediction\\\":{\\\"actual\\\":[{\\\"decision_type\\\":\\\"credit\\\",\\\"new_outcome\\\":\\\"Approve\\\",\\\"old_outcome\\\":\\\"Decline\\\",\\\"points_change\\\":\\\"-61.3403222665\\\"},{\\\"decision_type\\\":\\\"risk\\\",\\\"new_outcome\\\":\\\"Low\\\",\\\"old_outcome\\\":\\\"High\\\"},{\\\"decision_type\\\":\\\"recs\\\",\\\"new_actions\\\":[\\\"A6\\\"],\\\"new_outcome\\\":\\\"A6\\\",\\\"old_actions\\\":[\\\"A5\\\",\\\"A1\\\"],\\\"old_outcome\\\":\\\"A5, A1\\\"}],\\\"match\\\":true,\\\"predicted\\\":[{\\\"decision_type\\\":\\\"credit\\\",\\\"new_outcome\\\":\\\"Approve\\\",\\\"old_outcome\\\":\\\"Decline\\\",\\\"points_change\\\":\\\"-61.3403222665\\\"},{\\\"decision_type\\\":\\\"risk\\\",\\\"new_outcome\\\":\\\"Low\\\",\\\"old_outcome\\\":\\\"High\\\"},{\\\"decision_type\\\":\\\"recs\\\",\\\"new_actions\\\":[\\\"A6\\\"],\\\"new_outcome\\\":\\\"A6\\\",\\\"old_actions\\\":[\\\"A5\\\",\\\"A1\\\"],\\\"old_outcome\\\":\\\"A5, A1\\\"}]},\\\"confirmation_ref\\\":\\\"LENDER-2041\\\",\\\"contest_id\\\":\\\"ct_ad54f968912c\\\",\\\"field\\\":\\\"status\\\",\\\"issued_at\\\":\\\"2026-12-17T09:43:21+00:00\\\",\\\"month\\\":\\\"2005-09\\\",\\\"new_decisions\\\":[{\\\"cdr_signature\\\":\\\"JAf/0WUnQIvTkghUM1KfR4Gyl4H/mRZSCYvZe4Hn2P1ZthJfHE8c6ZwBASEss6CenFCcesHcd8ckuWgKNFvkAg==\\\",\\\"decision_id\\\":\\\"d_041d5b1ed699\\\"},{\\\"cdr_signature\\\":\\\"wjH+wVKxveD1ekGT3Mh+IrXA3KiXAo0XnDsgnWbzYULMkhvFlH5g9Fd7pYPtkqexGX6MZwGIESC/SeaDR86eDg==\\\",\\\"decision_id\\\":\\\"d_15c1b256de95\\\"},{\\\"cdr_signature\\\":\\\"I1XwNSsCkWmTgY+blTXYc43Rqm8xKpY1N3eMg322ySFSG+G6ktHEZd2NEeZn/WCqTQmpioFiGfIAHNaXscauAg==\\\",\\\"decision_id\\\":\\\"d_c7754db657d4\\\"}],\\\"new_value\\\":-1,\\\"new_version\\\":2,\\\"old_decisions\\\":[{\\\"cdr_signature\\\":\\\"FYckC2v9umWtgJ3GxKaIwSs/B8ggpeUgduYEOjqgTf9pxDyLuQJcedVQ5uoLo08vZsPURmBTGhg38JWowCXwAA==\\\",\\\"decision_id\\\":\\\"d_e447bd11eb5c\\\"},{\\\"cdr_signature\\\":\\\"PAS1tFl/0ODaghDifQNxLkBXSBPDV6JSRUkWD67UXpYAKvl9CoL4xwNCNGyD37s4ZiYCJOJ5YnZxoXv+Wr8ICA==\\\",\\\"decision_id\\\":\\\"d_ddd03716d3e7\\\"},{\\\"cdr_signature\\\":\\\"V/JFYLQ+Xg4q5r46xJ3ZGRVTDbVz2t2uZxDvUGW++IXgbucKMECyni7ycR0xXMQqILP7PHj1Jxoox++rKs96Aw==\\\",\\\"decision_id\\\":\\\"d_f16e16fa8953\\\"}],\\\"old_value\\\":2,\\\"old_version\\\":1,\\\"proof\\\":{\\\"credit\\\":{\\\"new_outcome\\\":\\\"Approve\\\",\\\"new_total_points\\\":\\\"-63.5979412814\\\",\\\"old_outcome\\\":\\\"Decline\\\",\\\"old_total_points\\\":\\\"-2.2576190150\\\",\\\"terms\\\":[{\\\"delta\\\":\\\"0.0000000000\\\",\\\"group\\\":\\\"Credit limit\\\",\\\"new_points\\\":\\\"2.2694138628\\\",\\\"old_points\\\":\\\"2.2694138628\\\",\\\"term\\\":\\\"credit_limit\\\"},{\\\"delta\\\":\\\"-3.8804627532\\\",\\\"group\\\":\\\"Payment history\\\",\\\"new_points\\\":\\\"-3.6198225330\\\",\\\"old_points\\\":\\\"0.2606402202\\\",\\\"term\\\":\\\"late_months_6m\\\"},{\\\"delta\\\":\\\"-7.9361328526\\\",\\\"group\\\":\\\"Payment history\\\",\\\"new_points\\\":\\\"-2.5526389771\\\",\\\"old_points\\\":\\\"5.3834938756\\\",\\\"term\\\":\\\"late_months_3m\\\"},{\\\"delta\\\":\\\"-13.8004859536\\\",\\\"group\\\":\\\"Payment history\\\",\\\"new_points\\\":\\\"-4.0420304354\\\",\\\"old_points\\\":\\\"9.7584555182\\\",\\\"term\\\":\\\"max_delay_6m\\\"},{\\\"delta\\\":\\\"-35.7232407070\\\",\\\"group\\\":\\\"Payment history\\\",\\\"new_points\\\":\\\"-3.7966467597\\\",\\\"old_points\\\":\\\"31.9265939473\\\",\\\"term\\\":\\\"delay_latest\\\"},{\\\"delta\\\":\\\"0.0000000000\\\",\\\"group\\\":\\\"Balance use\\\",\\\"new_points\\\":\\\"-1.5366907824\\\",\\\"old_points\\\":\\\"-1.5366907824\\\",\\\"term\\\":\\\"util_latest\\\"},{\\\"delta\\\":\\\"0.0000000000\\\",\\\"group\\\":\\\"Balance use\\\",\\\"new_points\\\":\\\"-4.3011250929\\\",\\\"old_points\\\":\\\"-4.3011250929\\\",\\\"term\\\":\\\"util_avg_6m\\\"},{\\\"delta\\\":\\\"0.0000000000\\\",\\\"group\\\":\\\"Repayment amount\\\",\\\"new_points\\\":\\\"-2.9173595357\\\",\\\"old_points\\\":\\\"-2.9173595357\\\",\\\"term\\\":\\\"pay_to_bill_5m\\\"},{\\\"delta\\\":\\\"0.0000000000\\\",\\\"group\\\":\\\"Payment history\\\",\\\"new_points\\\":\\\"-0.0889205536\\\",\\\"old_points\\\":\\\"-0.0889205536\\\",\\\"term\\\":\\\"no_use_months\\\"}]},\\\"recs\\\":{\\\"new\\\":[\\\"A6\\\"],\\\"old\\\":[\\\"A5\\\",\\\"A1\\\"]},\\\"risk\\\":{\\\"new\\\":{\\\"assumed\\\":[\\\"lgd\\\",\\\"ccf\\\"],\\\"bill\\\":\\\"32200.0000000000\\\",\\\"ccf\\\":\\\"0.5000000000\\\",\\\"ead\\\":\\\"56100.0000000000\\\",\\\"el\\\":\\\"4181.3978507184\\\",\\\"el_rate\\\":\\\"0.0522674731\\\",\\\"lgd\\\":\\\"0.7500000000\\\",\\\"limit\\\":\\\"80000.0000000000\\\",\\\"pd\\\":\\\"0.0993796281\\\",\\\"tier\\\":\\\"Low\\\",\\\"tier_cuts\\\":[\\\"0.0778157328\\\",\\\"0.1632564264\\\",\\\"0.4351274370\\\"]},\\\"old\\\":{\\\"assumed\\\":[\\\"lgd\\\",\\\"ccf\\\"],\\\"bill\\\":\\\"32200.0000000000\\\",\\\"ccf\\\":\\\"0.5000000000\\\",\\\"ead\\\":\\\"56100.0000000000\\\",\\\"el\\\":\\\"20214.8998770640\\\",\\\"el_rate\\\":\\\"0.2526862485\\\",\\\"lgd\\\":\\\"0.7500000000\\\",\\\"limit\\\":\\\"80000.0000000000\\\",\\\"pd\\\":\\\"0.4804491949\\\",\\\"tier\\\":\\\"High\\\",\\\"tier_cuts\\\":[\\\"0.0778157328\\\",\\\"0.1632564264\\\",\\\"0.4351274370\\\"]}},\\\"sentence\\\":{\\\"en\\\":\\\"Correcting September 2005 changed Payment history by -61.3 points. Your credit recommendation moved from Decline to Approve, and your illustrative expected loss went from NT$ 20,215 to NT$ 4,181 (risk tier: High to Low).\\\",\\\"ta\\\":null}},\\\"record_id\\\":\\\"acct-meera-2005-09\\\",\\\"reviewer\\\":\\\"reviewer\\\"}\",\"issuer_key_fp\":\"56d74ed2add13814\",\"signature\":\"WJ/FDtRBBr9YhTW5x54Me80sLsHeW7quRKXc4hHZMbnLS+RFl8RULBjaYkqZecB0KJB9LRBhcKZNutkhuGaPBA==\"},\"submitted_at\":\"2026-12-17T09:43:21+00:00\"}",
+  "packet_signature": "/yOee3aiptbnqMvQXxEfic3qEoS/sJ8G2ALxExhGiiIi81kCWKzsBM+90sugUgtpfewJPn2g6ZcekfeDlm+VCQ=="
 }

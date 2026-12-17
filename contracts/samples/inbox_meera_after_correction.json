@@ -8,7 +8,7 @@
   "alerts": [],
   "decisions": [
     {
-      "decision_id": "d_dd1283529667",
+      "decision_id": "d_041d5b1ed699",
       "case_id": "c_7f3a19",
       "decision_type": "credit",
       "kind": "model",
@@ -21,14 +21,14 @@
         "source": "local",
         "request_id": null
       },
-      "verify_code": "91EAD118E7",
+      "verify_code": "ACE7BB2450",
       "signature_valid": true,
-      "issued_at": "2026-12-17T09:20:20+00:00",
+      "issued_at": "2026-12-17T09:43:21+00:00",
       "current": true,
       "flags": []
     },
     {
-      "decision_id": "d_cd23648c6712",
+      "decision_id": "d_15c1b256de95",
       "case_id": "c_7f3a19",
       "decision_type": "risk",
       "kind": "model",
@@ -41,14 +41,14 @@
         "source": "local",
         "request_id": null
       },
-      "verify_code": "4007C2A635",
+      "verify_code": "EDFA673729",
       "signature_valid": true,
-      "issued_at": "2026-12-17T09:20:20+00:00",
+      "issued_at": "2026-12-17T09:43:21+00:00",
       "current": true,
       "flags": []
     },
     {
-      "decision_id": "d_3f96aadedd3d",
+      "decision_id": "d_c7754db657d4",
       "case_id": "c_7f3a19",
       "decision_type": "recs",
       "kind": "model",
@@ -61,9 +61,9 @@
         "source": "local",
         "request_id": null
       },
-      "verify_code": "471625C356",
+      "verify_code": "35A0FA85D8",
       "signature_valid": true,
-      "issued_at": "2026-12-17T09:20:20+00:00",
+      "issued_at": "2026-12-17T09:43:21+00:00",
       "current": true,
       "flags": []
     }

@@ -77,6 +77,13 @@ def capture(rec):
     rec.call("alert", "GET", f"/alerts/{alerts[0]['alert_id']}", model="Alert")
     rec.call("verify", "GET", f"/verify/{meera['credit']['verify_code']}", None, model="VerifyResult")
 
+    ask = {"tool": "explain_decision", "decision_type": "credit", "args": {"month": None}}
+    rec.call("assistant_answer", "POST", "/assistant/ask", body={"chip": ask}, model="Answer")
+    rec.call("assistant_planted_error_blocked", "POST", "/assistant/ask", body={"chip": ask, "plant_error": True},
+             model="Answer")
+    rec.call("assistant_readonly", "POST", "/assistant/ask", body={"question": "Delete this record"}, model="Answer")
+    rec.call("health_assistant", "GET", "/health/assistant", None, model="AssistantHealth")
+
     rec.call("error_no_user", "GET", f"/statements/{credit}", None, expect=401)
     rec.call("error_reviewer_blind", "GET", f"/statements/{credit}", "reviewer", expect=403)
     rec.call("error_not_your_case", "GET", f"/statements/{credit}", "ravi", expect=404)

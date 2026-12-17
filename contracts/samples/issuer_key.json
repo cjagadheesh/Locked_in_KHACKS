@@ -1,6 +1,6 @@
 {
   "issuer_id": "sudhaar-demo-lender",
   "algorithm": "Ed25519",
-  "public_key_b64": "qC0lLHAtVqOm/NR0TOJTWETv272EcPWQkiSEOWATzEc=",
-  "fingerprint": "91031116e7c38430"
+  "public_key_b64": "9pyvDwzSZhlNS2YDm68jMdZIhuasnazPP4N3ZRBqjy8=",
+  "fingerprint": "56d74ed2add13814"
 }

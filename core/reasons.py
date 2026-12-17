@@ -60,7 +60,8 @@ def _credit_sentence(group, inputs, records):
     if group == "Payment history":
         late = [month_name(r["month"]) for r in records if r["status"] >= 1]
         if late:
-            return f"{len(late)} of your last 6 months were reported as paid late ({', '.join(late)})."
+            verb = "was" if len(late) == 1 else "were"
+            return f"{len(late)} of your last 6 months {verb} reported as paid late ({', '.join(late)})."
         return "None of your last 6 months was reported as paid late."
     if group == "Balance use":
         return (f"Your latest bill used {value['util_latest']:.0%} of your credit limit "

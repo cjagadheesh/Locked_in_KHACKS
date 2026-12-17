@@ -1,0 +1,174 @@
+{
+ "heading.credit": {
+  "en": "About your credit decision:",
+  "ta": null
+ },
+ "heading.risk": {
+  "en": "About your risk estimate:",
+  "ta": null
+ },
+ "heading.fraud": {
+  "en": "About your application check:",
+  "ta": null
+ },
+ "heading.recs": {
+  "en": "About your suggestions:",
+  "ta": null
+ },
+ "heading.month": {
+  "en": "About your {month} record:",
+  "ta": null
+ },
+ "outcome.credit.Approve": {
+  "en": "Your credit recommendation is Approve.",
+  "ta": null
+ },
+ "outcome.credit.Review": {
+  "en": "Your credit recommendation is Review: a person looks at it.",
+  "ta": null
+ },
+ "outcome.credit.Decline": {
+  "en": "Your credit recommendation is Decline. An officer must confirm it.",
+  "ta": null
+ },
+ "outcome.risk.tier": {
+  "en": "Your illustrative risk tier is {tier}, with an expected loss of NT$ {el}.",
+  "ta": null
+ },
+ "outcome.risk.missing": {
+  "en": "Risk was not assessed because a record is missing.",
+  "ta": null
+ },
+ "outcome.fraud.Allow": {
+  "en": "Your application was allowed.",
+  "ta": null
+ },
+ "outcome.fraud.Verify": {
+  "en": "Your application needs an extra check.",
+  "ta": null
+ },
+ "outcome.fraud.Hold": {
+  "en": "Your application is on hold for a quick identity check. This is not an accusation.",
+  "ta": null
+ },
+ "outcome.recs.listed": {
+  "en": "These suggestions are estimates under our model, not promises.",
+  "ta": null
+ },
+ "human.acted": {
+  "en": "A person has since acted on this: {outcome}.",
+  "ta": null
+ },
+ "reason.raises": {
+  "en": "This raises the result: {text}",
+  "ta": null
+ },
+ "reason.lowers": {
+  "en": "This lowers the result: {text}",
+  "ta": null
+ },
+ "record.late": {
+  "en": "{month}: reported as paid late. Bill NT$ {bill}, paid NT$ {paid}.",
+  "ta": null
+ },
+ "record.on_time": {
+  "en": "{month}: not reported as late. Bill NT$ {bill}, paid NT$ {paid}.",
+  "ta": null
+ },
+ "record.not_applicable": {
+  "en": "Your application check uses application fields, not monthly records. See Your data.",
+  "ta": null
+ },
+ "check.S1": {
+  "en": "{month}: the payment appears to cover the previous bill, but the month is marked late.",
+  "ta": null
+ },
+ "check.S2": {
+  "en": "{month}: the bill is negative and the month is marked late.",
+  "ta": null
+ },
+ "check.none": {
+  "en": "Our checks did not flag anything in your records.",
+  "ta": null
+ },
+ "alert.material": {
+  "en": "{month} may contain an error that matters. Only a reviewer can confirm it.",
+  "ta": null
+ },
+ "alert.minor": {
+  "en": "{month} looks inconsistent, but correcting it would not change your results.",
+  "ta": null
+ },
+ "alert.no_estimate": {
+  "en": "{month} has an unusual balance; please check it.",
+  "ta": null
+ },
+ "alert.none": {
+  "en": "You have no open alerts.",
+  "ta": null
+ },
+ "change.outcome": {
+  "en": "If it is confirmed as an error, your {type} result would change from {old} to {new}.",
+  "ta": null
+ },
+ "bias.rate": {
+  "en": "For your group ({attribute}: {group}) the {measure} was {rate}, from {n} people. A difference between groups is something to investigate, not proof.",
+  "ta": null
+ },
+ "bias.insufficient": {
+  "en": "There is insufficient data for your group ({attribute}: {group}, n = {n}).",
+  "ta": null
+ },
+ "policy.credit": {
+  "en": "Credit policy {version}: estimated risk below {review} is Approve, {decline} or more is Decline, and in between a person reviews it.",
+  "ta": null
+ },
+ "policy.fraud": {
+  "en": "Fraud policy {version}: a signal score of {verify} or more needs an extra check, and {hold} or more is held for an identity check.",
+  "ta": null
+ },
+ "policy.risk": {
+  "en": "Expected loss is the chance of a missed payment x an assumed {lgd} loss x exposure, which counts {ccf} of your unused limit.",
+  "ta": null
+ },
+ "policy.recs": {
+  "en": "Suggestions are ranked estimates under our model. At most three are shown.",
+  "ta": null
+ },
+ "contest.record": {
+  "en": "If a monthly record is wrong, open it and choose 'This record is wrong'. A reviewer checks it without seeing your result.",
+  "ta": null
+ },
+ "contest.identity": {
+  "en": "If this was you, choose 'This was me' and a person will check your identity.",
+  "ta": null
+ },
+ "contest.tier": {
+  "en": "You can also ask a person to review your risk tier.",
+  "ta": null
+ },
+ "contest.none": {
+  "en": "There is nothing to contest on this result.",
+  "ta": null
+ },
+ "contest.readonly": {
+  "en": "I cannot change, approve or delete anything.",
+  "ta": null
+ },
+ "action.listed": {
+  "en": "{rank}. {title}",
+  "ta": null
+ },
+ "action.none": {
+  "en": "There are no suggestions right now.",
+  "ta": null
+ },
+ "fallback.chips": {
+  "en": "Pick one of these questions.",
+  "ta": null
+ },
+ "fallback.safe": {
+  "en": "I could not check that answer. Open your statement, or pick one of the buttons.",
+  "ta": null
+ }
+}

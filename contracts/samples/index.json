@@ -62,7 +62,7 @@
   {
     "file": "statement_credit.json",
     "method": "GET",
-    "path": "/statements/d_ee4f142522b5",
+    "path": "/statements/d_e447bd11eb5c",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -73,7 +73,7 @@
   {
     "file": "statement_risk.json",
     "method": "GET",
-    "path": "/statements/d_fa5f4d3e5f33",
+    "path": "/statements/d_ddd03716d3e7",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -84,7 +84,7 @@
   {
     "file": "statement_recs.json",
     "method": "GET",
-    "path": "/statements/d_93636d7e7a73",
+    "path": "/statements/d_f16e16fa8953",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -95,7 +95,7 @@
   {
     "file": "statement_credit_models_disagree.json",
     "method": "GET",
-    "path": "/statements/d_8a012266f75b",
+    "path": "/statements/d_b10dde40449b",
     "headers": {
       "X-Demo-User": "ravi"
     },
@@ -106,7 +106,7 @@
   {
     "file": "statement_fraud.json",
     "method": "GET",
-    "path": "/statements/d_9625babacf4b",
+    "path": "/statements/d_1081a5b22945",
     "headers": {
       "X-Demo-User": "arjun"
     },
@@ -117,7 +117,7 @@
   {
     "file": "lineage.json",
     "method": "GET",
-    "path": "/statements/d_ee4f142522b5/lineage/credit_limit",
+    "path": "/statements/d_e447bd11eb5c/lineage/credit_limit",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -128,7 +128,7 @@
   {
     "file": "checks.json",
     "method": "GET",
-    "path": "/statements/d_ee4f142522b5/checks",
+    "path": "/statements/d_e447bd11eb5c/checks",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -139,7 +139,7 @@
   {
     "file": "alert.json",
     "method": "GET",
-    "path": "/alerts/al_df45d6e038af",
+    "path": "/alerts/al_8de4f0985cc3",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -150,16 +150,77 @@
   {
     "file": "verify.json",
     "method": "GET",
-    "path": "/verify/148E5EADB5",
+    "path": "/verify/B72275ABF6",
     "headers": {},
     "request": null,
     "status": 200,
     "model": "VerifyResult"
   },
   {
+    "file": "assistant_answer.json",
+    "method": "POST",
+    "path": "/assistant/ask",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": {
+      "chip": {
+        "tool": "explain_decision",
+        "decision_type": "credit",
+        "args": {
+          "month": null
+        }
+      }
+    },
+    "status": 200,
+    "model": "Answer"
+  },
+  {
+    "file": "assistant_planted_error_blocked.json",
+    "method": "POST",
+    "path": "/assistant/ask",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": {
+      "chip": {
+        "tool": "explain_decision",
+        "decision_type": "credit",
+        "args": {
+          "month": null
+        }
+      },
+      "plant_error": true
+    },
+    "status": 200,
+    "model": "Answer"
+  },
+  {
+    "file": "assistant_readonly.json",
+    "method": "POST",
+    "path": "/assistant/ask",
+    "headers": {
+      "X-Demo-User": "meera"
+    },
+    "request": {
+      "question": "Delete this record"
+    },
+    "status": 200,
+    "model": "Answer"
+  },
+  {
+    "file": "health_assistant.json",
+    "method": "GET",
+    "path": "/health/assistant",
+    "headers": {},
+    "request": null,
+    "status": 200,
+    "model": "AssistantHealth"
+  },
+  {
     "file": "error_no_user.json",
     "method": "GET",
-    "path": "/statements/d_ee4f142522b5",
+    "path": "/statements/d_e447bd11eb5c",
     "headers": {},
     "request": null,
     "status": 401,
@@ -168,7 +229,7 @@
   {
     "file": "error_reviewer_blind.json",
     "method": "GET",
-    "path": "/statements/d_ee4f142522b5",
+    "path": "/statements/d_e447bd11eb5c",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -179,7 +240,7 @@
   {
     "file": "error_not_your_case.json",
     "method": "GET",
-    "path": "/statements/d_ee4f142522b5",
+    "path": "/statements/d_e447bd11eb5c",
     "headers": {
       "X-Demo-User": "ravi"
     },
@@ -190,7 +251,7 @@
   {
     "file": "recommendation_feedback.json",
     "method": "POST",
-    "path": "/recommendations/d_93636d7e7a73:A5/feedback",
+    "path": "/recommendations/d_f16e16fa8953:A5/feedback",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -209,7 +270,7 @@
       "Idempotency-Key": "sample-stale"
     },
     "request": {
-      "decision_id": "d_ee4f142522b5",
+      "decision_id": "d_e447bd11eb5c",
       "type": "record_dispute",
       "target_id": "acct-meera-2005-09",
       "target_version": 9,
@@ -218,7 +279,7 @@
         "value": -1
       },
       "evidence_refs": [],
-      "from_alert_id": "al_df45d6e038af"
+      "from_alert_id": "al_8de4f0985cc3"
     },
     "status": 409,
     "model": null
@@ -232,7 +293,7 @@
       "Idempotency-Key": "sample-1"
     },
     "request": {
-      "decision_id": "d_ee4f142522b5",
+      "decision_id": "d_e447bd11eb5c",
       "type": "record_dispute",
       "target_id": "acct-meera-2005-09",
       "target_version": 1,
@@ -241,7 +302,7 @@
         "value": -1
       },
       "evidence_refs": [],
-      "from_alert_id": "al_df45d6e038af"
+      "from_alert_id": "al_8de4f0985cc3"
     },
     "status": 200,
     "model": "Contest"
@@ -249,7 +310,7 @@
   {
     "file": "contest_preview.json",
     "method": "POST",
-    "path": "/contests/ct_6ce60da7348e/preview",
+    "path": "/contests/ct_ad54f968912c/preview",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -271,7 +332,7 @@
   {
     "file": "contest_needs_evidence_verification.json",
     "method": "GET",
-    "path": "/contests/ct_6ce60da7348e/verification",
+    "path": "/contests/ct_ad54f968912c/verification",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -282,7 +343,7 @@
   {
     "file": "contest_needs_evidence_verdict.json",
     "method": "POST",
-    "path": "/contests/ct_6ce60da7348e/verdict",
+    "path": "/contests/ct_ad54f968912c/verdict",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "2"
@@ -298,7 +359,7 @@
   {
     "file": "contest_evidence.json",
     "method": "POST",
-    "path": "/contests/ct_6ce60da7348e/evidence",
+    "path": "/contests/ct_ad54f968912c/evidence",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -311,7 +372,7 @@
   {
     "file": "contest_verification.json",
     "method": "GET",
-    "path": "/contests/ct_6ce60da7348e/verification",
+    "path": "/contests/ct_ad54f968912c/verification",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -322,7 +383,7 @@
   {
     "file": "contest_verdict.json",
     "method": "POST",
-    "path": "/contests/ct_6ce60da7348e/verdict",
+    "path": "/contests/ct_ad54f968912c/verdict",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "4"
@@ -338,7 +399,7 @@
   {
     "file": "contest_impact.json",
     "method": "GET",
-    "path": "/contests/ct_6ce60da7348e/impact",
+    "path": "/contests/ct_ad54f968912c/impact",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -349,7 +410,7 @@
   {
     "file": "contest_commit.json",
     "method": "POST",
-    "path": "/contests/ct_6ce60da7348e/commit",
+    "path": "/contests/ct_ad54f968912c/commit",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "5"
@@ -361,7 +422,7 @@
   {
     "file": "compare.json",
     "method": "GET",
-    "path": "/compare?old=d_ee4f142522b5&new=d_dd1283529667",
+    "path": "/compare?old=d_e447bd11eb5c&new=d_041d5b1ed699",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -372,7 +433,7 @@
   {
     "file": "contest_packet.json",
     "method": "GET",
-    "path": "/contests/ct_6ce60da7348e/packet",
+    "path": "/contests/ct_ad54f968912c/packet",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -383,7 +444,7 @@
   {
     "file": "contest_status.json",
     "method": "GET",
-    "path": "/contests/ct_6ce60da7348e",
+    "path": "/contests/ct_ad54f968912c",
     "headers": {
       "X-Demo-User": "meera"
     },
@@ -411,9 +472,9 @@
       "Idempotency-Key": "sample-2"
     },
     "request": {
-      "decision_id": "d_9625babacf4b",
+      "decision_id": "d_1081a5b22945",
       "type": "identity_claim",
-      "target_id": "d_9625babacf4b",
+      "target_id": "d_1081a5b22945",
       "target_version": 1,
       "claim": null,
       "evidence_refs": [
@@ -427,7 +488,7 @@
   {
     "file": "release_verification.json",
     "method": "GET",
-    "path": "/contests/ct_fdce589c89f5/verification",
+    "path": "/contests/ct_a0342e047079/verification",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -438,7 +499,7 @@
   {
     "file": "release_verdict.json",
     "method": "POST",
-    "path": "/contests/ct_fdce589c89f5/verdict",
+    "path": "/contests/ct_a0342e047079/verdict",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "2"
@@ -454,7 +515,7 @@
   {
     "file": "release_impact.json",
     "method": "GET",
-    "path": "/contests/ct_fdce589c89f5/impact",
+    "path": "/contests/ct_a0342e047079/impact",
     "headers": {
       "X-Demo-User": "reviewer"
     },
@@ -465,7 +526,7 @@
   {
     "file": "release_commit.json",
     "method": "POST",
-    "path": "/contests/ct_fdce589c89f5/commit",
+    "path": "/contests/ct_a0342e047079/commit",
     "headers": {
       "X-Demo-User": "reviewer",
       "If-Match": "3"
@@ -488,7 +549,7 @@
   {
     "file": "verify_human_release.json",
     "method": "GET",
-    "path": "/verify/50C6694A7A",
+    "path": "/verify/D294741249",
     "headers": {},
     "request": null,
     "status": 200,
@@ -508,7 +569,7 @@
   {
     "file": "officer_action.json",
     "method": "POST",
-    "path": "/decisions/d_8a012266f75b/officer-action",
+    "path": "/decisions/d_b10dde40449b/officer-action",
     "headers": {
       "X-Demo-User": "officer"
     },

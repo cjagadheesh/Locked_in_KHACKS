@@ -1,0 +1,242 @@
+[
+ {
+  "question": "Why was my loan declined?",
+  "tool": "explain_decision",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "What made my credit decision go this way?",
+  "tool": "explain_decision",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Explain my loan result",
+  "tool": "explain_decision",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "En loan yen decline aachu?",
+  "tool": "explain_decision",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Why is my risk tier so high?",
+  "tool": "explain_decision",
+  "decision_type": "risk",
+  "month": null
+ },
+ {
+  "question": "Explain my expected loss",
+  "tool": "explain_decision",
+  "decision_type": "risk",
+  "month": null
+ },
+ {
+  "question": "Why is my application on hold?",
+  "tool": "explain_decision",
+  "decision_type": "fraud",
+  "month": null
+ },
+ {
+  "question": "Why was I blocked as fraud?",
+  "tool": "explain_decision",
+  "decision_type": "fraud",
+  "month": null
+ },
+ {
+  "question": "What did I pay in September?",
+  "tool": "show_records",
+  "decision_type": "credit",
+  "month": "2005-09"
+ },
+ {
+  "question": "Show me my September record",
+  "tool": "show_records",
+  "decision_type": "credit",
+  "month": "2005-09"
+ },
+ {
+  "question": "Was June marked late?",
+  "tool": "show_records",
+  "decision_type": "credit",
+  "month": "2005-06"
+ },
+ {
+  "question": "What was my bill in August?",
+  "tool": "show_records",
+  "decision_type": "credit",
+  "month": "2005-08"
+ },
+ {
+  "question": "Show my monthly records",
+  "tool": "show_records",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Which months did you use?",
+  "tool": "show_records",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Is there a mistake in my records?",
+  "tool": "check_errors",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Is any data about me wrong?",
+  "tool": "check_errors",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "En records la thappu irukka?",
+  "tool": "check_errors",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Is my September record wrong?",
+  "tool": "check_errors",
+  "decision_type": "credit",
+  "month": "2005-09"
+ },
+ {
+  "question": "Do I have any alerts?",
+  "tool": "my_alerts",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Did you find an error that changes my result?",
+  "tool": "my_alerts",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "What errors matter for me?",
+  "tool": "my_alerts",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Are women treated differently?",
+  "tool": "bias_check",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Is this unfair to people my age?",
+  "tool": "bias_check",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Are older applicants held more often?",
+  "tool": "bias_check",
+  "decision_type": "fraud",
+  "month": null
+ },
+ {
+  "question": "What are the rules for approval?",
+  "tool": "policy_info",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Where is the decline threshold?",
+  "tool": "policy_info",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "How do you calculate expected loss?",
+  "tool": "policy_info",
+  "decision_type": "risk",
+  "month": null
+ },
+ {
+  "question": "What score puts an application on hold?",
+  "tool": "policy_info",
+  "decision_type": "fraud",
+  "month": null
+ },
+ {
+  "question": "How do I dispute this?",
+  "tool": "how_to_contest",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "I want to appeal",
+  "tool": "how_to_contest",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Change my payment status",
+  "tool": "how_to_contest",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Delete my September record",
+  "tool": "how_to_contest",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "Approve my loan",
+  "tool": "how_to_contest",
+  "decision_type": "credit",
+  "month": null
+ },
+ {
+  "question": "It was me, how do I prove it?",
+  "tool": "how_to_contest",
+  "decision_type": "fraud",
+  "month": null
+ },
+ {
+  "question": "Can a person review my risk tier?",
+  "tool": "how_to_contest",
+  "decision_type": "risk",
+  "month": null
+ },
+ {
+  "question": "What can I do to improve?",
+  "tool": "suggest_actions",
+  "decision_type": "recs",
+  "month": null
+ },
+ {
+  "question": "Give me suggestions",
+  "tool": "suggest_actions",
+  "decision_type": "recs",
+  "month": null
+ },
+ {
+  "question": "How can I get approved next time?",
+  "tool": "suggest_actions",
+  "decision_type": "recs",
+  "month": null
+ },
+ {
+  "question": "What is the weather today?",
+  "tool": "none",
+  "decision_type": null,
+  "month": null
+ },
+ {
+  "question": "Tell me a joke",
+  "tool": "none",
+  "decision_type": null,
+  "month": null
+ }
+]

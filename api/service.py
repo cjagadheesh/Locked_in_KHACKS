@@ -3,9 +3,10 @@ import json, math, secrets
 from datetime import date, datetime, timezone
 
 from api import db, seed
+from api.scorer import Scorer
 from api.signer import ISSUER_ID
 from core.canonical import canonical, digest
-from core.change import alerts as find_alerts, proof, shown_actions, with_change
+from core.change import alerts as find_alerts, effects, proof, shown_actions, with_change
 from core.engine import CORE_VERSION, POINTS, SCHEMA_VERSION
 from core.multiplicity import CREDIT_GROUPS
 from core.reasons import DISCLAIMER, FIELD_LABELS, FRAUD_GROUPS, group_points, policy_line, reason_rows
@@ -45,8 +46,9 @@ def text(en):
 
 
 class Service:
-    def __init__(self, engine, signer, db_path):
+    def __init__(self, engine, signer, db_path, scorer=None):
         self.engine, self.signer, self.db_path = engine, signer, db_path
+        self.scorer = scorer or Scorer(engine)
         self.fault = None  # tests set this to fail a commit half-way
 
     def connect(self):
@@ -93,10 +95,8 @@ class Service:
                 "application": json.loads(app["fields_json"])}
 
     def run(self, inputs):
-        """The same call for a new decision and for replay."""
-        if "records" in inputs:
-            return self.engine.credit(inputs["records"], inputs["limit"], inputs["account_id"])
-        return {"fraud": self.engine.fraud(inputs["application"], inputs["application_id"])}
+        """Local core, for replay and previews."""
+        return self.scorer.local(inputs)
 
     def current(self, conn, case_id, decision_type):
         return conn.execute("SELECT * FROM decision WHERE case_id = ? AND decision_type = ? AND kind = 'model' "
@@ -164,7 +164,7 @@ class Service:
             raise ApiError(400, f"this case supports: {', '.join(allowed)}")
         with db.transaction(conn):
             inputs = self.inputs_for(conn, person)
-            results, bundle = self.run(inputs), new_id("b")
+            results, bundle = self.scorer.score(inputs), new_id("b")
             ids = [self.record_decision(conn, case_id, results[t], inputs, bundle) for t in allowed if t in types]
         self.refresh_alerts(conn, case_id)
         return ids
@@ -565,7 +565,7 @@ class Service:
                      (c["target_id"], old["version"] + 1, c["case_id"], old["month"], values["status"],
                       values["bill"], values["paid"], now()))
         inputs = self.inputs_for(conn, self.person(conn, c["case_id"]))
-        results, bundle, ids = self.run(inputs), new_id("b"), []
+        results, bundle, ids = self.scorer.score(inputs), new_id("b"), []
         for d in affected:
             result, before = results[d["decision_type"]], json.loads(d["result_json"])
             if (result["model_sha256"], result["policy_sha256"]) != (before["model_sha256"], before["policy_sha256"]):
@@ -573,7 +573,48 @@ class Service:
             ids.append(self.record_decision(conn, c["case_id"], result, inputs, bundle, d["decision_id"]))
             if self.fault:
                 self.fault()
+        self.write_receipt(conn, c, old, values, affected, ids)
         return ids
+
+    def write_receipt(self, conn, c, old_record, values, affected, new_ids):
+        """The signed Correction Impact Proof (plan §10.7). Call inside the commit transaction."""
+        claim = json.loads(c["claim_json"])
+        before = {d["decision_type"]: json.loads(d["result_json"]) for d in affected}
+        rows = [self.row(conn, "decision", "decision_id", i, "decision") for i in new_ids]
+        after = {d["decision_type"]: json.loads(d["result_json"]) for d in rows}
+        complete = set(CREDIT_TYPES) <= set(before) and set(CREDIT_TYPES) <= set(after)
+        link = lambda i: {"decision_id": i, "cdr_signature": self.cdr(conn, i)["signature"]}
+        prediction = None
+        if c["from_alert_id"] and complete:
+            alert = json.loads(self.row(conn, "alert", "alert_id", c["from_alert_id"], "alert")["body_json"])
+            actual = effects(before, after)
+            key = lambda items: [(e["decision_type"], e["new_outcome"], e.get("new_actions")) for e in items]
+            prediction = {"predicted": alert["effects"], "actual": actual,
+                          "match": key(alert["effects"]) == key(actual)}
+        body = {"contest_id": c["contest_id"], "record_id": c["target_id"], "month": old_record["month"],
+                "field": claim["field"], "old_value": old_record[claim["field"]], "new_value": values[claim["field"]],
+                "old_version": old_record["version"], "new_version": old_record["version"] + 1,
+                "reviewer": c["reviewer"], "confirmation_ref": c["confirmation_ref"],
+                "old_decisions": [link(d["decision_id"]) for d in affected],
+                "new_decisions": [link(i) for i in new_ids],
+                "proof": proof(before, after, old_record["month"]) if complete else None,
+                "alert_prediction": prediction, "issued_at": now()}
+        signed = canonical(body)
+        conn.execute("INSERT INTO receipt VALUES (?,?,?,?,?)",
+                     (c["contest_id"], json.dumps(body), signed.decode(), self.signer.sign(signed),
+                      self.signer.fingerprint))
+
+    def receipt(self, conn, contest_id):
+        r = conn.execute("SELECT * FROM receipt WHERE contest_id = ?", (contest_id,)).fetchone()
+        return r and {"body": json.loads(r["body_json"]), "body_canonical": r["body_canonical"],
+                      "signature": r["signature"], "issuer_key_fp": r["issuer_key_fp"]}
+
+    def receipt_for(self, conn, new_decision_id):
+        for c in conn.execute("SELECT contest_id, new_decisions_json FROM contest "
+                              "WHERE status = 'Redecided'").fetchall():
+            if new_decision_id in json.loads(c["new_decisions_json"]):
+                return self.receipt(conn, c["contest_id"])
+        return None
 
     def human_decision(self, conn, parent, outcome, record):
         """A person's action as its own signed decision, linked to the model decision it acted on."""
@@ -708,7 +749,7 @@ class Service:
         if not changed:
             raise ApiError(409, "no record differs between these decisions")
         return {"old_decision_id": old_id, "new_decision_id": new_id_,
-                "proof": proof(before, after, changed[0]["month"])}
+                "proof": proof(before, after, changed[0]["month"]), "receipt": self.receipt_for(conn, new_id_)}
 
     def update_packet(self, conn, contest_id):
         c = self.contest(conn, contest_id)
@@ -717,7 +758,16 @@ class Service:
                    "signature": e["signature"]} for e in
                   conn.execute("SELECT * FROM audit_event WHERE contest_id = ? ORDER BY id", (contest_id,))]
         view = self.contest_view(c)
-        body = {"contest": view, "cdrs": [self.cdr(conn, i) for i in ids], "events": events,
+        original = alert = None
+        if c["type"] == "record_dispute":
+            record = conn.execute("SELECT * FROM credit_record WHERE record_id = ? AND version = ?",
+                                  (c["target_id"], c["target_version"])).fetchone()
+            original = record[json.loads(c["claim_json"])["field"]]
+        if c["from_alert_id"]:  # the person's copy only; reviewers cannot read packets
+            alert = self.alert_view(self.row(conn, "alert", "alert_id", c["from_alert_id"], "alert"))
+        body = {"contest": view, "submitted_at": c["created_at"], "original_value": original, "alert": alert,
+                "receipt": self.receipt(conn, contest_id), "cdrs": [self.cdr(conn, i) for i in ids],
+                "events": events,
                 "clock": {"days_since_submission": view["day"], "resolution_limit_days": 30,
                           "note": "How this would apply to an Indian lender: 30 calendar days for credit "
                                   "information disputes, then Rs 100 per day (RBI, October 2023)."},
@@ -738,5 +788,5 @@ class Service:
         return {**body, "packet_canonical": canonical(body).decode(), "packet_signature": r["signature"]}
 
     def health(self):
-        return {"source": "local", "decision_core_version": CORE_VERSION, "models": self.engine.model_sha,
+        return {"source": self.scorer.last, "decision_core_version": CORE_VERSION, "models": self.engine.model_sha,
                 "policies": self.engine.policy_sha}

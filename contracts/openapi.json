@@ -64,6 +64,80 @@
         }
       }
     },
+    "/health/assistant": {
+      "get": {
+        "summary": "Assistant Health",
+        "operationId": "assistant_health_health_assistant_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantHealth"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/ask": {
+      "post": {
+        "summary": "Ask",
+        "operationId": "ask_assistant_ask_post",
+        "parameters": [
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/cases/{case_id}/inbox": {
       "get": {
         "summary": "Inbox",
@@ -842,6 +916,7 @@
     "/contests/{contest_id}/packet": {
       "get": {
         "summary": "Packet",
+        "description": "?format=print gives the printable page.",
         "operationId": "packet_contests__contest_id__packet_get",
         "parameters": [
           {
@@ -851,6 +926,16 @@
             "schema": {
               "type": "string",
               "title": "Contest Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "json",
+              "title": "Format"
             }
           },
           {
@@ -1554,6 +1639,118 @@
         ],
         "title": "Alert"
       },
+      "Answer": {
+        "properties": {
+          "tier": {
+            "type": "integer",
+            "title": "Tier",
+            "description": "1 local model chose the tool; 3 buttons and templates."
+          },
+          "heading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentences": {
+            "items": {
+              "$ref": "#/components/schemas/Sentence"
+            },
+            "type": "array",
+            "title": "Sentences"
+          },
+          "chips": {
+            "items": {
+              "$ref": "#/components/schemas/Chip"
+            },
+            "type": "array",
+            "title": "Chips"
+          },
+          "drawer": {
+            "$ref": "#/components/schemas/Drawer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tier",
+          "heading",
+          "sentences",
+          "chips",
+          "drawer"
+        ],
+        "title": "Answer"
+      },
+      "AskRequest": {
+        "properties": {
+          "question": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "chip": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChipCall"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plant_error": {
+            "type": "boolean",
+            "title": "Plant Error",
+            "description": "The labelled test button: corrupts one value to show the block.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AskRequest"
+      },
+      "AssistantHealth": {
+        "properties": {
+          "reachable": {
+            "type": "boolean",
+            "title": "Reachable"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "last_latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Latency Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reachable",
+          "model",
+          "last_latency_ms"
+        ],
+        "title": "AssistantHealth"
+      },
       "Bar": {
         "properties": {
           "group": {
@@ -1792,6 +1989,88 @@
         ],
         "title": "Checks"
       },
+      "Chip": {
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "tool": {
+            "type": "string",
+            "enum": [
+              "explain_decision",
+              "show_records",
+              "check_errors",
+              "my_alerts",
+              "bias_check",
+              "policy_info",
+              "how_to_contest",
+              "suggest_actions"
+            ],
+            "title": "Tool"
+          },
+          "decision_type": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "risk",
+              "fraud",
+              "recs"
+            ],
+            "title": "Decision Type"
+          },
+          "args": {
+            "$ref": "#/components/schemas/ToolArgs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "tool",
+          "decision_type",
+          "args"
+        ],
+        "title": "Chip"
+      },
+      "ChipCall": {
+        "properties": {
+          "tool": {
+            "type": "string",
+            "enum": [
+              "explain_decision",
+              "show_records",
+              "check_errors",
+              "my_alerts",
+              "bias_check",
+              "policy_info",
+              "how_to_contest",
+              "suggest_actions"
+            ],
+            "title": "Tool"
+          },
+          "decision_type": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "risk",
+              "fraud",
+              "recs"
+            ],
+            "title": "Decision Type"
+          },
+          "args": {
+            "$ref": "#/components/schemas/ToolArgs",
+            "default": {}
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tool",
+          "decision_type"
+        ],
+        "title": "ChipCall"
+      },
       "Claim": {
         "properties": {
           "field": {
@@ -1880,6 +2159,17 @@
           },
           "proof": {
             "$ref": "#/components/schemas/Proof"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Signed"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Signed Correction Impact Proof. Null for reviewers."
           }
         },
         "additionalProperties": false,
@@ -2235,6 +2525,66 @@
           "types"
         ],
         "title": "DecisionRequest"
+      },
+      "Drawer": {
+        "properties": {
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "tool_call": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Call"
+          },
+          "facts": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Facts"
+          },
+          "template_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Template Ids"
+          },
+          "fill_check": {
+            "$ref": "#/components/schemas/VerifyLine"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "tool_call",
+          "facts",
+          "template_ids",
+          "fill_check",
+          "note"
+        ],
+        "title": "Drawer"
       },
       "Effect": {
         "properties": {
@@ -2892,6 +3242,47 @@
           "contest": {
             "$ref": "#/components/schemas/Contest"
           },
+          "submitted_at": {
+            "type": "string",
+            "title": "Submitted At"
+          },
+          "original_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Value"
+          },
+          "alert": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alert"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Signed"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cdrs": {
             "items": {
               "$ref": "#/components/schemas/CDR"
@@ -2932,6 +3323,10 @@
         "type": "object",
         "required": [
           "contest",
+          "submitted_at",
+          "original_value",
+          "alert",
+          "receipt",
           "cdrs",
           "events",
           "clock",
@@ -3318,6 +3713,55 @@
         ],
         "title": "SecondOpinion"
       },
+      "Sentence": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "template_id",
+          "text"
+        ],
+        "title": "Sentence"
+      },
+      "Signed": {
+        "properties": {
+          "body": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Body"
+          },
+          "body_canonical": {
+            "type": "string",
+            "title": "Body Canonical",
+            "description": "The exact UTF-8 bytes that were signed."
+          },
+          "signature": {
+            "type": "string",
+            "title": "Signature"
+          },
+          "issuer_key_fp": {
+            "type": "string",
+            "title": "Issuer Key Fp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body",
+          "body_canonical",
+          "signature",
+          "issuer_key_fp"
+        ],
+        "title": "Signed"
+      },
       "Statement": {
         "properties": {
           "header": {
@@ -3406,6 +3850,24 @@
           "en"
         ],
         "title": "Text"
+      },
+      "ToolArgs": {
+        "properties": {
+          "month": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Month"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ToolArgs"
       },
       "ValidationError": {
         "properties": {

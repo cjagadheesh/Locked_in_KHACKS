@@ -1,0 +1,178 @@
+{
+  "tier": 3,
+  "heading": {
+    "en": "About your credit decision:",
+    "ta": null
+  },
+  "sentences": [
+    {
+      "template_id": "outcome.credit.Decline",
+      "text": {
+        "en": "Your credit recommendation is Decline. An officer must confirm it.",
+        "ta": null
+      }
+    },
+    {
+      "template_id": "reason.raises",
+      "text": {
+        "en": "This raises the result: 1 of your last 6 months was reported as paid late (September 2005).",
+        "ta": null
+      }
+    },
+    {
+      "template_id": "reason.raises",
+      "text": {
+        "en": "This raises the result: Your credit limit is NT$ 80,000.",
+        "ta": null
+      }
+    },
+    {
+      "template_id": "reason.lowers",
+      "text": {
+        "en": "This lowers the result: Your latest bill used 40% of your credit limit (six-month average 38%).",
+        "ta": null
+      }
+    }
+  ],
+  "chips": [
+    {
+      "label": {
+        "en": "Why this result?",
+        "ta": null
+      },
+      "tool": "explain_decision",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "Show my records",
+        "ta": null
+      },
+      "tool": "show_records",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "Is anything wrong in my records?",
+        "ta": null
+      },
+      "tool": "check_errors",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "Do I have alerts?",
+        "ta": null
+      },
+      "tool": "my_alerts",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "How are people like me treated?",
+        "ta": null
+      },
+      "tool": "bias_check",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "What are the rules?",
+        "ta": null
+      },
+      "tool": "policy_info",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "How do I contest this?",
+        "ta": null
+      },
+      "tool": "how_to_contest",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "What can I do?",
+        "ta": null
+      },
+      "tool": "suggest_actions",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    }
+  ],
+  "drawer": {
+    "question": null,
+    "tool_call": {
+      "tool": "explain_decision",
+      "decision_type": "credit",
+      "month": null
+    },
+    "facts": [
+      {
+        "id": "d_e447bd11eb5c",
+        "kind": "outcome.credit",
+        "value": "Decline",
+        "values": {}
+      },
+      {
+        "id": "d_e447bd11eb5c.credit.payment_history",
+        "kind": "reason",
+        "value": "raises",
+        "values": {
+          "text": "1 of your last 6 months was reported as paid late (September 2005)."
+        }
+      },
+      {
+        "id": "d_e447bd11eb5c.credit.credit_limit",
+        "kind": "reason",
+        "value": "raises",
+        "values": {
+          "text": "Your credit limit is NT$ 80,000."
+        }
+      },
+      {
+        "id": "d_e447bd11eb5c.credit.balance_use",
+        "kind": "reason",
+        "value": "lowers",
+        "values": {
+          "text": "Your latest bill used 40% of your credit limit (six-month average 38%)."
+        }
+      }
+    ],
+    "template_ids": [
+      "outcome.credit.Decline",
+      "reason.raises",
+      "reason.raises",
+      "reason.lowers"
+    ],
+    "fill_check": {
+      "ok": true,
+      "detail": "4 sentences match their facts."
+    },
+    "note": "Chosen with a button."
+  }
+}

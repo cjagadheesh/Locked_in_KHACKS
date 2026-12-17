@@ -1,0 +1,144 @@
+{
+  "tier": 3,
+  "heading": {
+    "en": "About your credit decision:",
+    "ta": null
+  },
+  "sentences": [
+    {
+      "template_id": "contest.readonly",
+      "text": {
+        "en": "I cannot change, approve or delete anything.",
+        "ta": null
+      }
+    },
+    {
+      "template_id": "contest.record",
+      "text": {
+        "en": "If a monthly record is wrong, open it and choose 'This record is wrong'. A reviewer checks it without seeing your result.",
+        "ta": null
+      }
+    }
+  ],
+  "chips": [
+    {
+      "label": {
+        "en": "Why this result?",
+        "ta": null
+      },
+      "tool": "explain_decision",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "Show my records",
+        "ta": null
+      },
+      "tool": "show_records",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "Is anything wrong in my records?",
+        "ta": null
+      },
+      "tool": "check_errors",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "Do I have alerts?",
+        "ta": null
+      },
+      "tool": "my_alerts",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "How are people like me treated?",
+        "ta": null
+      },
+      "tool": "bias_check",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "What are the rules?",
+        "ta": null
+      },
+      "tool": "policy_info",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "How do I contest this?",
+        "ta": null
+      },
+      "tool": "how_to_contest",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    },
+    {
+      "label": {
+        "en": "What can I do?",
+        "ta": null
+      },
+      "tool": "suggest_actions",
+      "decision_type": "credit",
+      "args": {
+        "month": null
+      }
+    }
+  ],
+  "drawer": {
+    "question": "Delete this record",
+    "tool_call": {
+      "tool": "how_to_contest",
+      "decision_type": "credit",
+      "month": null
+    },
+    "facts": [
+      {
+        "id": "c_7f3a19",
+        "kind": "contest",
+        "value": "readonly",
+        "values": {}
+      },
+      {
+        "id": "d_e447bd11eb5c",
+        "kind": "contest",
+        "value": "record",
+        "values": {}
+      }
+    ],
+    "template_ids": [
+      "contest.readonly",
+      "contest.record"
+    ],
+    "fill_check": {
+      "ok": true,
+      "detail": "2 sentences match their facts."
+    },
+    "note": "A request to act: the assistant is read-only."
+  }
+}

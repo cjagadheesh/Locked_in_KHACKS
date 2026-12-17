@@ -36,11 +36,13 @@ CREATE TABLE IF NOT EXISTS recommendation_feedback(decision_id TEXT, action_id T
   PRIMARY KEY(decision_id, action_id));
 CREATE TABLE IF NOT EXISTS packet(contest_id TEXT, revision INTEGER, body_canonical TEXT, signature TEXT,
   created_at TEXT, PRIMARY KEY(contest_id, revision));
+CREATE TABLE IF NOT EXISTS receipt(contest_id TEXT PRIMARY KEY, body_json TEXT, body_canonical TEXT, signature TEXT,
+  issuer_key_fp TEXT);
 CREATE TABLE IF NOT EXISTS audit_event(id INTEGER PRIMARY KEY AUTOINCREMENT, contest_id TEXT, type TEXT,
   actor TEXT, at TEXT, detail_json TEXT, signature TEXT);
 """
 
-_INSERT_ONLY = ["decision", "cdr", "fact_use", "review", "packet", "audit_event"]
+_INSERT_ONLY = ["decision", "cdr", "fact_use", "review", "packet", "audit_event", "receipt"]
 _FROZEN_COLUMNS = {"credit_record": "record_id, version, case_id, month, status, bill, paid",
                    "fraud_application": "application_id, version, case_id, fields_json"}
 

@@ -1,5 +1,5 @@
 {
-  "decision_id": "d_59926baa3860",
+  "decision_id": "d_efb63ad945f1",
   "case_id": "c_2b8e44",
   "decision_type": "credit",
   "kind": "human",
@@ -12,9 +12,9 @@
     "source": "local",
     "request_id": null
   },
-  "verify_code": "5AD39CAF0C",
+  "verify_code": "3F6269D950",
   "signature_valid": true,
-  "issued_at": "2026-12-17T09:20:20+00:00",
+  "issued_at": "2026-12-17T09:43:21+00:00",
   "current": true,
   "flags": []
 }

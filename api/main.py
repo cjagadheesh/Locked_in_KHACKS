@@ -8,12 +8,15 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from api import schemas as s
 from api import seed
-from api.service import ApiError, Service
+from api.packet_page import render
+from api.service import ApiError, Service, day_count
 from api.signer import ISSUER_ID, Signer
+from assistant import router
+from assistant.answer import Assistant
 from core.engine import Engine
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +57,15 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
         return service
 
     app.state.build = svc
+    assistant = None
+
+    def helper():
+        nonlocal assistant
+        if assistant is None:
+            assistant = app.state.assistant = Assistant(svc())
+        return assistant
+
+    app.state.helper = helper
 
     def conn():
         c = svc().connect()
@@ -101,6 +113,18 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
     @app.get("/health/scorer", response_model=s.Health)
     def health():
         return svc().health()
+
+    @app.get("/health/assistant", response_model=s.AssistantHealth)
+    def assistant_health():
+        return {"reachable": router.reachable(), "model": router.MODEL,
+                "last_latency_ms": helper().last_latency_ms}
+
+    @app.post("/assistant/ask", response_model=s.Answer)
+    def ask(body: s.AskRequest, u=Depends(user)):
+        role(u, "person")
+        if bool(body.question and body.question.strip()) == bool(body.chip):
+            raise ApiError(400, "send a question or a chip")
+        return helper().ask(u.case_id, body.question, body.chip and body.chip.model_dump(), body.plant_error)
 
     # ---- person and officer
     @app.get("/cases/{case_id}/inbox", response_model=s.Inbox)
@@ -182,10 +206,13 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
         contest_row(c, u, contest_id)
         return svc().preview(c, contest_id)
 
-    @app.get("/contests/{contest_id}/packet", response_model=s.Packet)
-    def packet(contest_id: str, u=Depends(user), c=Depends(conn)):
+    # exclude_unset: the fields served must be exactly the fields signed
+    @app.get("/contests/{contest_id}/packet", response_model=s.Packet, response_model_exclude_unset=True)
+    def packet(contest_id: str, format: str = "json", u=Depends(user), c=Depends(conn)):
+        """?format=print gives the printable page."""
         contest_row(c, u, contest_id, "officer")
-        return svc().packet(c, contest_id)
+        body = svc().packet(c, contest_id)
+        return HTMLResponse(render(body, day_count(body["submitted_at"]))) if format == "print" else body
 
     @app.get("/contests/{contest_id}/verification", response_model=s.Verification)
     def verification(contest_id: str, u=Depends(user), c=Depends(conn)):
@@ -235,7 +262,9 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None):
                 raise ApiError(403, "available only after your verdict")
         else:
             owns(u, decision_case(c, new), "officer")
-        return svc().compare(c, old, new)
+        out = svc().compare(c, old, new)
+        # the receipt says whether an alert predicted the change; a reviewer never learns that
+        return {**out, "receipt": None} if u.role == "reviewer" else out
 
     return app
 
