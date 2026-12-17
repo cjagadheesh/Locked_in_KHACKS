@@ -308,10 +308,26 @@ def dispute_queue(u=Depends(roles("reviewer"))):
     return send("GET", "/contests", employee_actor(u))
 
 
-@staff.get("/disputes/{dispute_id}/verification", openapi_extra=upstream("GET /contests/{contest_id}/verification"))
+class BlindVerification(Strict):
+    contest_id: str
+    type: str
+    status: str
+    version: int
+    day: int
+    field: Optional[str]
+    recorded_value: Optional[float | str]
+    claimed_value: Optional[float | str]
+    facts: dict[str, float | str | bool | None]
+    evidence_count: int
+
+
+@staff.get("/disputes/{dispute_id}/verification", response_model=BlindVerification)
 def verification(dispute_id: str, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
     log(db, u, "ReTrace dispute opened", "dispute", dispute_id)
-    return send("GET", f"/contests/{safe(dispute_id)}/verification", employee_actor(u))
+    result = retrace_client.client().call("GET", f"/contests/{safe(dispute_id)}/verification", employee_actor(u)).json()
+    # Target ids and evidence references may contain identity. Only disclose an explicit facts allowlist.
+    allowed_facts = ("month", "status", "bill", "paid", "previous_month_bill", "phone_home_valid", "phone_mobile_valid", "email_is_free")
+    return {key: result.get(key) for key in ("contest_id", "type", "status", "version", "day", "field", "recorded_value", "claimed_value")} | {"facts": {key: result["facts"][key] for key in allowed_facts if key in result.get("facts", {})}, "evidence_count": len(result.get("evidence_refs") or [])}
 
 
 FIELDS = {"status": "repayment_status", "bill": "bill", "paid": "payment"}  # ReTrace's names: ours
@@ -381,17 +397,36 @@ class Verdict(BaseModel):
     confirmation_ref: Optional[str] = Field(None, max_length=80)
 
 
-@staff.post("/disputes/{dispute_id}/verdict", openapi_extra=upstream("POST /contests/{contest_id}/verdict"))
+class BlindVerdict(Strict):
+    contest_id: str
+    type: str
+    status: str
+    version: int
+    day: int
+    from_alert_id: None = None
+
+
+@staff.post("/disputes/{dispute_id}/verdict", response_model=BlindVerdict)
 def verdict(dispute_id: str, body: Verdict, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
-    out = send("POST", f"/contests/{safe(dispute_id)}/verdict", employee_actor(u),
-               json=body.model_dump(exclude={"version"}), headers={"If-Match": str(body.version)})
+    out = retrace_client.client().call("POST", f"/contests/{safe(dispute_id)}/verdict", employee_actor(u),
+               json=body.model_dump(exclude={"version"}), headers={"If-Match": str(body.version)}).json()
     log(db, u, "ReTrace dispute verdict", "dispute", dispute_id, body.verdict)
-    return out
+    return {key: out.get(key) for key in ("contest_id", "type", "status", "version", "day")} | {"from_alert_id": None}
+
+
+def require_own_acceptance(db, reviewer, dispute_id):
+    # ReTrace gates impact on an accepted contest, but an individual reviewer must have
+    # submitted that verdict before any impact is released to that reviewer.
+    accepted = db.query(Audit).filter_by(employee_id=reviewer.id, action="ReTrace dispute verdict",
+                                         entity="dispute", entity_id=dispute_id, details="accept").first()
+    if not accepted:
+        raise HTTPException(403, "Impact is available only after your accepting verdict")
 
 
 @staff.get("/disputes/{dispute_id}/impact", openapi_extra=upstream("GET /contests/{contest_id}/impact"))
-def impact(dispute_id: str, u=Depends(roles("reviewer"))):
-    """ReTrace answers only between an accepting verdict and the commit."""
+def impact(dispute_id: str, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
+    """A reviewer sees impact only after their own accepting verdict."""
+    require_own_acceptance(db, u, dispute_id)
     return send("GET", f"/contests/{safe(dispute_id)}/impact", employee_actor(u))
 
 
@@ -403,6 +438,7 @@ class Commit(BaseModel):
             openapi_extra=upstream("POST /contests/{contest_id}/commit", bank_records="synchronized|pending|conflict"))
 def commit(dispute_id: str, body: Commit, db: Session = Depends(getdb), u=Depends(roles("reviewer"))):
     """ReTrace corrects the record and decides again; then the correction is copied into the bank's records."""
+    require_own_acceptance(db, u, dispute_id)
     api = retrace_client.client()
     case_id = api.call("GET", f"/contests/{safe(dispute_id)}", SYSTEM).json()["case_id"]
     link = db.query(RetraceLink).filter_by(case_id=case_id).first()

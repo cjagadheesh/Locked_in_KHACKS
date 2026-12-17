@@ -49,7 +49,7 @@ def test_opening_and_blind_reviewer():
  assert 'incomplete' in client.get('/api/fraud-applications/'+str(response.json()['id'])+'/model-input').json()['contract_status']
  login('reviewer'); assert client.get('/api/customers').status_code==403
  assert client.get('/api/account-applications').status_code==403
- assert all(a['status']=='Under review' for a in client.get('/api/credit-applications').json())
+ assert client.get('/api/credit-applications').status_code==403
 
 def test_origin_protection():
  assert client.post('/api/auth/login',json={'username':'admin','password':'MintzsDemo123!'},headers={'origin':'https://example.com'}).status_code==403

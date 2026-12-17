@@ -209,9 +209,8 @@ def correct(rid:int,body:Correction,db:Session=Depends(getdb),u=Depends(roles('a
  db.add(Version(old_record_id=old.id,new_record_id=new.id,reason=body.reason,employee_id=u.id,created_at=now())); db.add(Audit(employee_id=u.id,action='Financial record corrected',entity='customer',entity_id=old.customer_id,details=body.reason,created_at=now())); db.commit(); return serialize(new)
 class Loan(BaseModel): customer_id:str; amount:float=Field(gt=0); purpose:str=Field(min_length=3,max_length=200); tenure:int=Field(gt=0,le=360); consent:bool
 @app.get('/api/credit-applications')
-def loans(db:Session=Depends(getdb),u=Depends(current)):
+def loans(db:Session=Depends(getdb),u=Depends(roles('admin','officer','auditor'))):
  log(db,u,'Credit applications accessed','application')
- if u.role=='reviewer': return [{'id':a.id,'customer_id':a.customer_id,'amount':a.amount,'purpose':a.purpose,'tenure':a.tenure,'application_date':a.application_date,'status':'Under review'} for a in db.query(CreditApplication).all()]
  return [dict(serialize(a),customer_name=db.get(Customer,a.customer_id).name) for a in db.query(CreditApplication).order_by(CreditApplication.id.desc())]
 @app.post('/api/credit-applications')
 def create_loan(b:Loan,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):

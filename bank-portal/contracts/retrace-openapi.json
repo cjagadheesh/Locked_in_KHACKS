@@ -1602,7 +1602,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ReTrace.Verification"
+         "$ref": "#/components/schemas/BlindVerification"
         }
        }
       }
@@ -1688,7 +1688,6 @@
       }
      }
     },
-    "x-retrace-operation": "GET /contests/{contest_id}/verification",
     "x-roles": [
      "reviewer"
     ],
@@ -1854,7 +1853,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ReTrace.Contest"
+         "$ref": "#/components/schemas/BlindVerdict"
         }
        }
       }
@@ -1940,7 +1939,6 @@
       }
      }
     },
-    "x-retrace-operation": "POST /contests/{contest_id}/verdict",
     "x-roles": [
      "reviewer"
     ],
@@ -1957,7 +1955,7 @@
      "ReTrace (staff)"
     ],
     "summary": "Impact",
-    "description": "ReTrace answers only between an accepting verdict and the commit.",
+    "description": "A reviewer sees impact only after their own accepting verdict.",
     "operationId": "impact_api_retrace_disputes__dispute_id__impact_get",
     "parameters": [
      {
@@ -4963,6 +4961,146 @@
     ],
     "title": "BankStatement"
    },
+   "BlindVerdict": {
+    "properties": {
+     "contest_id": {
+      "type": "string",
+      "title": "Contest Id"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "day": {
+      "type": "integer",
+      "title": "Day"
+     },
+     "from_alert_id": {
+      "type": "null",
+      "title": "From Alert Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "contest_id",
+     "type",
+     "status",
+     "version",
+     "day"
+    ],
+    "title": "BlindVerdict"
+   },
+   "BlindVerification": {
+    "properties": {
+     "contest_id": {
+      "type": "string",
+      "title": "Contest Id"
+     },
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "day": {
+      "type": "integer",
+      "title": "Day"
+     },
+     "field": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Field"
+     },
+     "recorded_value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded Value"
+     },
+     "claimed_value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Claimed Value"
+     },
+     "facts": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Facts"
+     },
+     "evidence_count": {
+      "type": "integer",
+      "title": "Evidence Count"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "contest_id",
+     "type",
+     "status",
+     "version",
+     "day",
+     "field",
+     "recorded_value",
+     "claimed_value",
+     "facts",
+     "evidence_count"
+    ],
+    "title": "BlindVerification"
+   },
    "CaseRow": {
     "properties": {
      "customer_id": {
@@ -7487,138 +7625,6 @@
     "additionalProperties": false,
     "type": "object",
     "title": "ToolArgs"
-   },
-   "ReTrace.Verification": {
-    "properties": {
-     "contest_id": {
-      "type": "string",
-      "title": "Contest Id"
-     },
-     "type": {
-      "type": "string",
-      "enum": [
-       "record_dispute",
-       "identity_claim",
-       "tier_review"
-      ],
-      "title": "Type"
-     },
-     "status": {
-      "type": "string",
-      "enum": [
-       "Submitted",
-       "UnderReview",
-       "NeedsEvidence",
-       "Rejected",
-       "Accepted",
-       "Redecided",
-       "Released",
-       "Reviewed"
-      ],
-      "title": "Status"
-     },
-     "version": {
-      "type": "integer",
-      "title": "Version"
-     },
-     "day": {
-      "type": "integer",
-      "title": "Day"
-     },
-     "target_id": {
-      "type": "string",
-      "title": "Target Id"
-     },
-     "field": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Field"
-     },
-     "recorded_value": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "integer"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Recorded Value"
-     },
-     "claimed_value": {
-      "anyOf": [
-       {
-        "type": "number"
-       },
-       {
-        "type": "integer"
-       },
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Claimed Value"
-     },
-     "evidence_refs": {
-      "items": {
-       "type": "string"
-      },
-      "type": "array",
-      "title": "Evidence Refs"
-     },
-     "facts": {
-      "additionalProperties": {
-       "anyOf": [
-        {
-         "type": "number"
-        },
-        {
-         "type": "integer"
-        },
-        {
-         "type": "string"
-        },
-        {
-         "type": "null"
-        }
-       ]
-      },
-      "type": "object",
-      "title": "Facts"
-     }
-    },
-    "additionalProperties": false,
-    "type": "object",
-    "required": [
-     "contest_id",
-     "type",
-     "status",
-     "version",
-     "day",
-     "target_id",
-     "field",
-     "recorded_value",
-     "claimed_value",
-     "evidence_refs",
-     "facts"
-    ],
-    "title": "Verification",
-    "description": "Facts only. No score, points, reasons, outcome, tier, alert or impact."
    },
    "ReTrace.VerifyLine": {
     "properties": {

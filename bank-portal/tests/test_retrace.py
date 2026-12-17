@@ -40,7 +40,12 @@ class FakeRetrace:
             return httpx.Response(200, json={"contest_id": path.split("/")[2], "status": "Redecided", "version": 4,
                                              "new_decision_ids": ["d_1"]})
         if path.startswith("/contests/") and path.endswith("/verification"):
-            return httpx.Response(200, json={"field": self.disputed[1], "facts": {"month": self.disputed[0]}})
+            return httpx.Response(200, json={"contest_id": path.split("/")[2], "type": self.type,
+                "status": self.status, "version": 1, "day": 0, "field": self.disputed[1],
+                "recorded_value": 0, "claimed_value": 1, "facts": {"month": self.disputed[0]}})
+        if path.startswith("/contests/") and path.endswith("/verdict"):
+            return httpx.Response(200, json={"contest_id": path.split("/")[2], "type": self.type,
+                "status": "Accepted" if body["verdict"] == "accept" else "UnderReview", "version": 2, "day": 0})
         if path.startswith("/contests/") and request.method == "GET":
             return httpx.Response(200, json={"case_id": path.split("/")[2].replace("ct_", "c_"), "status": self.status,
                                              "type": self.type, "from_alert_id": "al_secret", "decision_id": "d_secret"})
@@ -77,6 +82,12 @@ def employee(user):
     c = TestClient(app)
     assert c.post("/api/auth/login", json={"username": user, "password": "MintzsDemo123!"}).status_code == 200
     return c
+
+
+def accept_fake_dispute(dispute_id):
+    response = employee("reviewer").post(f"/api/retrace/disputes/{dispute_id}/verdict", json={
+        "version": 1, "verdict": "accept", "rationale": "Evidence verified", "confirmation_ref": "test-evidence"})
+    assert response.status_code == 200
 
 
 def customer(cid):
@@ -179,6 +190,7 @@ def test_identity_comes_from_the_session_only(fake):
 
 
 def test_every_route_needs_the_right_session(fake):
+    accept_fake_dispute("ct_1")
     bring_in("MZ0016")
     allowed = {  # (method, path): staff roles
         ("post", "/customers/MZ0016/import"): {"admin"}, ("post", "/sync"): {"admin"},
@@ -298,6 +310,7 @@ def test_application_challenges_stay_manual(fake):
 
 
 def test_commit_copies_the_correction_once(fake):
+    accept_fake_dispute("ct_1")
     bring_in("MZ0023")
     change(fake, "c_1", 1)
     r = employee("reviewer").post("/api/retrace/disputes/ct_1/commit", json={"version": 3})
@@ -312,6 +325,7 @@ def test_commit_copies_the_correction_once(fake):
 
 
 def test_failed_copy_is_retried_on_the_next_read(fake):
+    accept_fake_dispute("ct_1")
     bring_in("MZ0024")
     change(fake, "c_1", 1)
     fake.fail["GET /cases/c_1/records"] = timeout
@@ -326,6 +340,7 @@ def test_failed_copy_is_retried_on_the_next_read(fake):
 
 
 def test_lost_commit_answer_is_still_copied(fake):
+    accept_fake_dispute("ct_1")
     bring_in("MZ0025")
     change(fake, "c_1", 1)                          # ReTrace did commit
     fake.fail["POST /contests"] = timeout
@@ -343,6 +358,7 @@ def test_conflicting_records_are_reported_not_overwritten(fake):
 
 
 def test_dispute_of_an_unknown_case_is_not_committed(fake):
+    accept_fake_dispute("ct_9")
     assert employee("reviewer").post("/api/retrace/disputes/ct_9/commit", json={"version": 1}).status_code == 404
     assert not any(c["path"].endswith("/commit") for c in fake.calls)
 
@@ -446,3 +462,30 @@ def test_demo_customers_can_be_added_twice():
             assert len(records) == 6 and {r.source for r in records} == {"synthetic demo"}
             assert db.query(Evidence).filter_by(customer_id=cid).count() == (1 if c["evidence"] else 0)
     assert customer("MZ9001").get("/api/customer-portal/me").status_code == 200
+
+
+def test_blind_verification_redacts_identifiers_and_evidence_references(fake):
+    fake.fail['GET /contests/ct_private/verification'] = lambda request: httpx.Response(200, json={
+        'contest_id':'ct_private','type':'record_dispute','status':'UnderReview','version':2,'day':0,
+        'target_id':'customer-name-account-123','field':'status','recorded_value':2,'claimed_value':0,
+        'evidence_refs':['customer-name-bank-slip'], 'facts':{'month':'2026-10','status':2,'bill':100,
+        'paid':100,'customer_name':'private name','score':0.8}})
+    response=employee('reviewer').get('/api/retrace/disputes/ct_private/verification')
+    assert response.status_code==200
+    data=response.json()
+    assert data['recorded_value']==2 and data['claimed_value']==0 and data['evidence_count']==1
+    assert 'target_id' not in data and 'evidence_refs' not in data
+    assert set(data['facts'])=={'month','status','bill','paid'}
+    assert 'private' not in json.dumps(data).replace('ct_private','')
+
+def test_impact_requires_the_reviewers_own_accepting_verdict(fake):
+    from types import SimpleNamespace
+    from fastapi import HTTPException
+    from backend.retrace import require_own_acceptance
+    with SessionLocal() as db:
+        db.add(Audit(employee_id=1,action='ReTrace dispute verdict',entity='dispute',entity_id='ct_own',details='accept',created_at='2026-01-01T00:00:00Z'))
+        db.commit()
+        require_own_acceptance(db,SimpleNamespace(id=1),'ct_own')
+        with pytest.raises(HTTPException) as denied:
+            require_own_acceptance(db,SimpleNamespace(id=2),'ct_own')
+        assert denied.value.status_code==403
