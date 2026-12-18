@@ -198,15 +198,25 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None, api_key=API_KEY):
 
     @app.get("/health/assistant", response_model=s.AssistantHealth)
     def assistant_health():
-        return {"reachable": router.reachable(), "model": router.MODEL,
+        return {**router.health(),
                 "last_latency_ms": helper().last_latency_ms}
+
+    def answer_question(body, case_id):
+        if bool(body.question and body.question.strip()) == bool(body.chip):
+            raise ApiError(400, "send a question or a chip")
+        if body.question and not security.allow('assistant-question:' + case_id, 20, 60):
+            raise ApiError(429, "Too many questions; please wait a minute and try again")
+        return helper().ask(case_id, body.question, body.chip and body.chip.model_dump(), body.plant_error)
 
     @app.post("/assistant/ask", response_model=s.Answer)
     def ask(body: s.AskRequest, u=Depends(user)):
         role(u, "person")
-        if bool(body.question and body.question.strip()) == bool(body.chip):
-            raise ApiError(400, "send a question or a chip")
-        return helper().ask(u.case_id, body.question, body.chip and body.chip.model_dump(), body.plant_error)
+        return answer_question(body, u.case_id)
+
+    @app.post('/cases/{case_id}/assistant/ask', response_model=s.Answer)
+    def staff_ask(case_id: str, body: s.AskRequest, u=Depends(user)):
+        role(u, *READERS)
+        return answer_question(body, case_id)
 
     # ---- the person, and staff who may read (auditor and admin change nothing here)
     @app.get("/cases/{case_id}/inbox", response_model=s.Inbox)
@@ -224,6 +234,21 @@ def create_app(db_path=DB_PATH, key_dir=KEY_DIR, engine=None, api_key=API_KEY):
         role(u, "person", *READERS)
         owns(u, decision_case(c, decision_id), *READERS)
         return svc().statement(c, decision_id)
+
+    @app.get("/statements/{decision_id}/computation", response_model=s.ModelComputation)
+    def computation(decision_id: str, u=Depends(user), c=Depends(conn)):
+        """Read the original signed credit snapshot; never the customer's latest records."""
+        role(u, "admin", "officer")
+        import json
+        d = svc().row(c, "decision", "decision_id", decision_id, "decision")
+        if d['kind'] != 'model' or d['decision_type'] != 'credit':
+            raise ApiError(422, 'A model credit decision is required')
+        verification = svc().verify(c, d['verify_code'])
+        if verification['signature']['ok'] is not True or verification['chain']['ok'] is not True:
+            raise ApiError(409, 'Stored assessment integrity verification failed')
+        return {'decision_id':decision_id,'recorded_at':d['created_at'],
+                'inputs':json.loads(d['inputs_json']),'result':json.loads(d['result_json']),
+                'verification':verification}
 
     @app.get("/statements/{decision_id}/lineage/{term}", response_model=s.YourData)
     def lineage(decision_id: str, term: str, u=Depends(user), c=Depends(conn)):

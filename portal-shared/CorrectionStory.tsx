@@ -19,7 +19,7 @@ export default function CorrectionStory({url}:{url:string}){
  {data.receipt.body.proof&&<div className="table-scroll"><table><thead><tr><th>Assessment</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>Credit model recommendation</td><td>{data.receipt.body.proof.credit.old_outcome}</td><td>{data.receipt.body.proof.credit.new_outcome}</td></tr><tr><td>Risk level</td><td>{data.receipt.body.proof.risk.old.tier}</td><td>{data.receipt.body.proof.risk.new.tier}</td></tr></tbody></table></div>}
  <p className="notice">Packet and correction receipt signatures verified · issuer {data.issuer_key_fp}</p></>}
  {!data.receipt&&data.receipt_signature_valid!==false&&<p className="muted">A signed correction receipt appears only after an accepted correction is committed.</p>}
- {[data.original_decision,...data.recomputed_decisions].filter(Boolean).map((d:Data,i:number)=><div key={d.verify_code}><strong>{i===0?'Original assessment':'Recomputed assessment'} · {d.verify_code}</strong><ul>{['signature','chain','replay'].map(k=><li key={k}>{d[k]?.ok===true?'✓':d[k]?.ok===false?'✕':'?'} {k==='replay'?'Recalculation':k}: {d[k]?.detail||'Unavailable'}</li>)}</ul></div>)}
+ {[data.original_decision,...data.recomputed_decisions].filter(Boolean).map((d:Data,i:number)=><div className="verification-card" key={d.verify_code}><strong>{i===0?'Original assessment':'Recomputed assessment'} · {d.verify_code}</strong><ul>{['signature','chain','replay'].map(k=><li key={k}>{d[k]?.ok===true?'✓':d[k]?.ok===false?'✕':'?'} {k==='replay'?'Recalculation':k}: {d[k]?.detail||'Unavailable'}</li>)}</ul></div>)}
  <p className="footnote">{data.note}</p></>}</section>
 }
 

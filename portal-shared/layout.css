@@ -1,0 +1,179 @@
+/* Shared layout rules; bank and customer pages keep their existing brand tokens. */
+.customer-app{--card:#fff;--bg:#f6f9f7;--text:#172c24;--muted:#6b8074;--border:#e0eae4}
+:is(.app,.customer-app){line-height:1.55;overflow-wrap:break-word}
+:is(.app,.customer-app) :is(section,article,form,.card,.panel,.detail-list,.section-head,.actions){min-width:0}
+:is(.app,.customer-app) :is(h1,h2,h3,p){overflow-wrap:break-word}
+:is(.app,.customer-app) :is(h2,h3){line-height:1.35}
+:is(.app,.customer-app) :is(.heading,.page-title,.section-head,.table-toolbar,.table-header){gap:16px;flex-wrap:wrap}
+:is(.app,.customer-app) :is(.heading,.page-title)>div{min-width:0}
+:is(.app,.customer-app) :is(.detail-card,.panel,.application-detail)>p{line-height:1.7;margin:10px 0 18px;max-width:78ch}
+:is(.app,.customer-app) :is(.primary,.outline){min-height:40px;line-height:1.4;white-space:normal;max-width:100%;text-decoration:none;flex-shrink:0}
+:is(.app,.customer-app) .text-button{min-height:32px;line-height:1.45;white-space:normal;text-align:left}
+:is(.app,.customer-app) button:disabled{cursor:not-allowed}
+:is(.app,.customer-app) :is(.actions,.modal-actions){display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+:is(.app,.customer-app) .actions>button{margin:0}
+:is(.app,.customer-app) label{line-height:1.5}
+:is(.app,.customer-app) form label:not(.checkbox):not(.check){display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:600;color:var(--text)}
+:is(.app,.customer-app) :is(form,.evidence-upload) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){display:block;width:100%;max-width:100%;min-height:44px;margin:0;border:1px solid var(--border);border-radius:8px;padding:11px 12px;background:var(--card);color:var(--text);font:400 13px/1.5 'DM Sans',sans-serif}
+:is(.app,.customer-app) textarea{resize:vertical;min-height:100px}
+:is(.app,.customer-app) :is(input[type=checkbox],input[type=radio]){width:16px!important;height:16px;min-height:0;flex:none;padding:0;accent-color:#17845f}
+:is(.app,.customer-app) :is(.checkbox,.check){display:flex;flex-direction:row;align-items:flex-start;gap:10px}
+:is(.app,.customer-app) .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+:is(.app,.customer-app) .wide-field{grid-column:1/-1}
+:is(.app,.customer-app) form>.form-grid{margin:20px 0}
+:is(.app,.customer-app) form>label+label{margin-top:18px}
+:is(.app,.customer-app) form>button{margin-top:18px}
+:is(.app,.customer-app) :is(.notice,.error,.callout,.success,.demo-bar){line-height:1.65;overflow-wrap:anywhere;align-items:flex-start}
+:is(.app,.customer-app) :is(.notice,.demo-bar)>svg{flex:none;margin-top:2px}
+:is(.app,.customer-app) p.notice{display:block}
+:is(.app,.customer-app) .table-scroll{max-width:100%;overflow:auto;overscroll-behavior-x:contain;border-radius:8px;scrollbar-width:thin}
+:is(.app,.customer-app) table{font-variant-numeric:tabular-nums}
+:is(.app,.customer-app) :is(td,th){vertical-align:top;line-height:1.6}
+:is(.app,.customer-app) .wrap-cell{white-space:normal;min-width:180px;max-width:360px}
+:is(.app,.customer-app) .badge{max-width:100%;white-space:normal;line-height:1.4}
+:is(.app,.customer-app) .detail-list>div{gap:16px;min-width:0;align-items:flex-start;flex-wrap:wrap}
+:is(.app,.customer-app) .detail-list>div>span{min-width:0;overflow-wrap:anywhere}
+:is(.app,.customer-app) .detail-list strong{overflow-wrap:anywhere}
+:is(.app,.customer-app) :is(.code,code,.footnote){overflow-wrap:anywhere;word-break:break-word}
+:is(.app,.customer-app) details>summary{cursor:pointer;line-height:1.5;padding:12px 0;font-size:13px;font-weight:600}
+:is(.app,.customer-app) details[open]>summary{margin-bottom:12px}
+:is(.app,.customer-app) .statement-box{margin-top:24px;padding:24px;overflow:hidden}
+:is(.app,.customer-app) .source-reason{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin:12px 0}
+:is(.app,.customer-app) .source-reason>p{margin:0 0 10px;line-height:1.7}
+:is(.app,.customer-app) .source-records{background:var(--bg);padding:16px;border:1px solid var(--border);border-radius:8px;margin-top:14px}
+:is(.app,.customer-app) .source-records .footnote{padding:8px 0;margin:0;line-height:1.6}
+:is(.app,.customer-app) :is(.source-trace,.correction-story){margin-top:28px;padding-top:24px;border-top:1px solid var(--border)}
+:is(.app,.customer-app) .verification-card{border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:14px;background:var(--bg)}
+:is(.app,.customer-app) .verification-card ul{padding-left:20px;margin-bottom:0;line-height:1.75;font-size:12px}
+:is(.app,.customer-app) .security-modal{width:min(620px,100%)}
+:is(.app,.customer-app) .security-modal :is(form,section){padding:20px;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-top:20px}
+:is(.app,.customer-app) .security-modal section form{padding:0;border:0;background:transparent}
+:is(.app,.customer-app) .security-modal h3{font-size:15px;margin:0 0 16px}
+:is(.app,.customer-app) .security-modal label{margin-top:16px}
+:is(.app,.customer-app) .security-modal p{line-height:1.7;font-size:12px}
+.app .content{max-width:1500px;padding:32px clamp(20px,3vw,40px) 48px}
+.app .topbar{gap:20px;padding:0 clamp(18px,3vw,38px)}
+.app .breadcrumbs{min-width:0;flex-wrap:wrap;gap:8px}
+.app .top-actions{flex-shrink:0;gap:12px}
+.app .tabs{gap:6px;padding:4px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:24px}
+.app .tabs button{padding:10px 14px;border:0;border-radius:7px;white-space:nowrap}
+.app .tabs button.selected{background:#e5f5ed;color:#137650}
+.app.dark .tabs button.selected{background:#254d3d;color:#8de1bb}
+.app .retrace .actions{flex-wrap:wrap}
+.app .review-queue{display:grid;gap:14px;margin-top:24px}
+.app .review-item{border:1px solid var(--border);border-radius:10px;padding:18px;background:var(--bg)}
+.app .review-item .review-reference{display:block;font-size:12px;overflow-wrap:anywhere;font-family:monospace;color:var(--text)}
+.app .review-item .review-caption{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.app .review-item .actions{margin-top:16px}
+.app .review-decision{border-top:1px solid var(--border);margin-top:28px;padding-top:24px}
+.app .review-decision form{padding:20px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+.app .review-decision .form-grid{align-items:start;margin-top:0}
+.app .review-decision details{margin-bottom:20px}
+.app .loan-applications table{min-width:780px}
+.app .loan-applications :is(td,th){padding-left:12px;padding-right:12px}
+.app .loan-applications .badge{white-space:nowrap}
+.app .loan-applications td:last-child{min-width:130px}
+.app .loan-applications td:last-child .muted{display:block;font-size:11px;margin-top:6px}
+.customer-app .header-inner{gap:clamp(20px,3vw,48px)}
+.customer-app .header-inner nav{gap:clamp(14px,2vw,28px);min-width:0}
+.customer-app main{padding-top:28px;padding-bottom:48px}
+.customer-app .application-layout{grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:24px}
+.customer-app .application-list{position:sticky;top:24px;padding:24px}
+.customer-app .application-choice{gap:8px;padding:16px;line-height:1.6}
+.customer-app .application-choice .badge{align-self:flex-start}
+.customer-app .badge[data-status="Rejected"]{background:#fbece8;color:#a64f3c}
+.customer-app .badge:is([data-status="Under human review"],[data-status="Awaiting AI assessment"],[data-status="Submitted"],[data-status="Under review"]){background:#fff4de;color:#936c22}
+.customer-app .application-detail{padding:28px;min-width:0}
+.customer-app .application-detail>h2{margin:10px 0;font:700 26px/1.3 Manrope;letter-spacing:-.6px}
+.customer-app .application-stages{gap:10px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.customer-app .application-stages span{line-height:1.5}
+.customer-app .application-timeline{list-style:none;padding:6px 0 0 8px;margin:20px 0 28px}
+.customer-app .application-timeline li{position:relative;margin:0;padding:0 0 24px 24px;line-height:1.6}
+.customer-app .application-timeline li:before{content:'';position:absolute;left:-5px;top:5px;width:8px;height:8px;border-radius:50%;background:#2c9b75;box-shadow:0 0 0 4px #e8f6ee}
+.customer-app .application-timeline li:last-child{padding-bottom:0;border-color:transparent}
+.customer-app .application-timeline small{font-size:11px;overflow-wrap:anywhere}
+.customer-app .challenge-form form{margin-top:20px}
+.customer-app .challenge-form p{line-height:1.7}
+.customer-app .challenge-form form>.primary{margin-top:18px}
+.customer-app .retrace .panel{padding:26px;margin-top:22px}
+.customer-app .retrace .panel>h2{margin-top:8px;margin-bottom:12px;flex-wrap:wrap}
+.customer-app .evidence-upload{padding-top:24px;margin-top:24px}
+.customer-app .evidence-upload label{display:grid;gap:12px;font-size:12px;color:#526d5c}
+.customer-app .evidence-upload input[type=file]{font-size:12px;padding:12px;min-height:48px}
+.customer-app .evidence-upload .notice{margin-top:14px;margin-bottom:0}
+/* A shared, read-only explanation card for linked customer assessments. */
+:is(.app,.customer-app) .retrace .ask-retrace{margin-top:24px;padding:22px;border:1px solid var(--border);border-radius:12px;background:var(--card);box-shadow:none}
+:is(.app,.customer-app) .ask-retrace-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:is(.app,.customer-app) .ask-retrace-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--bg);color:#20855f;flex:none}
+:is(.app,.customer-app) .ask-retrace-heading>div:nth-child(2){flex:1;min-width:180px}
+:is(.app,.customer-app) .ask-retrace-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.4px;color:var(--muted)}
+:is(.app,.customer-app) .retrace .ask-retrace h2{font:700 17px/1.4 Manrope,sans-serif;letter-spacing:-.3px;margin:3px 0 0;color:var(--text)}
+:is(.app,.customer-app) .ask-retrace-status{padding:5px 9px;border:1px solid var(--border);border-radius:20px;font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap}
+:is(.app,.customer-app) .retrace .ask-retrace .ask-retrace-intro{margin:12px 0 16px;color:var(--muted);font-size:12px;max-width:none}
+:is(.app,.customer-app) .ask-retrace-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end}
+:is(.app,.customer-app) .ask-retrace-form>button{margin:0;min-height:44px}
+:is(.app,.customer-app) .retrace .ask-retrace .ask-retrace-help{grid-column:1/-1;margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+:is(.app,.customer-app) .ask-retrace-fallback{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:10px 12px;background:var(--bg);border-radius:8px;color:var(--muted);font-size:12px}
+:is(.app,.customer-app) .ask-retrace-fallback .text-button{font-size:11px;padding:0;min-height:24px}
+:is(.app,.customer-app) .ask-retrace-answer{margin-top:16px;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:9px}
+:is(.app,.customer-app) .ask-retrace-check{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted)}
+:is(.app,.customer-app) .ask-retrace-check.is-checked{color:#20855f}
+:is(.app,.customer-app) .ask-retrace-check.is-blocked{color:#af593f}
+:is(.app,.customer-app) .retrace .ask-retrace h3{font:700 14px/1.5 Manrope,sans-serif;margin:10px 0 6px;color:var(--text)}
+:is(.app,.customer-app) .retrace .ask-retrace p{font-size:12px;line-height:1.7;margin:6px 0;color:var(--text)}
+:is(.app,.customer-app) .retrace .ask-retrace .ask-retrace-question{color:var(--muted);margin:10px 0 6px}
+:is(.app,.customer-app) .ask-retrace-quick{margin-top:16px}
+:is(.app,.customer-app) .ask-retrace-quick>span{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:8px}
+:is(.app,.customer-app) .ask-retrace-chips{display:flex;flex-wrap:wrap;gap:7px}
+:is(.app,.customer-app) .ask-retrace-chip{min-height:34px;max-width:100%;padding:7px 11px;border:1px solid var(--border);border-radius:20px;background:var(--card);color:var(--text);font:500 11px/1.5 'DM Sans',sans-serif;text-align:left}
+:is(.app,.customer-app) .ask-retrace-chip:hover:enabled{background:var(--bg);border-color:#8bb7a3}
+:is(.app,.customer-app) .ask-retrace-evidence{margin-top:18px;border-top:1px solid var(--border)}
+:is(.app,.customer-app) .ask-retrace :is(.ask-retrace-evidence,.ask-retrace-translation)>summary{font-size:12px;padding:12px 0;color:var(--muted)}
+:is(.app,.customer-app) .ask-retrace details[open]>summary{margin-bottom:4px}
+:is(.app,.customer-app) .ask-retrace-sources{list-style:none;display:grid;gap:8px;padding:0;margin:12px 0}
+:is(.app,.customer-app) .ask-retrace-sources>li{padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:var(--bg);font-size:11px}
+:is(.app,.customer-app) .ask-retrace-sources code{font-size:10px;color:var(--muted)}
+:is(.app,.customer-app) .retrace .ask-retrace-sources p{font-size:11px;margin:4px 0 0}
+@media(max-width:650px){
+ :is(.app,.customer-app) .retrace .ask-retrace{padding:18px}
+ :is(.app,.customer-app) .ask-retrace-form{grid-template-columns:minmax(0,1fr)}
+ :is(.app,.customer-app) .ask-retrace-form>button{grid-row:3;justify-self:start}
+ :is(.app,.customer-app) .ask-retrace-status{margin-left:50px}
+}
+@media(max-width:1100px){
+ .customer-app header{height:auto}
+ .customer-app .header-inner{flex-wrap:wrap;gap:16px;padding-top:18px;padding-bottom:0}
+ .customer-app .header-user{margin-left:auto}
+ .customer-app .header-inner nav{order:3;flex:0 0 100%;height:46px;gap:24px;overflow-x:auto;flex-wrap:nowrap}
+ .customer-app .header-inner nav button{flex:none;white-space:nowrap;height:46px}
+ .app .top-actions .global-search{display:none}
+}
+@media(max-width:800px){
+ .customer-app .application-layout{grid-template-columns:minmax(0,1fr)}
+ .customer-app .application-list{position:static}
+ :is(.app,.customer-app) .detail-list.two{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+ :is(.app,.customer-app) :is(.detail-card,.panel,.statement-box,.application-list,.application-detail){padding:20px}
+ :is(.app,.customer-app) .form-grid,:is(.app,.customer-app) .retrace .form-grid{grid-template-columns:minmax(0,1fr)}
+ :is(.app,.customer-app) :is(.heading,.page-title){align-items:flex-start;margin-bottom:24px}
+ :is(.app,.customer-app) .section-head{align-items:flex-start}
+ :is(.app,.customer-app) .modal{padding:20px;max-height:calc(100dvh - 32px)}
+ :is(.app,.customer-app) .overlay{padding:16px}
+ :is(.app,.customer-app) :is(.modal-actions,.challenge-footer){flex-wrap:wrap}
+ :is(.app,.customer-app) .actions>button{flex:1 1 130px}
+ :is(.app,.customer-app) .source-reason{padding:14px}
+ :is(.app,.customer-app) .security-modal :is(form,section){padding:16px}
+ .app .content{padding:24px 16px 40px}
+ .app .topbar{height:auto;min-height:72px;padding:14px 16px;flex-wrap:wrap;gap:10px}
+ .app .top-actions{margin-left:auto;gap:10px}
+ .app .topbar .divider{display:none}
+ .app .review-decision form{padding:16px}
+ .customer-app .retrace .panel{padding:20px}
+ .customer-app .bar-row{grid-template-columns:minmax(80px,1fr) minmax(70px,1fr) 45px;gap:8px}
+ .customer-app .challenge-form{padding:18px}
+ .customer-app .header-inner nav{gap:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.app,.customer-app) *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}

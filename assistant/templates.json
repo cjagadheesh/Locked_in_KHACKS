@@ -28,15 +28,19 @@
   "ta": null
  },
  "outcome.credit.Approve": {
-  "en": "Your credit recommendation is Approve.",
+  "en": "The main credit model recommendation is Approve.",
   "ta": null
  },
  "outcome.credit.Review": {
-  "en": "Your credit recommendation is Review: a person looks at it.",
+  "en": "The main credit model recommendation is Review.",
   "ta": null
  },
  "outcome.credit.Decline": {
-  "en": "Your credit recommendation is Decline. An officer must confirm it.",
+  "en": "The main credit model recommendation is Decline.",
+  "ta": null
+ },
+ "models.compared": {
+  "en": "The main model says {primary}; the second model says {second}. Loan applications are approved when both say Approve and rejected when both say Decline. Other results require independent human review. Check the application's recorded status for its final outcome.",
   "ta": null
  },
  "outcome.risk.tier": {

@@ -182,6 +182,8 @@ def submit_challenge(body:ChallengeRequest,db:Session=Depends(getdb),customer=De
  if db.query(ApplicationChallenge).filter(ApplicationChallenge.application_id==a.id,ApplicationChallenge.status.in_(['Submitted','Under review'])).first(): raise HTTPException(409,'An application challenge is already open')
  challenge=ApplicationChallenge(customer_id=customer.id,application_id=a.id,explanation=body.explanation,status='Submitted',created_at=now()); db.add(challenge); db.flush(); db.add(Audit(employee_id=None,action='Customer rejection challenged',entity='customer',entity_id=customer.id,details=f'challenge {challenge.id}; application {a.id}',created_at=now())); from backend.casework import event
  event(db,a.id,'Application challenge submitted','Submitted')
+ from backend.loan_assessment import reconsider
+ reconsider(db,a)
  db.commit(); return serialize(challenge)
 @router.get('/staff/challenges')
 def staff_challenges(db:Session=Depends(getdb),employee=Depends(roles('admin','officer','auditor'))):

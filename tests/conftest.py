@@ -60,5 +60,6 @@ def api(tmp_path, engine):
 import pytest
 @pytest.fixture(autouse=True)
 def isolated_security_state(tmp_path,monkeypatch):
+    monkeypatch.setenv('RETRACE_ASSISTANT_PROVIDER','ollama')
     monkeypatch.setenv('APP_ENV','test')
     monkeypatch.setenv('SECURITY_DB',str(tmp_path/'security.db'))

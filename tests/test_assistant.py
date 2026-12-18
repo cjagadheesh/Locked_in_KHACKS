@@ -125,3 +125,14 @@ def test_reason_directions_are_specific_to_the_decision(api):
         answer = make(api, call("explain_decision", kind)).ask(api.case(person), "tell me")
         reasons = [s["text"]["en"] for s in answer["sentences"] if "reason." in s["template_id"]]
         assert reasons and all(expected in reason for reason in reasons)
+
+
+def test_credit_answer_distinguishes_model_pair_from_final_application_status(api):
+    out=make(api,call('explain_decision')).ask(api.case('ravi'),'Why did the credit models disagree?')
+    fact=next(f for f in out['drawer']['facts'] if f['kind']=='models')
+    compared=next(s for s in out['sentences'] if s['template_id']=='models.compared')
+    assert fact['values']['primary'] in compared['text']['en']
+    assert fact['values']['second'] in compared['text']['en']
+    assert "application's recorded status" in compared['text']['en']
+    assert 'An officer must confirm it' not in ' '.join(s['text']['en'] for s in out['sentences'])
+    assert out['drawer']['fill_check']['ok'] is True

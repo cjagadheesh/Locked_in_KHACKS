@@ -12,6 +12,7 @@ jobs:
       - run: python -m pip install --upgrade pip && python -m pip install -r requirements-api.txt -r bank-portal/requirements.txt pip-audit
       - run: python -m pip_audit
       - run: python -m pytest tests -q
+      - run: python -m pytest jury-playground/test_playground.py -q
       - run: PYTHONPATH=bank-portal python -m pytest bank-portal/tests/test_security_controls.py bank-portal/tests/test_loan_consensus.py -q
       - uses: actions/setup-node@v4
         with: {node-version: '24'}

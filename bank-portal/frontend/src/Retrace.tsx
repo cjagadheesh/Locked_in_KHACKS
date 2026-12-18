@@ -4,7 +4,8 @@ import {CorrectionStoryDisclosure} from '../../../portal-shared/CorrectionStory'
 import EvidencePreparation from './EvidencePreparation';
 import LoanReviews from './LoanReviews';
 import Checks from '../../../portal-shared/Checks';
-import React, {useCallback, useEffect, useState} from 'react';
+import AskRetrace from '../../../portal-shared/AskRetrace';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {CheckCircle2, XCircle} from 'lucide-react';
 
 type Data = Record<string, any>;
@@ -61,7 +62,7 @@ export default function Retrace({user}: {user: Data}) {
     <div className="tabs">{tabs.map(([key, label]) => <button key={key} className={tab === key ? 'selected' : ''} onClick={() => setTab(key)}>{label}</button>)}</div>
     {tab === 'fairness' && <FairnessReport/>}
     {tab === 'evidence' && <EvidencePreparation canPrepare={['admin','officer'].includes(user.role)}/>}
-    {tab === 'officer' && <OfficerQueue canAct={user.role === 'officer'}/>}{tab === 'cases' && <Cases/>}
+    {tab === 'officer' && <OfficerQueue canAct={user.role === 'officer'}/>}{tab === 'cases' && user.role !== 'reviewer' && <Cases/>}
     {tab === 'loans' && <LoanReviews/>}{tab === 'verify' && <VerifyTab/>}{tab === 'blind' && <BlindReview/>}</div>;
 }
 
@@ -111,16 +112,43 @@ function OfficerAction({header, onDone}: {header: Data; onDone: () => Promise<vo
 function Cases() {
   const [loans,setLoans]=useState<Data[]>([]);
   const [cases, setCases] = useState<Data[] | null>(null), [customer, setCustomer] = useState(''), [inbox, setInbox] = useState<Data | null>(null), [detail, setDetail] = useState<Data | null>(null);
+  const selected = useRef(''), requests = useRef<AbortController | null>(null), explanation = useRef<AbortController | null>(null);
   const {busy, error, run} = useAction();
   useEffect(() => { void run(async () => {setCases(await call('/cases'));const response=await fetch('/api/credit-applications',{credentials:'include'});if(response.ok)setLoans(await response.json());}); }, [run]);
+  useEffect(() => () => { selected.current = ''; requests.current?.abort(); explanation.current?.abort(); }, []);
+  const showCustomer = async (customerId: string) => {
+    requests.current?.abort(); explanation.current?.abort();
+    const controller = new AbortController(); requests.current = controller;
+    selected.current = customerId; setDetail(null); setInbox(null); setCustomer(customerId);
+    await run(async () => {
+      try {
+        const result = await call(`/customers/${id(customerId)}/inbox`, {signal: controller.signal});
+        if (!controller.signal.aborted && selected.current === customerId) setInbox(result);
+      } catch (e) { if (!controller.signal.aborted) throw e; }
+    });
+  };
+  const showExplanation = async (decisionId: string) => {
+    explanation.current?.abort();
+    const controller = new AbortController(), customerId = selected.current;
+    explanation.current = controller; setDetail(null);
+    await run(async () => {
+      try {
+        const result = await call('/decisions/' + id(decisionId), {signal: controller.signal});
+        if (!controller.signal.aborted && selected.current === customerId) setDetail(result);
+      } catch (e) { if (!controller.signal.aborted) throw e; }
+    });
+  };
   return <div className="card detail-card"><h2>Customer assessments</h2><p>Select a customer to see their AI recommendations and the reasons behind them.</p><Problem>{error}</Problem>
     {cases?.length === 0 && <p className="empty">No linked customers yet.</p>}
     <div className="detail-list">{(cases || []).map(c => <div key={c.customer_id} className={customer === c.customer_id ? 'row-open' : ''}><div><strong>{c.customer_id}</strong>
-      <small>{c.state !== 'linked' ? 'Import not finished' : c.records === 'synchronized' ? 'Records ready' : 'Records being updated'}</small></div><button className="outline" disabled={busy || c.state !== 'linked'} onClick={async () => {
-        setDetail(null); setCustomer(c.customer_id); setInbox(await run(() => call(`/customers/${id(c.customer_id)}/inbox`))); }}>View assessments</button></div>)}</div>
+      <small>{c.state !== 'linked' ? 'Import not finished' : c.records === 'synchronized' ? 'Records ready' : 'Records being updated'}</small></div><button className="outline" disabled={busy || c.state !== 'linked'} onClick={() => void showCustomer(c.customer_id)}>View assessments</button></div>)}</div>
     {inbox && <><h2 className="spaced">Assessments for {customer}</h2><div className="detail-list">{inbox.decisions.map((d: Data) => <div key={d.decision_id}><div><strong>{TYPES[d.decision_type]}: {outcomeName(d)}</strong>
-      {loans.find(a=>a.assessment?.decision_id===d.decision_id)?<small>Loan application: {loans.find(a=>a.assessment?.decision_id===d.decision_id)?.status}</small>:d.pending_human&&<small>{d.decision_type==='risk'&&loans.length?'Supporting information':d.decision_type === 'fraud' ? 'Identity check needed' : 'Officer review needed'}</small>}</div><button className="outline" disabled={busy} onClick={async () => setDetail(await run(() => call('/decisions/' + id(d.decision_id))))}>View explanation</button></div>)}</div></>}
-    {detail && <Statement data={detail} loan={loans.find(a=>a.assessment?.decision_id===detail.header.decision_id)}/>}</div>;
+      {loans.find(a=>a.assessment?.decision_id===d.decision_id)?<small>Loan application: {loans.find(a=>a.assessment?.decision_id===d.decision_id)?.status}</small>:d.pending_human&&<small>{d.decision_type==='risk'&&loans.length?'Supporting information':d.decision_type === 'fraud' ? 'Identity check needed' : 'Officer review needed'}</small>}</div><button className="outline" disabled={busy} onClick={() => void showExplanation(d.decision_id)}>View explanation</button></div>)}</div></>}
+    {detail && <Statement data={detail} loan={loans.find(a=>a.assessment?.decision_id===detail.header.decision_id)}/>}
+    {inbox?.decisions.some((d: Data) => d.decision_type === 'credit' || d.decision_type === 'fraud') &&
+      <AskRetrace key={customer+':'+inbox.decisions.map((d: Data) => d.decision_id).join(':')} audience="staff"
+        askUrl={`/api/retrace/customers/${id(customer)}/ask`} healthUrl="/api/retrace/assistant"
+        kind={inbox.decisions.some((d: Data) => d.decision_type === 'credit') ? 'credit' : 'fraud'}/>}</div>;
 }
 
 // ---------------------------------------------------------------- explanation for staff

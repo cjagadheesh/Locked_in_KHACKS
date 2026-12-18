@@ -51,19 +51,26 @@ Base.metadata.create_all(engine)
 def event(db, application_id, label, status):
     db.add(Event(application_id=application_id,label=label,status=status,at=now()))
 
-def conflict(db,u,cid,task):
-    prior=db.query(Participation).filter(Participation.employee_id==u.id,Participation.customer_id==cid,Participation.task!=task).first()
+def conflict(db,u,cid,task,allow_prior_loan_reviews=False):
+    from backend.loan_assessment import Assessment
+    prior_reviews=db.query(Participation).filter(Participation.employee_id==u.id,Participation.customer_id==cid,Participation.task!=task)
+    if allow_prior_loan_reviews:
+        # Loan review responses never disclose identity or AI outputs, including
+        # after a verdict. A past blind loan review alone is not an exposure.
+        blind_loans=db.query(Assessment.review_id).join(CreditApplication,Assessment.application_id==CreditApplication.id).filter(
+            CreditApplication.customer_id==cid,Assessment.stage=='Complete')
+        prior_reviews=prior_reviews.filter(Participation.task.notin_(blind_loans))
+    prior=prior_reviews.first()
     prepared=db.query(Document).filter_by(customer_id=cid,prepared_by=u.id).first()
     exposed=db.query(Audit).filter(Audit.employee_id==u.id,Audit.entity=='customer',Audit.entity_id.in_([cid,'']),Audit.action.in_(['Customer accessed','Customer directory accessed','Credit model input accessed','Financial record corrected','ReTrace decision accessed','ReTrace decisions accessed','ReTrace assessment requested','Account application accessed','Account application created','Customer challenge updated'])).first()
     created=db.query(CreditApplication).filter_by(customer_id=cid,created_by=u.id).first()
-    from backend.loan_assessment import Assessment
     decision_ids=[json.loads(a.result_json).get('decision_id') for a in db.query(Assessment).join(CreditApplication,Assessment.application_id==CreditApplication.id).filter(CreditApplication.customer_id==cid) if a.result_json]
     decision_exposure=db.query(Audit).filter(Audit.employee_id==u.id,Audit.entity=='decision',Audit.entity_id.in_(decision_ids),Audit.action.in_(['ReTrace decision accessed','ReTrace officer action'])).first() if decision_ids else None
     directory=db.query(Audit).filter(Audit.employee_id==u.id,Audit.action.in_(['Credit accounts accessed','Customer challenges accessed','Credit applications accessed','Financial records accessed','ReTrace cases accessed']),Audit.entity_id.in_(['',cid,'None'])).first()
     return bool(prior or prepared or exposed or created or decision_exposure or directory)
 
-def independent(db,u,cid,task):
-    if conflict(db,u,cid,task): raise HTTPException(403,'This case requires another independent reviewer')
+def independent(db,u,cid,task,allow_prior_loan_reviews=False):
+    if conflict(db,u,cid,task,allow_prior_loan_reviews=allow_prior_loan_reviews): raise HTTPException(403,'This case requires another independent reviewer')
 
 def participation(db,u,cid,task,rationale):
     db.add(Participation(employee_id=u.id,customer_id=cid,task=task,rationale=rationale,created_at=now()))

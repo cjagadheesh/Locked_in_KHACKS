@@ -758,6 +758,135 @@
         }
       }
     },
+    "/cases/{case_id}/assistant/ask": {
+      "post": {
+        "summary": "Staff Ask",
+        "operationId": "staff_ask_cases__case_id__assistant_ask_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "x-service-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Service-Key"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          },
+          {
+            "name": "x-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor"
+            }
+          },
+          {
+            "name": "x-role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "name": "x-case-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Case-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/cases/{case_id}/inbox": {
       "get": {
         "summary": "Inbox",
@@ -1112,6 +1241,126 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Statement"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/statements/{decision_id}/computation": {
+      "get": {
+        "summary": "Computation",
+        "description": "Read the original signed credit snapshot; never the customer's latest records.",
+        "operationId": "computation_statements__decision_id__computation_get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          },
+          {
+            "name": "x-service-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Service-Key"
+            }
+          },
+          {
+            "name": "x-demo-user",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Demo-User"
+            }
+          },
+          {
+            "name": "x-actor",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Actor"
+            }
+          },
+          {
+            "name": "x-role",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "name": "x-case-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Case-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelComputation"
                 }
               }
             }
@@ -4020,7 +4269,7 @@
           "tier": {
             "type": "integer",
             "title": "Tier",
-            "description": "1 local model chose the tool; 3 buttons and templates."
+            "description": "1 language model chose a read-only tool; 3 buttons and templates."
           },
           "heading": {
             "anyOf": [
@@ -4098,6 +4347,18 @@
       },
       "AssistantHealth": {
         "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "groq",
+              "ollama"
+            ],
+            "title": "Provider"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
           "reachable": {
             "type": "boolean",
             "title": "Reachable"
@@ -4121,6 +4382,8 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "provider",
+          "configured",
           "reachable",
           "model",
           "last_latency_ms"
@@ -5229,6 +5492,195 @@
           "types"
         ],
         "title": "DecisionRequest"
+      },
+      "DecisionResult": {
+        "properties": {
+          "decision_type": {
+            "type": "string",
+            "enum": [
+              "credit",
+              "risk",
+              "fraud",
+              "recs"
+            ],
+            "title": "Decision Type"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "model",
+              "human"
+            ],
+            "title": "Kind"
+          },
+          "decision_core_version": {
+            "type": "string",
+            "title": "Decision Core Version"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "model_sha256": {
+            "type": "string",
+            "title": "Model Sha256"
+          },
+          "policy_version": {
+            "type": "string",
+            "title": "Policy Version"
+          },
+          "policy_sha256": {
+            "type": "string",
+            "title": "Policy Sha256"
+          },
+          "dependencies": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Dependencies",
+            "description": "Versions and hashes of everything this decision depends on."
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/Input"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "start_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Points"
+          },
+          "intercept_logit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intercept Logit"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/Term"
+            },
+            "type": "array",
+            "title": "Terms",
+            "default": []
+          },
+          "total_logit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Logit"
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "rule_fired": {
+            "type": "string",
+            "title": "Rule Fired"
+          },
+          "reason_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Ids",
+            "default": []
+          },
+          "requires_human": {
+            "type": "boolean",
+            "title": "Requires Human",
+            "default": false
+          },
+          "human_review_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Human Review Reasons",
+            "default": []
+          },
+          "second_opinion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SecondOpinion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Risk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recs"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_type",
+          "kind",
+          "decision_core_version",
+          "schema_version",
+          "model_id",
+          "model_sha256",
+          "policy_version",
+          "policy_sha256",
+          "dependencies",
+          "inputs",
+          "outcome",
+          "rule_fired"
+        ],
+        "title": "DecisionResult"
       },
       "Drawer": {
         "properties": {
@@ -6426,6 +6878,46 @@
         ],
         "title": "Inbox"
       },
+      "Input": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "source_ids"
+        ],
+        "title": "Input"
+      },
       "IssuerKey": {
         "properties": {
           "issuer_id": {
@@ -6585,6 +7077,41 @@
           "limits"
         ],
         "title": "ModelCard"
+      },
+      "ModelComputation": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "recorded_at": {
+            "type": "string",
+            "title": "Recorded At"
+          },
+          "inputs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Inputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DecisionResult"
+          },
+          "verification": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Verification"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "recorded_at",
+          "inputs",
+          "result",
+          "verification"
+        ],
+        "title": "ModelComputation"
       },
       "OfficerAction": {
         "properties": {
@@ -6950,6 +7477,29 @@
         ],
         "title": "RecordRow"
       },
+      "Recs": {
+        "properties": {
+          "baseline_valid": {
+            "type": "boolean",
+            "title": "Baseline Valid"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "type": "array",
+            "title": "Actions",
+            "description": "Full ranking; the statement shows the first three not dismissed."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "baseline_valid",
+          "actions"
+        ],
+        "title": "Recs"
+      },
       "RecsChange": {
         "properties": {
           "old": {
@@ -7278,6 +7828,44 @@
           "contest"
         ],
         "title": "Statement"
+      },
+      "Term": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "logit_contribution": {
+            "type": "number",
+            "title": "Logit Contribution"
+          },
+          "points": {
+            "type": "number",
+            "title": "Points",
+            "description": "Positive means more risk. 20 points double the odds."
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Source Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "term",
+          "logit_contribution",
+          "points",
+          "group",
+          "source_ids"
+        ],
+        "title": "Term"
       },
       "TermChange": {
         "properties": {

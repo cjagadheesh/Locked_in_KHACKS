@@ -2,8 +2,9 @@ import SourceTrace from '../../portal-shared/SourceTrace';
 import CorrectionStory from '../../portal-shared/CorrectionStory';
 import Evidence from './Evidence';
 import Checks from '../../portal-shared/Checks';
+import AskRetrace from '../../portal-shared/AskRetrace';
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {AlertTriangle, CheckCircle2, Download, MessageCircle, Printer, ShieldCheck, XCircle} from 'lucide-react';
+import {AlertTriangle, CheckCircle2, Download, Printer, ShieldCheck, XCircle} from 'lucide-react';
 
 type Data = Record<string, any>;
 const BASE = '/api/customer-portal/retrace';
@@ -97,7 +98,9 @@ export default function Retrace({applications=[]}: {applications?:Data[]}) {
       <div ref={explanation}>{open && statements[open] && <Explanation key={statements[open].header.decision_id} statement={statements[open]} loan={applications.find(a=>a.assessment?.decision_id===statements[open].header.decision_id)} reload={load}/>}</div>
 
       {statements.fraud && <Identity statement={statements.fraud} reload={load}/>}
-      <Ask key={credit?.header.decision_id} kind={credit ? 'credit' : 'fraud'}/>
+      {inbox.decisions.some((d: Data) => d.decision_type === 'credit' || d.decision_type === 'fraud') &&
+        <AskRetrace key={(credit || statements.fraud)?.header.decision_id} askUrl={BASE+'/ask'} healthUrl={BASE+'/assistant'}
+          kind={inbox.decisions.some((d: Data) => d.decision_type === 'credit') ? 'credit' : 'fraud'}/>}
 
       <div ref={form}>{records.length > 0 && <DisputeForm key={alert?.alert_id || 'plain'} alert={alert} alerts={inbox.alerts} decisionId={credit.header.decision_id} records={records}
         onCancelAlert={() => setAlert(null)}
@@ -190,35 +193,6 @@ function Identity({statement, reload}: {statement: Data; reload: () => Promise<a
       <label className="grow">Branch receipt reference only<input required maxLength={80} value={reference} onChange={e=>setReference(e.target.value)}/></label>
       <button className="primary" disabled={busy || reference.trim().length<3}>This was me</button>
     </form>}</section>
-}
-
-function Ask({kind}: {kind: string}) {
-  const [answer, setAnswer] = useState<Data | null>(null), [question, setQuestion] = useState(''), [model, setModel] = useState<boolean | null>(null);
-  const {busy, error, run} = useAction();
-  const ask = async (body: Data) => { const a = await run(() => post('/ask', body)); if (a) setAnswer(a); };
-  useEffect(() => {
-    void ask({chip: {tool: 'explain_decision', decision_type: kind, args: {}}});
-    if (import.meta.env.VITE_TYPED_QUESTIONS === 'true') call('/assistant').then(a => setModel(a.reachable)).catch(() => setModel(false));
-  }, []);
-  const used = answer?.drawer.tool_call, safe = answer?.drawer.fill_check.ok;
-  return <section className="card panel"><span className="overline">ASK RETRACE</span><h2><MessageCircle size={18}/> Questions about your assessment</h2>
-    <p>Answers use only your own records and decisions. Ask ReTrace can explain, but it cannot change anything.</p>
-    <Problem>{error}</Problem>
-    {answer && <div className="answer" aria-live="polite" aria-busy={busy}>{answer.drawer.question && <p className="muted">You asked: {answer.drawer.question}</p>}
-      {answer.heading && <strong>{text(answer.heading)}</strong>}{answer.sentences.map((s: Data, i: number) => <p key={i}>{text(s.text)}</p>)}
-      {answer.sentences.length > 0 && answer.sentences.every((s: Data) => s.text.ta) &&
-        <details><summary>Tamil</summary><div lang="ta">{answer.heading?.ta && <strong>{answer.heading.ta}</strong>}
-          {answer.sentences.map((s: Data, i: number) => <p key={i}>{s.text.ta}</p>)}</div></details>}
-      <details><summary>How this answer was made</summary><p>{answer.drawer.note}</p>
-        <p className={safe ? 'ok' : 'bad'}>{safe ? <CheckCircle2 size={15}/> : <XCircle size={15}/>} {safe ? 'Checked against your data: ' : 'Answer blocked: '}{answer.drawer.fill_check.detail}</p>
-        {used && <button className="text-button" disabled={busy} onClick={() => ask({plant_error: true, chip: {tool: used.tool, decision_type: used.decision_type, args: {month: used.month, field: used.field}}})}>
-          Test: put a wrong value in this answer</button>}</details></div>}
-    {answer && <div className="chips">{answer.chips.map((c: Data) => <button className="chip" key={c.tool} disabled={busy}
-      onClick={() => ask({chip: {tool: c.tool, decision_type: c.decision_type, args: c.args}})}>{text(c.label)}{c.label.ta && <span lang="ta"> · {c.label.ta}</span>}</button>)}</div>}
-    {model && <details><summary>Try a typed question (experimental)</summary><form className="inline-form" onSubmit={async e => { e.preventDefault(); await ask({question: question.trim()}); }}>
-      <label className="grow">Your question<input required maxLength={300} value={question} onChange={e => setQuestion(e.target.value)} placeholder="For example: why was October counted as late?"/></label>
-      <button className="primary" disabled={busy || !question.trim()}>{busy ? 'Looking…' : 'Ask'}</button></form>
-    </details>}</section>;
 }
 
 // ---------------------------------------------------------------- disputes

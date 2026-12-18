@@ -1,9 +1,10 @@
-"""Local Ollama classifies intent. Only application code supplies tool arguments."""
+"""Groq or local Ollama classifies intent. Code alone supplies tool arguments."""
 import json
 import os
 import urllib.request
 
 from assistant import entities
+from assistant import groq_client
 
 URL = os.environ.get("RETRACE_OLLAMA", "http://127.0.0.1:11434")
 MODEL = os.environ.get("RETRACE_LLM", "qwen3.5:4b-q4_K_M")
@@ -54,6 +55,8 @@ def tool_call(label, question, months):
 
 
 def route(question, months, url=None):
+    if provider() == 'groq' and url is None:
+        return tool_call(groq_client.route_label(question, INTENTS, PROMPT), question, months)
     body = {"model": MODEL, "stream": False, "format": {"type": "string", "enum": list(INTENTS)},
             "think": False, "options": {"num_ctx": 2048, "temperature": 0, "num_predict": 8, "num_thread": 6},
             "messages": [{"role": "system", "content": PROMPT}, {"role": "user", "content": question}]}
@@ -68,8 +71,30 @@ def route(question, months, url=None):
 
 
 def reachable(url=None):
+    if provider() == 'groq' and url is None:
+        return groq_client.reachable()
     try:
         with urllib.request.urlopen(f"{url or URL}/api/tags", timeout=1) as response:
             return any(m["name"] == MODEL for m in json.loads(response.read())["models"])
     except (OSError, ValueError, KeyError, TypeError):
         return False
+
+
+def provider():
+    chosen = os.getenv('RETRACE_ASSISTANT_PROVIDER', 'auto').lower()
+    if chosen == 'auto':
+        return 'groq' if groq_client.key() else 'ollama'
+    if chosen not in ('groq', 'ollama'):
+        raise ValueError('Unknown assistant provider')
+    return chosen
+
+
+def health():
+    try:
+        selected = provider()
+        configured = bool(groq_client.key()) if selected == 'groq' else True
+        ready = reachable()
+        return {'provider': selected, 'model': groq_client.model() if selected == 'groq' else MODEL,
+                'configured': configured, 'reachable': ready}
+    except (OSError, ValueError, RuntimeError):
+        return {'provider': 'groq', 'model': groq_client.model(), 'configured': False, 'reachable': False}

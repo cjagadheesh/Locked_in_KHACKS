@@ -124,8 +124,8 @@ class Assistant:
             started = time.monotonic()
             try:
                 call = self.route(question, months)
-                tier, note = 1, "Tool chosen by the local model."
-            except (OSError, ValueError, KeyError, HTTPException) as e:  # down, slow or not JSON
+                tier, note = 1, "Language model selected a read-only tool. The answer was filled from verified records and checked locally."
+            except (OSError, ValueError, KeyError, RuntimeError, HTTPException) as e:  # down, misconfigured, slow or not JSON
                 return fallback(f"Model unavailable ({type(e).__name__}).")
             finally:
                 self.last_latency_ms = round((time.monotonic() - started) * 1000)

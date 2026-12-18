@@ -123,6 +123,9 @@ def sync(db, link, reason="Correction accepted in ReTrace", employee_id=None):
                      entity_id=link.customer_id, details=", ".join(conflicts), created_at=now()))
     link.sync_pending = 1 if conflicts else 0
     db.commit()
+    if not conflicts:
+        from backend.loan_assessment import reassess_after_correction
+        reassess_after_correction(db,link.customer_id)
     return "conflict" if conflicts else "synchronized"
 
 
@@ -540,6 +543,18 @@ class Question(Strict):
     plant_error: bool = Field(False, description="The labelled test button: corrupts one value to show the block.")
 
 
+@staff.get('/assistant', openapi_extra=upstream('GET /health/assistant'))
+def staff_assistant(u=Depends(roles(*READERS))):
+    return send('GET', '/health/assistant', None)
+
+
+@staff.post('/customers/{cid}/ask', openapi_extra=upstream('POST /cases/{case_id}/assistant/ask'))
+def staff_question(cid: str, body: Question, db: Session = Depends(getdb), u=Depends(roles(*READERS))):
+    link = linked(db, cid)
+    log(db, u, 'ReTrace decisions accessed', 'customer', cid)
+    return send('POST', f'/cases/{link.case_id}/assistant/ask', employee_actor(u), json=body.model_dump())
+
+
 @person.post("/ask", openapi_extra=upstream("POST /assistant/ask"))
 def ask(body: Question, link=Depends(customer_link)):
     """Ask ReTrace about this customer's own case. Read-only."""
@@ -548,7 +563,7 @@ def ask(body: Question, link=Depends(customer_link)):
 
 @person.get("/assistant", openapi_extra=upstream("GET /health/assistant"))
 def assistant(link=Depends(customer_link)):
-    """Whether the local language model is running. Without it, Ask ReTrace still answers through chips."""
+    """Whether the language service is ready. Quick questions also work without it."""
     return send("GET", "/health/assistant", None)
 
 

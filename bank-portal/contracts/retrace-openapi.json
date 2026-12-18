@@ -3245,6 +3245,271 @@
     ]
    }
   },
+  "/api/retrace/assistant": {
+   "get": {
+    "tags": [
+     "ReTrace (staff)"
+    ],
+    "summary": "Staff Assistant",
+    "operationId": "staff_assistant_api_retrace_assistant_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReTrace.AssistantHealth"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "ReTrace cannot do this with these values; detail says why.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Signed in, but this role may not do this.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, not this customer's, or the customer has no ReTrace case yet.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict: something changed or was already done. Reload and look again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "The request is not valid.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too many requests; retry after the indicated interval.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "ReTrace answered with an error.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "ReTrace is not running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-retrace-operation": "GET /health/assistant",
+    "x-roles": [
+     "admin",
+     "auditor",
+     "officer"
+    ],
+    "security": [
+     {
+      "staffSession": []
+     }
+    ]
+   }
+  },
+  "/api/retrace/customers/{cid}/ask": {
+   "post": {
+    "tags": [
+     "ReTrace (staff)"
+    ],
+    "summary": "Staff Question",
+    "operationId": "staff_question_api_retrace_customers__cid__ask_post",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Cid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Question"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReTrace.Answer"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "The request is not valid.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "ReTrace cannot do this with these values; detail says why.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Signed in, but this role may not do this.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, not this customer's, or the customer has no ReTrace case yet.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict: something changed or was already done. Reload and look again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too many requests; retry after the indicated interval.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "ReTrace answered with an error.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "ReTrace is not running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-retrace-operation": "POST /cases/{case_id}/assistant/ask",
+    "x-roles": [
+     "admin",
+     "auditor",
+     "officer"
+    ],
+    "security": [
+     {
+      "staffSession": []
+     }
+    ]
+   }
+  },
   "/api/retrace/fairness/report": {
    "get": {
     "tags": [
@@ -4588,7 +4853,7 @@
      "ReTrace (customer)"
     ],
     "summary": "Assistant",
-    "description": "Whether the local language model is running. Without it, Ask ReTrace still answers through chips.",
+    "description": "Whether the language service is ready. Quick questions also work without it.",
     "operationId": "assistant_api_customer_portal_retrace_assistant_get",
     "responses": {
      "200": {
@@ -6036,6 +6301,247 @@
     "security": [
      {
       "customerSession": []
+     }
+    ]
+   }
+  },
+  "/api/model-demonstration/applications": {
+   "get": {
+    "summary": "Demonstration Applications",
+    "operationId": "demonstration_applications_api_model_demonstration_applications_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "400": {
+      "description": "ReTrace cannot do this with these values; detail says why.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Signed in, but this role may not do this.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, not this customer's, or the customer has no ReTrace case yet.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict: something changed or was already done. Reload and look again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "The request is not valid.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too many requests; retry after the indicated interval.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "ReTrace answered with an error.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "ReTrace is not running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-roles": [
+     "admin",
+     "officer"
+    ],
+    "security": [
+     {
+      "staffSession": []
+     }
+    ]
+   }
+  },
+  "/api/model-demonstration/applications/{application_id}": {
+   "get": {
+    "summary": "Demonstration Snapshot",
+    "operationId": "demonstration_snapshot_api_model_demonstration_applications__application_id__get",
+    "parameters": [
+     {
+      "name": "application_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Application Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "The request is not valid.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "ReTrace cannot do this with these values; detail says why.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Not signed in.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Signed in, but this role may not do this.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found, not this customer's, or the customer has no ReTrace case yet.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict: something changed or was already done. Reload and look again.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too many requests; retry after the indicated interval.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "502": {
+      "description": "ReTrace answered with an error.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "ReTrace is not running.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "x-roles": [
+     "admin",
+     "officer"
+    ],
+    "security": [
+     {
+      "staffSession": []
      }
     ]
    }
@@ -9900,7 +10406,7 @@
      "tier": {
       "type": "integer",
       "title": "Tier",
-      "description": "1 local model chose the tool; 3 buttons and templates."
+      "description": "1 language model chose a read-only tool; 3 buttons and templates."
      },
      "heading": {
       "anyOf": [
@@ -9943,6 +10449,18 @@
    },
    "ReTrace.AssistantHealth": {
     "properties": {
+     "provider": {
+      "type": "string",
+      "enum": [
+       "groq",
+       "ollama"
+      ],
+      "title": "Provider"
+     },
+     "configured": {
+      "type": "boolean",
+      "title": "Configured"
+     },
      "reachable": {
       "type": "boolean",
       "title": "Reachable"
@@ -9966,6 +10484,8 @@
     "additionalProperties": false,
     "type": "object",
     "required": [
+     "provider",
+     "configured",
      "reachable",
      "model",
      "last_latency_ms"
@@ -12500,12 +13020,17 @@
      "status": {
       "type": "string",
       "title": "Status"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
      }
     },
     "type": "object",
     "required": [
      "review_id",
-     "status"
+     "status",
+     "version"
     ],
     "title": "ReviewQueueItem"
    },

@@ -27,6 +27,19 @@ class Assessment(Base):
     version=Column(Integer,nullable=False,default=1)
 
 
+class AssessmentHistory(Base):
+    __tablename__='loan_assessment_history'
+    application_id=Column(Integer,ForeignKey('credit_applications.id'),primary_key=True)
+    version=Column(Integer,primary_key=True)
+    review_id=Column(String,nullable=False)
+    application_status=Column(String,nullable=False)
+    stage=Column(String,nullable=False)
+    input_json=Column(Text)
+    result_json=Column(Text)
+    reason=Column(Text,nullable=False)
+    recorded_at=Column(String,nullable=False)
+
+
 Base.metadata.create_all(engine)
 BANK=Actor('mintzs-loan-assessment','admin')
 
@@ -36,9 +49,33 @@ def summary(db,application_id):
     if not row: return None
     result=json.loads(row.result_json) if row.result_json else {}
     application=db.get(CreditApplication,application_id)
-    final_outcome={'Approved':'approved','Rejected':'rejected'}.get(application.status,result.get('outcome'))
+    final_outcome={'Approved':'approved','Rejected':'rejected','Under human review':'review'}.get(application.status,result.get('outcome'))
     return {'stage':row.stage,'message':row.message,'decision_id':result.get('decision_id'),
             'outcome':final_outcome,'final_status':application.status,'updated_at':row.updated_at}
+
+
+@app.get('/api/model-demonstration/applications')
+def demonstration_applications(db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
+    return [{'application_id':a.id,'reference':'CR-'+str(a.id).zfill(4),
+             'customer_id':a.customer_id,'status':a.status,'assessment_stage':r.stage,
+             'updated_at':r.updated_at,'decision_id':json.loads(r.result_json).get('decision_id') if r.result_json else None}
+            for a,r in db.query(CreditApplication,Assessment).join(Assessment,Assessment.application_id==CreditApplication.id)
+            .order_by(CreditApplication.id.desc()).limit(100)]
+
+
+@app.get('/api/model-demonstration/applications/{application_id}')
+def demonstration_snapshot(application_id:int,db:Session=Depends(getdb),u=Depends(roles('admin','officer'))):
+    a=db.get(CreditApplication,application_id);r=db.get(Assessment,application_id)
+    if not a or not r:raise HTTPException(404,'Assessed application not found')
+    if not r.result_json:raise HTTPException(409,'Application assessment is still pending; refresh shortly')
+    result=json.loads(r.result_json)
+    snapshot=retrace_client.client().call('GET','/statements/'+result['decision_id']+'/computation',
+        Actor('employee:'+str(u.id),u.role)).json()
+    db.add(Audit(employee_id=u.id,action='Customer accessed',entity='customer',entity_id=a.customer_id,
+        details='Model demonstration '+r.review_id,created_at=now()));db.commit()
+    return {'application':{'application_id':a.id,'reference':'CR-'+str(a.id).zfill(4),
+            'customer_id':a.customer_id,'status':a.status,'assessment_stage':r.stage,'updated_at':r.updated_at},
+            'assessment':result,'snapshot':snapshot}
 
 
 def enqueue(db,application):
@@ -48,6 +85,63 @@ def enqueue(db,application):
     event(db,application.id,'Application submitted','Submitted')
     event(db,application.id,'AI assessment queued','Awaiting AI assessment')
     application.status='Awaiting AI assessment';db.add(row);db.commit()
+
+
+def archive(db,application,row,reason):
+    db.add(AssessmentHistory(application_id=application.id,version=row.version,review_id=row.review_id,
+        application_status=application.status,stage=row.stage,input_json=row.input_json,
+        result_json=row.result_json,reason=reason,recorded_at=now()))
+
+
+def resolve_challenges(db,application):
+    from backend.customer_portal import ApplicationChallenge
+    from backend.casework import event
+    for challenge in db.query(ApplicationChallenge).filter(ApplicationChallenge.application_id==application.id,
+            ApplicationChallenge.status.in_(['Submitted','Under review'])):
+        challenge.status='Resolved'
+        event(db,application.id,'Application challenge resolved',application.status)
+
+
+def reconsider(db,application):
+    """A customer challenge requests a blind verdict, never a record edit."""
+    row=db.get(Assessment,application.id)
+    if not row or not row.result_json or row.stage!='Complete':
+        raise HTTPException(409,'A completed loan assessment is required for reconsideration')
+    result=json.loads(row.result_json)
+    statement=retrace_client.client().call('GET','/statements/'+result['decision_id'],BANK).json()
+    archive(db,application,row,'Customer requested reconsideration')
+    row.input_json=json.dumps({'credit':{'credit_limit':statement['your_data']['credit_limit'],
+        'records':[{k:r[k] for k in ('month','status','bill','paid','version')} for r in statement['your_data']['records']]}})
+    row.version+=1;row.stage='Human review';row.updated_at=now()
+    row.message='Your application challenge is awaiting an independent reviewer.'
+    application.status='Under human review'
+    from backend.casework import event
+    event(db,application.id,'Independent reconsideration requested',application.status)
+
+
+def reassess_after_correction(db,customer_id):
+    """Reopen affected rejections/reviews only after verified ReTrace record versions arrive."""
+    from backend.casework import event
+    applications=db.query(CreditApplication).filter(CreditApplication.customer_id==customer_id,
+        CreditApplication.status.in_(['Rejected','Under human review'])).all()
+    queued=[]
+    for application in applications:
+        row=db.get(Assessment,application.id)
+        if not row or not row.result_json or not row.input_json:continue
+        old={r['month']:r for r in json.loads(row.input_json)['credit']['records']}
+        corrected=[r for r in latest(db) if r.customer_id==customer_id and r.month in old and
+            r.source=='ReTrace dispute' and r.version>old[r.month]['version']]
+        if not corrected:continue
+        payload=build_input(db,application)
+        archive(db,application,row,'Verified financial record correction')
+        row.version+=1;row.stage='Queued';row.result_json=None;row.input_json=json.dumps(payload)
+        row.message='Your corrected records are being reassessed.';row.updated_at=now()
+        application.status='Awaiting AI assessment'
+        event(db,application.id,'Verified record correction received','Corrected')
+        event(db,application.id,'AI reassessment queued',application.status)
+        queued.append(application.id)
+    db.commit()
+    for application_id in queued:process(application_id)
 
 
 def build_input(db,application):
@@ -102,7 +196,7 @@ def process(application_id):
             if not row.input_json: row.input_json=json.dumps(payload);db.commit()
             case_id=ensure_case(db,application,json.loads(row.input_json))
             result=retrace_client.client().call('POST',f'/cases/{case_id}/loan-assessment',BANK,
-                json={'request_id':row.review_id}).json()
+                json={'request_id':row.review_id if row.version==1 else row.review_id+'-v'+str(row.version)}).json()
             statuses={'approved':'Approved','rejected':'Rejected','review':'Under human review'}
             status=statuses[result['outcome']]
             # Reviewers see the exact financial records used by this signed assessment, not changing live data.
@@ -115,6 +209,7 @@ def process(application_id):
             event(db,application_id,'Independent review required' if status=='Under human review' else 'Final decision',status)
             if status in ('Approved','Rejected'):
                 db.add(DecisionReason(application_id=application.id,status=status,reason=result['reason'],created_at=now()))
+                resolve_challenges(db,application)
             db.add(Audit(action='ReTrace loan assessment',entity='application',entity_id=str(application.id),
                 details=result['outcome'],created_at=now()));db.commit()
         except Exception:
@@ -150,6 +245,7 @@ def review_row(db,review_id):
 class ReviewQueueItem(BaseModel):
     review_id: str
     status: str
+    version: int
 
 
 class ReviewRecord(BaseModel):
@@ -172,14 +268,14 @@ class ReviewEvidence(BaseModel):
 def queue(db:Session=Depends(getdb),u=Depends(roles('reviewer'))):
     # Deliberately no application id, customer id, model outcome, scores, timing or free text.
     from backend.casework import conflict
-    return [{'review_id':r.review_id,'status':'Awaiting review'} for r in db.query(Assessment).filter_by(stage='Human review') if not conflict(db,u,db.get(CreditApplication,r.application_id).customer_id,r.review_id)]
+    return [{'review_id':r.review_id,'status':'Awaiting review','version':r.version} for r in db.query(Assessment).filter_by(stage='Human review') if not conflict(db,u,db.get(CreditApplication,r.application_id).customer_id,r.review_id,allow_prior_loan_reviews=True)]
 
 
 @app.get('/api/loan-reviews/{review_id}',response_model=ReviewEvidence)
 def evidence(review_id:str,db:Session=Depends(getdb),u=Depends(roles('reviewer'))):
     row=review_row(db,review_id);application=db.get(CreditApplication,row.application_id)
     from backend.casework import independent
-    independent(db,u,application.customer_id,review_id)
+    independent(db,u,application.customer_id,review_id,allow_prior_loan_reviews=True)
     snapshot=json.loads(row.input_json)['credit']
     from backend.casework import event, Event
     if not db.query(Event).filter_by(application_id=application.id,label='Independent review started').first():
@@ -202,14 +298,14 @@ def verdict(review_id:str,body:Verdict,db:Session=Depends(getdb),u=Depends(roles
     row=review_row(db,review_id)
     from backend.casework import independent, participation, event
     application=db.get(CreditApplication,row.application_id)
-    independent(db,u,application.customer_id,review_id)
-    if not db.query(Audit).filter_by(employee_id=u.id,action='Blind loan review opened',entity_id=review_id).first(): raise HTTPException(409,'Open the evidence before submitting a verdict')
+    independent(db,u,application.customer_id,review_id,allow_prior_loan_reviews=True)
     participation(db,u,application.customer_id,review_id,body.reason.strip())
     event(db,application.id,'Independent reviewer decision',body.outcome)
     changed=db.query(Assessment).filter_by(application_id=row.application_id,stage='Human review',version=body.version).update({
         'stage':'Complete','message':body.reason.strip(),'version':body.version+1,'updated_at':now()})
     if not changed: db.rollback();raise HTTPException(409,'Another reviewer has already updated this review')
     application=db.get(CreditApplication,row.application_id);application.status=body.outcome
+    resolve_challenges(db,application)
     db.add(DecisionReason(application_id=application.id,status=body.outcome,reason=body.reason.strip(),created_at=now()))
     db.add(Audit(employee_id=u.id,action='Blind loan verdict',entity='loan_review',entity_id=review_id,
         details=body.outcome,created_at=now()));db.commit()

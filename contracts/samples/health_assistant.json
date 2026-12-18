@@ -1,5 +1,7 @@
 {
+  "provider": "ollama",
+  "configured": true,
   "reachable": false,
-  "model": "qwen3:4b",
+  "model": "qwen3.5:4b-q4_K_M",
   "last_latency_ms": null
 }

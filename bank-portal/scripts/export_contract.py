@@ -68,7 +68,7 @@ def build(app, upstream):
                **{f"ReTrace.{k}": renamed(v) for k, v in upstream["components"]["schemas"].items()}}
     access = {(r.path, m.lower()): staff_roles(r) for r in all_routes(app.routes) for m in r.methods}
     for path, item in spec["paths"].items():
-        mine = path.startswith(("/api/retrace/", "/api/customer-portal/retrace/", "/api/loan-reviews")) or path.endswith(("/assessment/retry", "/timeline")) or path.startswith(("/api/evidence", "/api/customer-portal/evidence", "/api/auth/", "/api/customer-portal/mfa/")) or path in ("/api/customer-portal/password", "/api/customer-portal/security", "/api/customer-portal/sessions/revoke")
+        mine = path.startswith(("/api/retrace/", "/api/customer-portal/retrace/", "/api/loan-reviews", "/api/model-demonstration/")) or path.endswith(("/assessment/retry", "/timeline")) or path.startswith(("/api/evidence", "/api/customer-portal/evidence", "/api/auth/", "/api/customer-portal/mfa/")) or path in ("/api/customer-portal/password", "/api/customer-portal/security", "/api/customer-portal/sessions/revoke")
         if not mine and path not in OTHERS:
             continue
         for method, op in copy.deepcopy(item).items():

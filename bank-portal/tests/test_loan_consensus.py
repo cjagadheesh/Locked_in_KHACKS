@@ -85,6 +85,24 @@ def test_real_loan_workflow(retrace,kind,status):
     loan=next(a for a in applications if a['id']==aid)
     assert loan['status']==status, (loan,calls)
     assert loan['assessment']['decision_id']
+    demo=employee('officer')
+    listed=demo.get('/api/model-demonstration/applications')
+    assert listed.status_code==200
+    assert next(r for r in listed.json() if r['application_id']==aid)['decision_id']==loan['assessment']['decision_id']
+    captured=demo.get('/api/model-demonstration/applications/'+str(aid))
+    assert captured.status_code==200,captured.text
+    captured=captured.json()
+    assert captured['snapshot']['decision_id']==loan['assessment']['decision_id']
+    assert captured['snapshot']['verification']['signature']['ok'] is True
+    assert captured['snapshot']['verification']['replay']['ok'] is True
+    with SessionLocal() as db:
+        record=db.query(CreditRecord).filter_by(account_id=account).first()
+        record.payment+=12345;db.commit()
+    # Demonstration uses the original signed input, never the edited bank record.
+    assert demo.get('/api/model-demonstration/applications/'+str(aid)).json()['snapshot']==captured['snapshot']
+    for denied in (person,employee('reviewer'),employee('auditor')):
+        assert denied.get('/api/model-demonstration/applications').status_code in (401,403)
+        assert denied.get('/api/model-demonstration/applications/'+str(aid)).status_code in (401,403)
     assert employee('officer').patch(f'/api/credit-applications/{aid}',json={'status':'Approved','reason':'Cannot bypass blinded review'}).status_code==409
     with SessionLocal() as db:
         row=db.get(loan_assessment.Assessment,aid)
@@ -128,6 +146,30 @@ def test_service_failure_stays_pending(retrace,monkeypatch):
     assert 'private' not in loan['assessment']['message']
 
 
+def test_staff_assistant_uses_selected_case_and_blocks_reviewers(retrace):
+    from backend.main import Audit,Employee
+    cid,_,person=customer('approve');apply(person)
+    question={'chip':{'tool':'explain_decision','decision_type':'credit','args':{}}}
+    for role in ('admin','officer','auditor'):
+        staff=employee(role)
+        health=staff.get('/api/retrace/assistant')
+        assert health.status_code==200
+        assert health.json()['provider']=='ollama'
+        answer=staff.post('/api/retrace/customers/'+cid+'/ask',json=question)
+        assert answer.status_code==200,answer.text
+        assert answer.json()['drawer']['fill_check']['ok'] is True
+        assert staff.post('/api/retrace/customers/'+cid+'/ask',json={**question,'case_id':'someone-else'}).status_code==422
+        with SessionLocal() as db:
+            user=db.query(Employee).filter_by(username=role).one()
+            assert db.query(Audit).filter_by(employee_id=user.id,action='ReTrace decisions accessed',
+                                            entity='customer',entity_id=cid).count()
+    reviewer=employee('reviewer')
+    assert reviewer.get('/api/retrace/assistant').status_code==403
+    assert reviewer.post('/api/retrace/customers/'+cid+'/ask',json=question).status_code==403
+    assert person.post('/api/retrace/customers/'+cid+'/ask',json=question).status_code==401
+    assert person.post('/api/customer-portal/retrace/ask',json=question).json()['drawer']['fill_check']['ok'] is True
+
+
 def apply(person):
     response=person.post('/api/customer-portal/applications',json={'amount':10000,'tenure':12,'purpose':'Education','consent':True})
     assert response.status_code==200,response.text
@@ -167,10 +209,153 @@ def test_timeline_and_challenge_uploads(retrace):
     updated=officer.patch('/api/customer-portal/staff/challenges/'+str(challenge['id']),json={'status':'Under review','reason':'Review supporting payment documents'})
     assert updated.status_code==200
     labels=[e['label'] for e in person.get(f'/api/customer-portal/applications/{aid}/timeline').json()['events']]
-    assert labels[-3:]==['Application challenge submitted','Supporting evidence received','Application challenge updated']
+    assert labels[-4:]==['Application challenge submitted','Independent reconsideration requested','Supporting evidence received','Application challenge updated']
 
 
-def test_repeat_customer_requires_different_reviewer(retrace):
+def test_application_challenge_reopens_same_loan_for_blind_verdict(retrace):
+    cid,account,person=customer('reject');aid=apply(person)
+    original=person.get('/api/customer-portal/applications').json()[0]
+    challenge=person.post('/api/customer-portal/challenges',json={'application_id':aid,
+        'explanation':'Please reconsider this loan with an independent reviewer.'})
+    assert challenge.status_code==200,challenge.text
+    current=person.get('/api/customer-portal/applications').json()[0]
+    assert current['id']==aid and current['status']=='Under human review'
+    assert current['assessment']['outcome']=='review'
+    assert person.post('/api/customer-portal/challenges',json={'application_id':aid,
+        'explanation':'A duplicate reconsideration request'}).status_code in (409,422)
+    reviewer=employee('reviewer')
+    with SessionLocal() as db:
+        row=db.get(loan_assessment.Assessment,aid);reference=row.review_id;version=row.version
+        history=db.query(loan_assessment.AssessmentHistory).filter_by(application_id=aid).one()
+        assert history.application_status=='Rejected'
+        assert json.loads(history.result_json)['decision_id']==original['assessment']['decision_id']
+    queue=reviewer.get('/api/loan-reviews')
+    evidence=reviewer.get('/api/loan-reviews/'+reference)
+    assert reference in queue.text and evidence.status_code==200
+    for private in (cid,account,'Private Test Person','probability','decision_id','Decline','explanation'):
+        assert private not in queue.text+evidence.text
+    assert reviewer.post('/api/loan-reviews/'+reference+'/verdict',json={
+        'version':1,'outcome':'Approved','reason':'Old version cannot decide the appeal'}).status_code==409
+    verdict=reviewer.post('/api/loan-reviews/'+reference+'/verdict',json={
+        'version':version,'outcome':'Approved','reason':'Independent reconsideration supports approval'})
+    assert verdict.status_code==200,verdict.text
+    assert person.get('/api/customer-portal/applications').json()[0]['status']=='Approved'
+    assert person.get('/api/customer-portal/challenges').json()[0]['status']=='Resolved'
+
+
+@pytest.mark.parametrize('model_available',[True,False])
+def test_verified_correction_reassesses_original_rejected_loan(retrace,monkeypatch,model_available):
+    from backend.main import Evidence
+    cid,account,person=customer('reject');aid=apply(person)
+    original=person.get('/api/customer-portal/applications').json()[0]
+    statement=person.get('/api/customer-portal/retrace/decisions/'+original['assessment']['decision_id']).json()
+    target=statement['your_data']['records'][-1]
+    dispute=person.post('/api/customer-portal/retrace/disputes',json={'request_id':'correct-loan-'+cid,
+        'decision_id':original['assessment']['decision_id'],'type':'record_dispute',
+        'target_id':target['record_id'],'target_version':target['version'],
+        'claim':{'field':'status','value':-1},'evidence_refs':['fictional-bank-statement']})
+    assert dispute.status_code==200,dispute.text
+    contest=dispute.json()['contest_id']
+    with SessionLocal() as db:
+        evidence=Evidence(customer_id=cid,correct_value='-1',description=
+            f'Simulated independent statement for account {account}, 2026-11, repayment_status. Original bank value: 2. ')
+        db.add(evidence);db.commit();confirmation='EV-'+str(evidence.id)
+    reviewer=employee('reviewer')
+    verification=reviewer.get('/api/retrace/disputes/'+contest+'/verification')
+    assert verification.status_code==200,verification.text
+    accepted=reviewer.post('/api/retrace/disputes/'+contest+'/verdict',json={
+        'version':verification.json()['version'],'verdict':'accept',
+        'rationale':'Independent statement confirms payment on time','confirmation_ref':confirmation})
+    assert accepted.status_code==200,accepted.text
+    original_client=retrace_client.client
+    if not model_available:
+        class UnavailableAssessment:
+            def call(self,method,path,*args,**kwargs):
+                if method=='POST' and path.endswith('/loan-assessment'):
+                    raise retrace_client.RetraceError(503,'Temporarily unavailable',True)
+                return original_client().call(method,path,*args,**kwargs)
+        monkeypatch.setattr(retrace_client,'client',lambda:UnavailableAssessment())
+    committed=reviewer.post('/api/retrace/disputes/'+contest+'/commit',json={'version':accepted.json()['version']})
+    assert committed.status_code==200,committed.text
+    assert committed.json()['bank_records']=='synchronized'
+    current=next(a for a in person.get('/api/customer-portal/applications').json() if a['id']==aid)
+    if not model_available:
+        assert current['status']=='Awaiting AI assessment'
+        assert current['assessment']['stage']=='Unavailable'
+        monkeypatch.setattr(retrace_client,'client',original_client)
+        retry=employee('officer').post('/api/credit-applications/'+str(aid)+'/assessment/retry')
+        assert retry.status_code==200,retry.text
+        current=next(a for a in person.get('/api/customer-portal/applications').json() if a['id']==aid)
+    assert current['status']=='Approved'
+    assert current['assessment']['decision_id']!=original['assessment']['decision_id']
+    with SessionLocal() as db:
+        row=db.get(loan_assessment.Assessment,aid)
+        result=json.loads(row.result_json)
+        assert result['ebm_outcome']==result['xgb_outcome']=='Approve'
+        history=db.query(loan_assessment.AssessmentHistory).filter_by(application_id=aid).one()
+        assert history.application_status=='Rejected'
+        assert json.loads(history.result_json)['decision_id']==original['assessment']['decision_id']
+    # Synchronizing the same accepted versions cannot create another reassessment.
+    calls_before=len([r for r in retrace[1] if r[0]=='POST' and r[1].endswith('/loan-assessment')])
+    assert employee('admin').post('/api/retrace/sync').status_code==200
+    assert calls_before==len([r for r in retrace[1] if r[0]=='POST' and r[1].endswith('/loan-assessment')])
+    events=person.get('/api/customer-portal/applications/'+str(aid)+'/timeline').json()['events']
+    assert any(e['label']=='Final decision' and e['status']=='Rejected' for e in events)
+    assert any(e['label']=='Final decision' and e['status']=='Approved' for e in events)
+
+
+@pytest.mark.parametrize('first_outcome',['Approved','Rejected'])
+def test_reviewer_can_review_later_loan_after_blind_verdict(retrace,first_outcome):
+    cid,account,person=customer('disagree')
+    first=apply(person);reviewer=employee('reviewer')
+    with SessionLocal() as db:
+        first_review=db.get(loan_assessment.Assessment,first).review_id
+    evidence=reviewer.get('/api/loan-reviews/'+first_review)
+    assert evidence.status_code==200,evidence.text
+    assert reviewer.post('/api/loan-reviews/'+first_review+'/verdict',json={
+        'version':evidence.json()['version'],'outcome':first_outcome,'reason':'Independent anonymous loan review'}).status_code==200
+    second=apply(person)
+    with SessionLocal() as db:
+        second_review=db.get(loan_assessment.Assessment,second).review_id
+    queue=reviewer.get('/api/loan-reviews')
+    assert queue.status_code==200
+    item=next(r for r in queue.json() if r['review_id']==second_review)
+    assert first_review not in queue.text
+    evidence=reviewer.get('/api/loan-reviews/'+second_review)
+    assert evidence.status_code==200,evidence.text
+    for private in (cid,account,'Private Test Person','private@example.test','customer_id','decision_id','probability','model','score'):
+        assert private not in queue.text+evidence.text,private
+    assert reviewer.post('/api/loan-reviews/'+second_review+'/verdict',json={
+        'version':item['version'],'outcome':'Approved','reason':'Independent review of the new application'}).status_code==200
+    loans={a['id']:a for a in person.get('/api/customer-portal/applications').json()}
+    assert loans[first]['status']==first_outcome
+    assert loans[second]['status']=='Approved'
+
+
+@pytest.mark.parametrize('exposure',['identity','ai'])
+def test_repeat_blind_loan_keeps_exposure_checks(retrace,exposure):
+    from backend.main import Audit,Employee
+    cid,_,person=customer('disagree');first=apply(person)
+    reviewer=employee('reviewer')
+    with SessionLocal() as db:
+        first_review=db.get(loan_assessment.Assessment,first).review_id
+    assert reviewer.post('/api/loan-reviews/'+first_review+'/verdict',json={
+        'version':1,'outcome':'Approved','reason':'Completed anonymous loan review'}).status_code==200
+    second=apply(person)
+    with SessionLocal() as db:
+        row=db.get(loan_assessment.Assessment,second);review_id=row.review_id
+        uid=db.query(Employee).filter_by(username='reviewer').one().id
+        entity,entity_id,action=('customer',cid,'Customer accessed') if exposure=='identity' else (
+            'decision',json.loads(row.result_json)['decision_id'],'ReTrace decision accessed')
+        db.add(Audit(employee_id=uid,action=action,entity=entity,entity_id=entity_id,
+                     details='Prior identified access',created_at='2026-01-01'));db.commit()
+    assert review_id not in reviewer.get('/api/loan-reviews').text
+    assert reviewer.get('/api/loan-reviews/'+review_id).status_code==403
+    assert reviewer.post('/api/loan-reviews/'+review_id+'/verdict',json={
+        'version':1,'outcome':'Approved','reason':'Exposure still requires another reviewer'}).status_code==403
+
+
+def test_prior_nonloan_participation_requires_different_reviewer(retrace):
     from backend.casework import Participation
     from backend.main import Employee
     cid,_,person=customer('disagree');aid=apply(person)
@@ -269,3 +454,33 @@ def valid_pdf(metadata='Fictional test evidence'):
     from pypdf import PdfWriter
     buffer=io.BytesIO();pdf=PdfWriter();pdf.add_blank_page(width=100,height=100);pdf.add_metadata({'/Author':metadata});pdf.write(buffer)
     return buffer.getvalue()
+
+
+@pytest.mark.parametrize('outcome,ebm,xgb',[
+    ('Approved','Approve','Review'),('Approved','Decline','Decline'),('Rejected','Approve','Review')])
+def test_blind_loan_verdict_needs_no_evidence_open_or_upload(retrace,outcome,ebm,xgb):
+    from backend.main import Audit
+    cid,_,person=customer('disagree');aid=apply(person)
+    with SessionLocal() as db:
+        assessment=db.get(loan_assessment.Assessment,aid)
+        review_id=assessment.review_id
+        # Once routed to human review, AI bands must never gate human approval.
+        result=json.loads(assessment.result_json)
+        result.update(ebm_outcome=ebm,xgb_outcome=xgb)
+        assessment.result_json=json.dumps(result);db.commit()
+    reviewer=employee('reviewer')
+    item=next(r for r in reviewer.get('/api/loan-reviews').json() if r['review_id']==review_id)
+    assert set(item)=={'review_id','status','version'}
+    payload={'version':item['version'],'outcome':outcome,'reason':'Independent manual decision for this demo loan'}
+    for role in ('admin','officer','auditor'):
+        assert employee(role).post('/api/loan-reviews/'+review_id+'/verdict',json=payload).status_code==403
+    assert person.post('/api/loan-reviews/'+review_id+'/verdict',json=payload).status_code==401
+    stale=reviewer.post('/api/loan-reviews/'+review_id+'/verdict',json={**payload,'version':item['version']+1})
+    assert stale.status_code==409
+    response=reviewer.post('/api/loan-reviews/'+review_id+'/verdict',json=payload)
+    assert response.status_code==200,response.text
+    assert next(a for a in person.get('/api/customer-portal/applications').json() if a['id']==aid)['status']==outcome
+    with SessionLocal() as db:
+        assert not db.query(Audit).filter_by(action='Blind loan review opened',entity_id=review_id).first()
+        assert db.get(loan_assessment.Assessment,aid).stage=='Complete'
+    assert reviewer.post('/api/loan-reviews/'+review_id+'/verdict',json=payload).status_code==404

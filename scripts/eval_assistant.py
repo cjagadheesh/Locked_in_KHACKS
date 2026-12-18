@@ -1,6 +1,6 @@
-"""T48: evaluate the local model and argument extraction together. Needs Ollama running.
+"""T48: evaluate the selected provider and local argument extraction together.
 
-    .venv/bin/python scripts/eval_assistant.py       (pass: at least 36 of 40)
+    .venv/bin/python scripts/eval_assistant.py       (pass: at least 90%, p95 <= timeout)
 """
 import json
 import math
@@ -18,8 +18,10 @@ MONTHS = [f"2005-{m:02d}" for m in range(4, 10)]
 
 
 def main():
-    if not router.reachable():
-        raise SystemExit(f"{router.MODEL} is not available at {router.URL}")
+    health = router.health()
+    label = f"{health['provider']}/{health['model']}"
+    if not health["reachable"]:
+        raise SystemExit(f"{label} is unavailable; check the assistant provider configuration")
     rows = json.loads((ROOT / "assistant" / "eval_set.json").read_text())
     correct, seconds, timeouts = 0, [], 0
     for row in rows:
@@ -38,7 +40,7 @@ def main():
         if not ok:
             print(f"miss: {row['question']!r} -> {call}")
     p95 = sorted(seconds)[math.ceil(0.95 * len(seconds)) - 1]
-    print(f"{router.MODEL}: {correct}/{len(rows)} correct, p95 {p95:.2f} s, {timeouts} timeouts")
+    print(f"{label}: {correct}/{len(rows)} correct, p95 {p95:.2f} s, {timeouts} timeouts")
     if correct < 0.9 * len(rows) or p95 > router.TIMEOUT:
         raise SystemExit(1)
 

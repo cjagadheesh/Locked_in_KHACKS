@@ -362,6 +362,14 @@ class Statement(Strict):
     contest: ContestTab
 
 
+class ModelComputation(Strict):
+    decision_id: str
+    recorded_at: str
+    inputs: dict[str, Any]
+    result: DecisionResult
+    verification: dict[str, Any]
+
+
 class Effect(Strict):
     decision_type: DecisionType
     old_outcome: str
@@ -642,7 +650,7 @@ class Drawer(Strict):
 
 
 class Answer(Strict):
-    tier: int = Field(description="1 local model chose the tool; 3 buttons and templates.")
+    tier: int = Field(description="1 language model chose a read-only tool; 3 buttons and templates.")
     heading: Text | None
     sentences: list[Sentence]
     chips: list[Chip]
@@ -650,6 +658,8 @@ class Answer(Strict):
 
 
 class AssistantHealth(Strict):
+    provider: Literal['groq', 'ollama']
+    configured: bool
     reachable: bool
     model: str
     last_latency_ms: int | None
